@@ -335,7 +335,7 @@ It is a Signal chip carrying `leadTime(burst)`. It is hot with a dot when the fo
 - **Thread list sheet:** the cluster sheet's shell (width, header, stacking, Escape order) for a set of threads that isn't a cluster. Here it holds the newest line's sample reports.
 
 ### Feature requests
-- **Page:** the h1 reads "N requests asked more than once", with the warm tail "the top one N times". With none it reads "No request asked twice yet". While the 90-day backfill is still loading, a quiet line says how far back history reaches.
+- **Page:** the h1 reads "N requests asked more than once", with the warm tail "the most asked N times" (the largest thread count, which isn't always rank 1). With none it reads "No request asked twice yet". While the 90-day backfill is still loading, a quiet line says how far back history reaches.
 - **Rows:** the Escalations ranked list grammar: a 3rem mono column (rank, score), then the label as a stretched button that opens the cluster sheet, the mono meta (area · threads · likes · age), and chips. The chips are the feature verdict, "Asked N times in 14 days" (warm, from 2), and "Not labeled yet" (neutral, for repeated asks without a write-up).
 - **Feature verdict words:** "Already possible" (cool, a listed page shows it) and "Not in the docs" (neutral, no dot), because a missing feature isn't a docs failure. They come from `FEATURE_VERDICT`, and `VerdictChip` takes `kind="feature"`.
 - **Cluster sheet for a feature:** the same breakdown with the feature words, no "Drafted help article" panel, and the "Suggested reply" panel kept. Feature clusters never appear on Docs gaps.

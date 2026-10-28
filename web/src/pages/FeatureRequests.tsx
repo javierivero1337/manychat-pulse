@@ -13,9 +13,10 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const DAY = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
 
 export function featureHeadline(d: FeatureRequestsView): { lead: string; tail: string | null } {
-  const top = d.rows[0];
-  if (d.repeated === 0 || !top) return { lead: "No request asked twice yet", tail: null };
-  return { lead: `${plural(d.repeated, "request")} asked more than once`, tail: `the top one ${top.threadCount} times` };
+  // The tail names the most-asked request, which isn't always rank 1 (likes and recent asks also count).
+  const most = Math.max(0, ...d.rows.map((r) => r.threadCount));
+  if (d.repeated === 0 || most < 2) return { lead: "No request asked twice yet", tail: null };
+  return { lead: `${plural(d.repeated, "request")} asked more than once`, tail: `the most asked ${most} times` };
 }
 
 /** One merged ask: the mono rank column, then the label (stretched, opens the cluster sheet), meta and chips. */
@@ -37,7 +38,7 @@ function FeatureRow({ row, rank, onOpen, now }: { row: FeatureRequestView; rank:
               {row.label}
             </button>
           </h3>
-          <p className="font-mono text-[0.6875rem] tracking-[0.08em] whitespace-nowrap text-muted-foreground uppercase tabular-nums md:pt-1 md:text-right">
+          <p className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase tabular-nums md:pt-1 md:text-right md:whitespace-nowrap">
             {row.area} · {plural(row.threadCount, "thread")} · {plural(row.likes, "like")} <span aria-hidden>· </span>
             <span className="sr-only">, last one </span>
             <time dateTime={row.lastThreadAt}>{formatAge(hoursSince(row.lastThreadAt, now))}</time>

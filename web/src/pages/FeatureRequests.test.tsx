@@ -32,7 +32,7 @@ function show(view: FeatureRequestsView) {
 describe("FeatureRequests", () => {
   it("ranked with rank column", async () => {
     show(body);
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("7 requests asked more than once · the top one 6 times");
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("7 requests asked more than once · the most asked 6 times");
     const rows = screen.getAllByRole("listitem");
     expect(within(rows[0]!).getByText("1")).toBeInTheDocument();
     expect(within(rows[0]!).getByRole("button", { name: "Per-project model defaults" })).toBeInTheDocument();

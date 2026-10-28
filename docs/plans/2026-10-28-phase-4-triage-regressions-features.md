@@ -455,3 +455,39 @@ Web (`web/src/`)
 **Tests** (file `e2e/modules.spec.ts`): `triage: open, copy reply, escape back` · `regressions: flagged row opens its threads` · `feature requests: open ask shows feature breakdown`
 **Verify:** `npm test` passes; `npm run build && npm run e2e` → 8 passed; the prod checks above
 **Don't touch:** Railway config, gateway routes.
+
+## As built (2026-10-28)
+
+All 11 tasks built on `phase-4`. Task 7 went to Haiku and passed review unchanged. The rest ran native.
+
+**Deviations from the plan**
+- `Unclustered.kind` is optional and defaults to `"issue"`, so phase 1–3 callers and fixtures didn't change.
+- Incident bursts (`burstsWithMembers`) read issue clusters only. A feature cluster that grows fast is not an outage.
+- `SynthView.kind` comes from the cluster's own `kind`, not from the stored prompt version. Bumping `FEATURE_PROMPT_VERSION` would otherwise have turned older feature rows into issues until they were rewritten.
+- The Feature requests headline tail is "the most asked N times": the largest `threadCount` among the rows, not rank 1's. Score weighs likes and recent asks, so rank 1 often has fewer threads (on dev, rank 1 had 2 threads and the most asked had 5).
+- The `ThreadListSheet` copies the cluster sheet's shell (Escape closes the thread first, then the list) instead of sharing a component with it.
+
+**Backfill**
+- On dev, category 5 listed 21 pages (660 threads, back to 2026-07-30 plus two older ones from the live poll). Some list and detail fetches hit intermittent 429s. A failed list page keeps its cursor and a failed detail stays missing, and both are retried on the next run (every 5 min in prod). Getting every detail on dev took about 60 single-step runs.
+- Enrich is sequential at about 8 s per thread, so a full 90-day backfill costs about 660 Haiku calls and takes about 1.5 h for the worker to catch up after deploy.
+
+**Calibration (Task 6), on a partial backfill**
+- It ran with 320 of 660 feature threads enriched (Ricardo's call: don't wait). Clusters were small (largest 5, 5, 4 threads), so prod's ranking will look different once the backfill is enriched.
+- `f1` on clusters 103 (move chats between workspaces), 197 (permanent chat delete) and 156 (per-device Grok Bot notifications): all three were `ok` with verdict `missing`, labels named the ask, and the citations were real.
+- Two `f1` faults:
+  - Every reply claimed an action the staff member may not have taken ("I've logged your request", "passed it along as feedback").
+  - Replies ran about 200 words.
+- `f2` adds "At most 150 words" and "Never claim an action the staff member may not have taken". Re-run on the same three clusters: 132–144 words, no claimed actions, and each ends with a question. 6 Opus calls in total.
+- Every cited URL returned 200 (`curl -sL`): agent/projects, configuration/worktrees, agent/agents-window, agent/tools/search, help/troubleshooting/install-issues (it does document "Delete Old Chats"), help/ai-features/side-chats, release-notes, cloud-agent/security, grok-bot/settings, help/grok-bot/mobile, help/grok-bot/how-to, help/ai-features/multi-agent.
+
+**Observation for Ricardo (no code change)**
+- On dev, Regressions flagged Agent 3.27 at 2.1× against a single 3.26 report. The previous rate has a 1-day floor, so a single report just before the new line appeared reads as 1.0 a day. A minimum on `previousThreads` (2 or 3) would make the flag sturdier. That is a product call.
+
+**Finish review**
+- Captures are in `web/.impeccable/review/p4/`: triage, regressions and feature-requests (pages and sheets at 1440 and 375), the synthesized feature sheet, and /design `#ratio` and `#docs-gap`.
+- Fixed from the captures:
+  - The Feature requests meta overflowed by 15px at 375 (now `nowrap` only from 768px).
+  - The headline tail (see above).
+  - The feature cluster sheet header read "same problem" (now "same request").
+  - The Regressions footer rule now spans the column.
+- The review was a self-review inside a worker fork, which can't spawn the separate finish-reviewer agent. The main session should decide whether to run the independent reviewer before merge.

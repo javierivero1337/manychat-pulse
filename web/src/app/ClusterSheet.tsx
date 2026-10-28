@@ -99,7 +99,9 @@ export function ClusterSheet({ clusterId, onClose }: { clusterId: number | null;
               ? `Couldn't load this cluster (${error.message}).`
               : b
                 ? `${b.threadsInWindow} threads within 2 hours from ${formatDayHour(b.startedAt)}${b.endedAt ? ` to ${formatHour(b.endedAt)}` : ", still arriving"}.`
-                : "Threads Pulse grouped as the same problem."}
+                : data?.kind === "feature"
+                  ? "Threads Pulse grouped as the same request."
+                  : "Threads Pulse grouped as the same problem."}
           </SheetDescription>
           {b && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-sm">
