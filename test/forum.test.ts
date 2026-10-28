@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { openDb } from "../src/store/db.js";
+import { getSourceStates } from "../src/store/sourceState.js";
+import type { Fetcher } from "../src/sources/fetcher.js";
+import { parseTopicDetail, parseTopicList, pollForum } from "../src/sources/forum.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const load = (f: string) => readFileSync(path.resolve(__dirname, "fixtures/forum", f), "utf8");
+
+const BASE = "https://forum.cursor.com";
+const NO_STAFF_ID = 176436;
+const STAFF_ID = 176127;
+
+function fakeFetch(routes: Record<string, { status: number; text: string }>, calls: string[] = []): Fetcher {
+  return async (url) => {
+    calls.push(url);
+    return routes[url] ?? { status: 404, text: "" };
+  };
+}
+
+const latestRoutes = (latestStatus = 200) => ({
+  [`${BASE}/latest.json`]: { status: latestStatus, text: load("latest.json") },
+  [`${BASE}/t/${NO_STAFF_ID}.json`]: { status: 200, text: load("topic.json") },
+  [`${BASE}/t/${STAFF_ID}.json`]: { status: 200, text: load("topic-staff.json") },
+});
+
+describe("forum source", () => {
+  it("parses list skipping pinned", () => {
+    const topics = parseTopicList(JSON.parse(load("latest.json")));
+    expect(topics.map((t) => t.id)).toEqual([NO_STAFF_ID, STAFF_ID]);
+    expect(topics[1]).toMatchObject({ id: STAFF_ID, categoryId: 6, postsCount: 5, likeCount: 0, views: 75, hasAcceptedAnswer: false });
+  });
+
+  it("staff flag and first staff reply", () => {
+    const { thread, posts } = parseTopicDetail(JSON.parse(load("topic-staff.json")));
+    const staff = posts.filter((p) => p.isStaff);
+    expect(staff.map((p) => p.postNumber)).toContain(8);
+    expect(thread.firstStaffReplyAt).toBe(posts.find((p) => p.postNumber === 8)?.createdAt);
+    expect(thread.id).toBe(STAFF_ID);
+    expect(posts.every((p) => p.threadId === STAFF_ID)).toBe(true);
+    expect(posts.some((p) => p.text.includes("<"))).toBe(false);
+  });
+
+  it("no staff → null", () => {
+    const { thread, posts } = parseTopicDetail(JSON.parse(load("topic.json")));
+    expect(thread.firstStaffReplyAt).toBeNull();
+    expect(posts.every((p) => !p.isStaff)).toBe(true);
+  });
+
+  it("poll fetches only changed details", async () => {
+    const db = openDb(":memory:");
+    const calls: string[] = [];
+    const fetch = fakeFetch(latestRoutes(), calls);
+
+    const first = await pollForum(db, fetch, BASE);
+    expect(first).toEqual({ listed: 2, fetched: 2 });
+    expect(calls.filter((u) => u.includes("/t/"))).toHaveLength(2);
+
+    calls.length = 0;
+    const second = await pollForum(db, fetch, BASE);
+    expect(second).toEqual({ listed: 2, fetched: 0 });
+    expect(calls).toEqual([`${BASE}/latest.json`]);
+  });
+
+  it("latest 500 marks error", async () => {
+    const db = openDb(":memory:");
+    const result = await pollForum(db, fakeFetch(latestRoutes(500)), BASE);
+    expect(result).toEqual({ listed: 0, fetched: 0 });
+    const forum = getSourceStates(db).find((s) => s.source === "forum");
+    expect(forum?.lastError).toBe("HTTP 500");
+  });
+});
