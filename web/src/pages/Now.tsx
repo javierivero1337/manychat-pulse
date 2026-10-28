@@ -30,16 +30,17 @@ const BUSY_AREA_MIN = 3;
  * The one data-written sentence at the top. Phase 1 names the busiest area of the last 2 h when it is busy,
  * otherwise the 24 h volume; the tail says the uncomfortable part (incidents, then people waiting).
  */
-export function headline(d: NowView): string {
+export function headline(d: NowView): { lead: string; tail: string | null; tone: "hot" | "warm" | null } {
   const { activeIncidents, waiting4h, threads24h } = d.stats;
   const tail =
-    activeIncidents > 0 ? ` · ${plural(activeIncidents, "active incident")}`
-    : waiting4h > 0 ? ` · ${waiting4h} waiting on staff`
-    : "";
-  if (d.topArea2h && d.topArea2h.count >= BUSY_AREA_MIN) {
-    return `${d.topArea2h.area}: ${plural(d.topArea2h.count, "thread")} in the last 2 h${tail}`;
-  }
-  return `${plural(threads24h, "new thread")} in the last 24 h${tail}`;
+    activeIncidents > 0 ? { tail: plural(activeIncidents, "active incident"), tone: "hot" as const }
+    : waiting4h > 0 ? { tail: `${waiting4h} waiting on staff`, tone: "warm" as const }
+    : { tail: null, tone: null };
+  const lead =
+    d.topArea2h && d.topArea2h.count >= BUSY_AREA_MIN
+      ? `${d.topArea2h.area}: ${plural(d.topArea2h.count, "thread")} in the last 2 h`
+      : `${plural(threads24h, "new thread")} in the last 24 h`;
+  return { lead, ...tail };
 }
 
 function ageMinutes(ms: number): string {
@@ -127,11 +128,20 @@ export function Now({ state }: { state: NowState }) {
   }
 
   const s = data.stats;
+  const head = headline(data);
   const grokPct = Math.round(s.grokShare24h * 100);
   return (
     <div className="flex flex-col gap-12">
       <header className="flex flex-col gap-4">
-        <h1 className="max-w-[24ch] text-[2.5rem] leading-[1.1] font-[450] tracking-[-0.02em] text-balance">{headline(data)}</h1>
+        <h1 className="max-w-[28ch] text-[2.5rem] leading-[1.1] font-[450] tracking-[-0.02em] text-balance">
+          {head.lead}
+          {head.tail && (
+            <>
+              <span className="sr-only"> · </span>
+              <span className={`block ${head.tone === "hot" ? "text-heat-hot-fg" : "text-heat-warm-fg"}`}>{head.tail}</span>
+            </>
+          )}
+        </h1>
         <Freshness data={data} now={now} refreshError={error ? error.message : null} />
       </header>
 
@@ -140,7 +150,7 @@ export function Now({ state }: { state: NowState }) {
         <Stat
           label="Waiting 4h+"
           value={s.waiting4h}
-          delta={s.waiting4h > 0 ? "Support threads, no staff reply" : "Everyone has a reply"}
+          delta={s.waiting4h > 0 ? "No staff reply yet" : "Everyone has a reply"}
           deltaTone={s.waiting4h > 0 ? "warm" : "cool"}
           href="#waiting"
         />

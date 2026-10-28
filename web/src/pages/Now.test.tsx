@@ -64,8 +64,10 @@ describe("Now", () => {
 
   it("headline falls back to 24 h volume when no area is busy", () => {
     const d = fixture(1);
-    expect(headline({ ...d, topArea2h: { area: "Plugins", count: 1 }, stats: { ...d.stats, activeIncidents: 0 } })).toBe(
-      "53 new threads in the last 24 h · 7 waiting on staff",
-    );
+    expect(headline({ ...d, topArea2h: { area: "Plugins", count: 1 }, stats: { ...d.stats, activeIncidents: 0 } })).toEqual({
+      lead: "53 new threads in the last 24 h",
+      tail: "7 waiting on staff",
+      tone: "warm",
+    });
   });
 });

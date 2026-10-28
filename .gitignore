@@ -6,3 +6,4 @@ web/dist/
 web/node_modules/
 test-results/
 playwright-report/
+web/.impeccable/review/
