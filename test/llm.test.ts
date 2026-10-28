@@ -35,10 +35,28 @@ let app: FastifyInstance | undefined;
 afterEach(async () => app?.close());
 
 function llmFor(url: string) {
-  return gatewayLlm({ gatewayUrl: url, gatewayKey: "k", routeFast: "fast", embedModel: "voyage-4", embedDims: DIMS });
+  return gatewayLlm({ gatewayUrl: url, gatewayKey: "k", routeFast: "fast", routeBest: "best", embedModel: "voyage-4", embedDims: DIMS });
 }
 
 describe("gateway llm", () => {
+  it("synthesize uses the best route", async () => {
+    let seen: any;
+    const s = await stub({ messages: (b) => ((seen = b), { body: message({ kind: "bug", os: "mac" }) }) });
+    app = s.app;
+    const out = await llmFor(s.url).synthesize({ system: "sys", user: "u", schema: Schema, toolName: "record" });
+    expect(out).toEqual({ kind: "bug", os: "mac" });
+    expect(seen.model).toBe("best");
+    expect(seen.max_tokens).toBe(4096);
+  });
+
+  it("synthesize schema mismatch → LlmError schema", async () => {
+    const s = await stub({ messages: () => ({ body: message({ kind: "rant", os: "mac" }) }) });
+    app = s.app;
+    const err = await llmFor(s.url).synthesize({ system: "", user: "u", schema: Schema, toolName: "record" }).catch((e) => e);
+    expect(err).toBeInstanceOf(LlmError);
+    expect(err.kind).toBe("schema");
+  });
+
   it("extract returns parsed tool input", async () => {
     let seen: any;
     const s = await stub({ messages: (b) => ((seen = b), { body: message({ kind: "bug", os: "mac" }) }) });
@@ -95,7 +113,7 @@ describe("gateway llm", () => {
   });
 
   it("missing key fails only on use", async () => {
-    const llm = gatewayLlm({ gatewayUrl: "http://127.0.0.1:1", gatewayKey: "", routeFast: "fast", embedModel: "voyage-4", embedDims: DIMS });
+    const llm = gatewayLlm({ gatewayUrl: "http://127.0.0.1:1", gatewayKey: "", routeFast: "fast", routeBest: "best", embedModel: "voyage-4", embedDims: DIMS });
     const err = await llm.embed(["x"]).catch((e) => e);
     expect(err).toBeInstanceOf(LlmError);
     expect(err.message).toBe("GATEWAY_KEY is not set");
@@ -104,7 +122,7 @@ describe("gateway llm", () => {
   it("500 → LlmError http", async () => {
     const s = await stub({ messages: () => ({ status: 500, body: { type: "error", error: { type: "api_error", message: "boom" } } }) });
     app = s.app;
-    const llm = gatewayLlm({ gatewayUrl: s.url, gatewayKey: "k", routeFast: "fast", embedModel: "voyage-4", embedDims: DIMS });
+    const llm = gatewayLlm({ gatewayUrl: s.url, gatewayKey: "k", routeFast: "fast", routeBest: "best", embedModel: "voyage-4", embedDims: DIMS });
     const err = await llm.extract({ system: "", user: "u", schema: Schema, toolName: "record" }).catch((e) => e);
     expect(err).toBeInstanceOf(LlmError);
     expect(err.kind).toBe("http");
