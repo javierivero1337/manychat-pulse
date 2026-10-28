@@ -1,4 +1,4 @@
-import type { EscalationsView, ThreadView } from "@api/types";
+import type { EscalationView, EscalationsView, ThreadView } from "@api/types";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,23 @@ export function escalationsHeadline(d: EscalationsView): { lead: string; tail: s
     lead: `${plural(d.total, "open support thread")}, ranked`,
     tail: d.inOutage > 0 ? `${d.inOutage} ${d.inOutage === 1 ? "is" : "are"} part of an outage` : null,
   };
+}
+
+/** Ranked rows: the rank and score sit in a mono column so the order reads as a measurement. */
+function RankedList({ threads, start, onOpen }: { threads: EscalationView[]; start: number; onOpen: (t: ThreadView) => void }) {
+  return (
+    <ol start={start} className="-mx-4 flex flex-col">
+      {threads.map((t, i) => (
+        <li key={t.id} className="grid grid-cols-[3rem_1fr] items-start">
+          <p className="flex flex-col items-end pt-3.5 font-mono text-[0.6875rem] leading-tight tracking-[0.08em] text-muted-foreground uppercase tabular-nums">
+            <span className="text-sm tracking-normal text-foreground">{start + i}</span>
+            <span aria-label={`score ${t.score}`}>{t.score.toFixed(1)}</span>
+          </p>
+          <ThreadRow thread={t} signals={t.reasons} onOpen={onOpen} />
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 export function Escalations() {
@@ -53,6 +70,10 @@ export function Escalations() {
   }
 
   const head = escalationsHeadline(data);
+  // A row with only neutral reasons (unhappy tone, replies) ranks on weak signals; keep it below a rule.
+  const isWeak = (t: EscalationView) => t.reasons.every((r) => r.tone === "neutral");
+  const strong = data.threads.filter((t) => !isWeak(t));
+  const weak = data.threads.filter(isWeak);
   return (
     <div className="flex flex-col gap-12">
       <header className="flex flex-col gap-4">
@@ -90,13 +111,17 @@ export function Escalations() {
             <p>Every recent support thread has a staff reply or an answer, and none is part of an outage.</p>
           </EmptyState>
         ) : (
-          <ol className="-mx-4 flex flex-col">
-            {data.threads.map((t) => (
-              <li key={t.id}>
-                <ThreadRow thread={t} signals={t.reasons} onOpen={setOpen} />
-              </li>
-            ))}
-          </ol>
+          <>
+            <RankedList threads={strong} start={1} onOpen={setOpen} />
+            {weak.length > 0 && (
+              <>
+                <h3 className="mt-6 border-t pt-6 text-sm font-medium text-muted-foreground">
+                  Ranked on tone or replies only
+                </h3>
+                <RankedList threads={weak} start={strong.length + 1} onOpen={setOpen} />
+              </>
+            )}
+          </>
         )}
       </section>
 

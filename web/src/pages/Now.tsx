@@ -79,7 +79,7 @@ function Freshness({ data, now, refreshError }: { data: NowView; now: Date; refr
         ))}
       {stale.some((s) => s.source === "forum") && (
         <p role="status" className="text-heat-warm-fg">
-          Forum data {forumAgeMs === null ? "hasn't loaded yet" : `is ${ageMinutes(forumAgeMs)} old`}; numbers below may be behind.
+          {forumAgeMs === null ? "Forum data hasn't loaded yet." : "Forum polling is behind; numbers below may be too."}
         </p>
       )}
       {refreshError && (

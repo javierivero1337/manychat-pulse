@@ -53,13 +53,14 @@ describe("Now", () => {
     expect(values).toEqual(["53", "7", "1", "38%"]);
     expect(screen.getAllByRole("link", { name: /opened/ })).toHaveLength(SAMPLE_THREADS.length);
     expect(screen.getByText("Oldest 3 of 7 · 4 h or more")).toBeInTheDocument();
-    expect(screen.queryByText(/may be behind/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/may be too/)).not.toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Data is fresh" })).toBeInTheDocument();
   });
 
   it("stale notice when forum old", () => {
     renderNow(fixture(14));
-    expect(screen.getByText("Forum data is 14 minutes old; numbers below may be behind.")).toBeInTheDocument();
+    expect(screen.getByText("Forum data 14 minutes old")).toBeInTheDocument();
+    expect(screen.getByText("Forum polling is behind; numbers below may be too.")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Data is stale" })).toBeInTheDocument();
   });
 

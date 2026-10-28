@@ -36,7 +36,7 @@ function BurstCard({ burst, onOpen }: { burst: BurstView; onOpen: () => void }) 
       count={burst.threadCount}
       onOpen={onOpen}
       signals={[
-        { tone: burst.endedAt === null ? "hot" : "warm", text: `Burst · ${burst.threadsInWindow} in 2h` },
+        { tone: burst.endedAt === null ? "hot" : "warm", text: `Burst · ${burst.threadsInWindow} of them within 2 h` },
         { tone: lt.tone, text: lt.text },
       ]}
       summary={
@@ -126,7 +126,7 @@ export function Incidents() {
             <p>When 4 or more threads about one problem land within 2 hours, they show up here with their lead time on the status page.</p>
           </EmptyState>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className={data.bursts.length > 1 ? "grid gap-4 lg:grid-cols-2" : "grid max-w-3xl gap-4"}>
             {data.bursts.map((b) => (
               <BurstCard key={b.clusterId} burst={b} onOpen={() => setCluster(b.clusterId)} />
             ))}

@@ -2,7 +2,7 @@ import type { BurstView, IncidentRow } from "@api/types";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { formatDayHour, formatHour } from "@/lib/format";
+import { formatDayHour, formatHour, formatMinutes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { leadTime } from "./LeadTime";
 
@@ -73,6 +73,12 @@ export function Timeline({
     .map((b) => bracketFor(b, endMs))
     .filter((k) => k.to > startMs && k.from < endMs);
   const labelled = brackets[0];
+  // Incidents a burst matched, with the forum's lead, so the list under the chart closes the bracket's claim.
+  const matchedLead = new Map(
+    bursts
+      .filter((b) => b.incident)
+      .map((b) => [b.incident!.id, (b.leadMinutes ?? 0) > 0 ? `matched · forum ${formatMinutes(b.leadMinutes!)} ahead` : "matched"]),
+  );
   const left = (ms: number) => (Math.min(Math.max(ms - startMs, 0), span) / span) * 100;
 
   function move(ev: KeyboardEvent<HTMLDivElement>) {
@@ -102,7 +108,7 @@ export function Timeline({
             {labelled && (
               <span
                 className={cn(
-                  "absolute top-0 font-mono text-[0.6875rem] leading-none tracking-[0.08em] whitespace-nowrap uppercase tabular-nums",
+                  "absolute top-0 font-mono text-xs leading-none whitespace-nowrap tabular-nums",
                   labelled.hot ? "text-heat-hot-fg" : "text-muted-foreground",
                 )}
                 style={left(labelled.from) < 55 ? { left: `${left(labelled.from)}%` } : { right: `${100 - left(labelled.to)}%` }}
@@ -154,7 +160,12 @@ export function Timeline({
             {volume.map((b, idx) => {
               const bucketMs = Date.parse(b.hour);
               const hit = bands.some((i) => overlaps(bucketMs, i, endMs));
-              const label = `${formatDayHour(b.hour)}: ${b.count} thread${b.count === 1 ? "" : "s"}${hit ? ", during an incident" : ""}`;
+              const inBurst = !hit && bursts.some((bu) => {
+                const s = Date.parse(bu.startedAt);
+                const e = bu.endedAt ? Date.parse(bu.endedAt) : endMs;
+                return s < bucketMs + HOUR_MS && e >= bucketMs;
+              });
+              const label = `${formatDayHour(b.hour)}: ${b.count} thread${b.count === 1 ? "" : "s"}${hit ? ", during an incident" : inBurst ? ", during a forum burst" : ""}`;
               return (
                 <Tooltip key={b.hour}>
                   <TooltipTrigger asChild>
@@ -171,7 +182,9 @@ export function Timeline({
                       <span
                         className={cn(
                           "w-full rounded-t-[2px] transition-[background-color] duration-150",
-                          hit ? "bg-heat-hot" : "bg-mark group-hover/bar:bg-mark-strong group-focus-visible/bar:bg-mark-strong",
+                          hit ? "bg-heat-hot"
+                          : inBurst ? "bg-heat-warm"
+                          : "bg-mark group-hover/bar:bg-mark-strong group-focus-visible/bar:bg-mark-strong",
                         )}
                         style={{ height: b.count === 0 ? 1 : `${Math.max((b.count / max) * 100, 3)}%` }}
                       />
@@ -205,6 +218,9 @@ export function Timeline({
                   {formatDayHour(i.createdAt)}
                   {i.resolvedAt ? ` – ${formatHour(i.resolvedAt)}` : " – ongoing"}
                 </span>
+                {matchedLead.has(i.id) && (
+                  <span className="shrink-0 text-xs text-heat-hot-fg">{matchedLead.get(i.id)}</span>
+                )}
               </li>
             ))}
             {bands.length > maxListed && (
