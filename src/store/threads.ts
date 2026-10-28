@@ -94,7 +94,7 @@ function toRecord(r: RecordRow): ThreadRecord {
     r.e_status === "ok"
       ? {
           kind: r.kind as Enrichment["kind"],
-          area: r.area as string,
+          area: r.area as Enrichment["area"],
           appVersion: (r.app_version as string | null) ?? null,
           os: (r.os as Enrichment["os"]) ?? null,
           model: (r.model as string | null) ?? null,

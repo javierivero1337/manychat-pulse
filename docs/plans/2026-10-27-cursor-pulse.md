@@ -96,9 +96,9 @@ LLM (`src/llm/`)
 - `src/llm/fake.ts`: `fakeLlm(opts: { extract?: (user: string) => unknown; dims: number }): Llm`
 
 Enrich (`src/enrich/`)
-- `src/enrich/schema.ts` (created in Task 2, because the store needs the type): `EnrichmentSchema` (Zod) · `type Enrichment = { kind: "bug"|"question"|"feature"|"billing"|"other"; area: string; appVersion: string|null; os: "mac"|"windows"|"linux"|"web"|"ios"|"android"|null; model: string|null; hasRequestId: boolean; ticketIds: string[]; sentiment: -2|-1|0|1|2; summary: string }` · `PROMPT_VERSION = "e1"`
+- `src/enrich/schema.ts` (created in Task 2, because the store needs the type): `EnrichmentSchema` (Zod) · `AREAS` (18 fixed areas) · `type Enrichment = { kind: "bug"|"question"|"feature"|"billing"|"other"; area: (typeof AREAS)[number]; appVersion: string|null; os: "mac"|"windows"|"linux"|"web"|"ios"|"android"|null; model: string|null; hasRequestId: boolean; ticketIds: string[]; sentiment: -2|-1|0|1|2; summary: string }` · `PROMPT_VERSION = "e1"`
 - `src/enrich/prompt.ts`: `ENRICH_SYSTEM: string` · `renderThreadForEnrich(t: ThreadForEnrich): string`
-- `src/enrich/run.ts`: `enrichBatch(db, llm: Llm, limit: number): Promise<{ ok: number; failed: number }>`
+- `src/enrich/run.ts`: `enrichBatch(db, llm: Llm, limit: number, embedDims = 1024): Promise<{ ok: number; failed: number }>` · `postProcess(e: Enrichment, t: ThreadForEnrich): Enrichment`
 
 Worker
 - `src/worker.ts`: `type Job = { name: SourceName; everyMs: number; run: () => Promise<unknown> }` · `startWorker(db, jobs: Job[], clock?: { now(): number; setTimeout: typeof setTimeout }): { stop(): void }`
@@ -227,7 +227,22 @@ Deploy
 - `enrichBatch` extracts each thread, then embeds `title + "\n" + summary` for every successful extraction in a single `embed` call, and saves both. A schema failure is retried once; a second failure calls `markEnrichFailed`. A `network`/`http` error stops the batch and calls `markError(db,"enrich",...)`.
 - Live check: run `npm run pulse -- enrich --limit 8` against the dev db with a dev key and read all 8 results. Adjust the prompt until kind, area, version, OS and request-ID detection are right on all 8, then record a ✓/✗ table in this doc.
 **Tests** (file `test/enrich.test.ts`, with `fakeLlm`): `saves enrichment and embedding`, `regex ticket ids merged`, `retry then failed`, `network error stops batch`, `render truncates`.
-**Verify:** `npx vitest run test/enrich.test.ts` → 5 passed.
+**Verify:** `npx vitest run test/enrich.test.ts` → 7 passed.
+
+**Live check result (2026-10-27, route `fast` = Haiku 5.5, 8 real threads, ~66 s per batch, 4 runs):**
+
+| Case (thread) | kind | area | version / OS | request ID | tickets | Notes |
+|---|---|---|---|---|---|---|
+| bug-with-agent-id (175885) | ✓ bug | ~ Agent / Cloud agents (varies) | ✓ 3.27.6 / mac | ✓ false (it's a `bc-` agent id) | ✓ | fixture first mislabeled as having a request ID |
+| bug-missing-fields (166449) | ✓ bug | ✓ Install & update | ✓ null / windows | ✓ | ✓ | |
+| grok-bot-outage (175846) | ✓ bug | ✓ Grok Bot | ✓ | ✓ | ✓ T-I8096 (in a reply) | |
+| billing (156458) | ✓ billing (rule) | ✓ Billing | ✓ | ✓ | ✓ | model flips billing/question; deterministic rule fixes it |
+| feature-request (174277) | ✓ feature | ✓ Grok Bot | ✓ mac ("MacOS" in post) | ✓ | ✓ | |
+| question (176372) | ✓ question | ✓ Plugins (after enum) | ✓ | ✓ | ✓ | free text said "Cursor Plugins", then "Marketplace" |
+| ticket-in-title (175787) | ✓ bug | ✓ Grok Bot (after enum) | ✓ | ✓ true (regex) | ✓ T-I8096 | model missed "Request ID: …"; regex catches it |
+| spanish (75835) | ✓ bug (after prompt rule) | ✓ Agent | ✓ | ✓ | ✓ | summary written in English as asked |
+
+Changes this caused (amended): `area` is now `z.enum(AREAS)` (18 values incl. "Other") instead of free text; `postProcess(e, t)` in `src/enrich/run.ts` merges regex ticket IDs, regex request IDs (UUID after "request id"; `bc-` agent ids excluded) and forces kind `billing` when area is Billing; `enrichedWithoutEmbedding(db, limit)` in `src/store/enrichments.ts` lets a later batch backfill vectors after an embed failure; `categoryName(id)` in `src/sources/categories.ts` names categories in the prompt.
 
 ### Task 8: Worker scheduler and entry points · `native`
 

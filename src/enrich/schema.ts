@@ -3,9 +3,15 @@ import { z } from "zod";
 /** Bump when the prompt or schema changes: threads enriched under an older version get re-enriched. */
 export const PROMPT_VERSION = "e1";
 
+/** Fixed product areas so read models can group by area across runs. "Other" when nothing fits. */
+export const AREAS = [
+  "Grok Bot", "Agent", "Tab", "Cloud agents", "Bugbot", "CLI", "SDK", "Models", "Billing", "Account",
+  "Extensions", "Plugins", "Integrations", "Editor", "Terminal", "Performance", "Install & update", "Other",
+] as const;
+
 export const EnrichmentSchema = z.object({
   kind: z.enum(["bug", "question", "feature", "billing", "other"]),
-  area: z.string().min(1).describe("Product area in 1-3 words, e.g. 'Grok Bot', 'Agent', 'Tab', 'Billing', 'Extensions'"),
+  area: z.enum(AREAS),
   appVersion: z.string().nullable().describe("Cursor or Grok Bot app version the user reports, e.g. '0.68.1', else null"),
   os: z.enum(["mac", "windows", "linux", "web", "ios", "android"]).nullable(),
   model: z.string().nullable().describe("AI model named by the user, else null"),

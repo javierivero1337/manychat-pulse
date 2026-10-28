@@ -36,6 +36,17 @@ export function markEnrichFailed(db: Db, threadId: number, promptVersion: string
   ).run(threadId, promptVersion, error.slice(0, 500), new Date().toISOString());
 }
 
+/** Successfully enriched threads that have no vector yet (new, or an embed call failed earlier), newest first. */
+export function enrichedWithoutEmbedding(db: Db, limit: number): { threadId: number; title: string; summary: string }[] {
+  return db
+    .prepare(
+      `SELECT e.thread_id AS threadId, t.title, e.summary FROM enrichments e JOIN threads t ON t.id = e.thread_id
+       WHERE e.status = 'ok' AND NOT EXISTS (SELECT 1 FROM vec_threads v WHERE v.rowid = e.thread_id)
+       ORDER BY t.created_at DESC LIMIT ?`,
+    )
+    .all(limit) as { threadId: number; title: string; summary: string }[];
+}
+
 export function saveEmbedding(db: Db, threadId: number, v: Float32Array, dims = 1024): void {
   if (v.length !== dims) throw new Error(`embedding has ${v.length} dims, expected ${dims}`);
   // vec0 has no upsert: replace by deleting first. rowid must be bound as a BigInt.

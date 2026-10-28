@@ -1,0 +1,484 @@
+[
+ {
+  "case": "bug-with-agent-id",
+  "detail": {
+   "id": 175885,
+   "title": "Agent chat shows the same assistant message twice",
+   "slug": "agent-chat-shows-the-same-assistant-message-twice",
+   "category_id": 6,
+   "created_at": "2026-10-23T08:20:35.182Z",
+   "last_posted_at": "2026-10-27T19:32:00.873Z",
+   "posts_count": 8,
+   "like_count": 0,
+   "views": 84,
+   "has_accepted_answer": false,
+   "post_stream": {
+    "posts": [
+     {
+      "id": 523844,
+      "topic_id": 175885,
+      "post_number": 1,
+      "username": "ota-fs",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-23T08:20:35.232Z",
+      "cooked": "<h3><a name=\"p-523844-where-does-the-bug-appear-featureproduct-1\" class=\"anchor\" href=\"#p-523844-where-does-the-bug-appear-featureproduct-1\" aria-label=\"Heading link\"></a>Where does the bug appear (feature/product)?</h3>\n<p>Cloud Agent (GitHub, Slack, Web, Linear)</p>\n<h3><a name=\"p-523844-describe-the-bug-2\" class=\"anchor\" href=\"#p-523844-describe-the-bug-2\" aria-label=\"Heading link\"></a>Describe the Bug</h3>\n<p>The agent chat UI displays the same assistant reply twice. The web app the agent was editing only shows the related message once, so this is a Cursor chat rendering issue, not the app.</p>\n<p>The duplicated text was a single assistant turn: \u81ea\u52d5\u4fdd\u5b58\u6210\u529f\u6642\u306f\u3001\u753b\u9762\u4e0a\u90e8\u306e\u7dd1\u30d5\u30e9\u30c3\u30b7\u30e5\u3067\u300c\u4fdd\u5b58\u3057\u307e\u3057\u305f\u300d\u3068\u51fa\u3059\u3088\u3046\u306b\u3057\u307e\u3057\u305f\uff08Swal \u524d\u3068\u540c\u3058\u898b\u305f\u76ee\uff09\u3002PR: \u2026</p>\n<p>Selecting that text in chat also produced two identical chat selections of the same paragraph.</p>\n<h3><a name=\"p-523844-steps-to-reproduce-3\" class=\"anchor\" href=\"#p-523844-steps-to-reproduce-3\" aria-label=\"Heading link\"></a>Steps to Reproduce</h3>\n<ol>\n<li>Open a Cloud Agent conversation (agent id bc-bbbcfdba-88af-44e3-86cd-fb94542bb38d).</li>\n<li>The agent posts one short reply about an autosave flash message.</li>\n<li>In the Cursor chat, that same paragraph is shown twice.</li>\n<li>The web app the agent changed shows only one flash message.</li>\n<li>The same duplicated chat text was still visible after moving the conversation to a local agent.</li>\n</ol>\n<h3><a name=\"p-523844-expected-behavior-4\" class=\"anchor\" href=\"#p-523844-expected-behavior-4\" aria-label=\"Heading link\"></a>Expected Behavior</h3>\n<p>Each assistant turn appears once in the chat.</p>\n<h3><a name=\"p-523844-operating-system-5\" class=\"anchor\" href=\"#p-523844-operating-system-5\" aria-label=\"Heading link\"></a>Operating System</h3>\n<p>MacOS</p>\n<h3><a name=\"p-523844-version-information-6\" class=\"anchor\" href=\"#p-523844-version-information-6\" aria-label=\"Heading link\"></a>Version Information</h3>\n<p>IDE (from /Applications/Cursor.app product.json):<br>\nVersion: 3.27.6<br>\nCommit: f7119520544accb8dcf6d27119b9f1963d8ee5a0<br>\nQuality: stable<br>\nOS: macOS (darwin)</p>\n<p>The duplicate was first seen in a Cloud Agent chat, then still visible after the conversation was moved to a local agent.</p>\n<h3><a name=\"p-523844-for-ai-issues-add-request-id-with-privacy-disabled-7\" class=\"anchor\" href=\"#p-523844-for-ai-issues-add-request-id-with-privacy-disabled-7\" aria-label=\"Heading link\"></a>For AI issues: add Request ID with privacy disabled</h3>\n<p>Request ID was not copied from the chat menu.<br>\nCloud Agent id: bc-bbbcfdba-88af-44e3-86cd-fb94542bb38d</p>\n<h3><a name=\"p-523844-does-this-stop-you-from-using-cursor-8\" class=\"anchor\" href=\"#p-523844-does-this-stop-you-from-using-cursor-8\" aria-label=\"Heading link\"></a>Does this stop you from using Cursor</h3>\n<p>No - Cursor works, but with this issue</p>"
+     },
+     {
+      "id": 523905,
+      "topic_id": 175885,
+      "post_number": 6,
+      "username": "Colin",
+      "staff": true,
+      "admin": true,
+      "moderator": true,
+      "created_at": "2026-10-23T10:24:40.506Z",
+      "cooked": "<p>Hey <a class=\"mention\" href=\"/u/ota-fs\">@ota-fs</a>,</p>\n<p>From what we can see, the agent wrote that reply only once. The second copy most likely came from the chat view redrawing the conversation when Cursor reconnected to the cloud agent after the reply had finished. When you move a cloud agent to a local agent, the chat is carried over as it was shown, which is why the duplicate is still there afterwards. It looks like a display issue only: your code and the PR shouldn\u2019t be affected.</p>\n<p>To help us confirm, could you check two things?</p>\n<ol>\n<li>Open the original cloud agent at <a href=\"http://cursor.com/agents\">cursor.com/agents</a> (it may be under archived agents now) and see whether that reply shows once or twice there.</li>\n<li>Let us know whether you were in the Agents Window or the chat panel in the editor, and whether the Cursor window was in the background or your Mac was asleep when the reply arrived.</li>\n</ol>\n<p>If it happens again, it would also help to know whether running \u201cDeveloper: Reload Window\u201d from the command palette, before moving the agent to local, makes the extra copy go away.</p>"
+     },
+     {
+      "id": 523999,
+      "topic_id": 175885,
+      "post_number": 8,
+      "username": "ota-fs",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-23T10:53:27.788Z",
+      "cooked": "<p>Hi Colin,</p>\n<p>1. I opened the original cloud agent in the browser. The reply shows only once there. The duplicate was only in the Cursor chat view, not on that page.</p>\n<p>2. The Cursor window was in the foreground when the reply arrived. It was not in the background. This was the Cloud Agent conversation, which I later moved to a local agent. The extra copy was already in that chat and stayed after the move.</p>\n<p>I have not seen it happen again, so I have not tried Developer: Reload Window yet.</p>"
+     },
+     {
+      "id": 524037,
+      "topic_id": 175885,
+      "post_number": 13,
+      "username": "Colin",
+      "staff": true,
+      "admin": true,
+      "moderator": true,
+      "created_at": "2026-10-23T11:12:37.440Z",
+      "cooked": "<p>Hey <a class=\"mention\" href=\"/u/ota-fs\">@ota-fs</a>,</p>\n<p>Since the reply shows only once on <a href=\"http://cursor.com/agents\">cursor.com/agents</a>, the extra copy came from how the Cursor desktop app displayed the conversation, not from the agent itself. Your code and the PR are not affected. I\u2019ve passed this on to the team with the details you shared.</p>\n<p>One more thing that would help: was the conversation open in the Agents Window, or in the chat panel inside an editor window?</p>\n<p>If it happens again, try running \u201cDeveloper: Reload Window\u201d from the command palette before moving the agent to local, and let us know whether the extra copy goes away.</p>"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "case": "bug-missing-fields",
+  "detail": {
+   "id": 166449,
+   "title": "Cursor completely broken after trying to update",
+   "slug": "cursor-completely-broken-after-trying-to-update",
+   "category_id": 6,
+   "created_at": "2026-07-23T08:15:04.993Z",
+   "last_posted_at": "2026-10-27T15:06:52.219Z",
+   "posts_count": 7,
+   "like_count": 1,
+   "views": 415,
+   "has_accepted_answer": false,
+   "post_stream": {
+    "posts": [
+     {
+      "id": 451732,
+      "topic_id": 166449,
+      "post_number": 1,
+      "username": "controvi",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-07-23T08:15:05.063Z",
+      "cooked": "<h3><a name=\"p-451732-where-does-the-bug-appear-featureproduct-1\" class=\"anchor\" href=\"#p-451732-where-does-the-bug-appear-featureproduct-1\" aria-label=\"Heading link\"></a>Where does the bug appear (feature/product)?</h3>\n<p>Cursor IDE</p>\n<h3><a name=\"p-451732-describe-the-bug-2\" class=\"anchor\" href=\"#p-451732-describe-the-bug-2\" aria-label=\"Heading link\"></a>Describe the Bug</h3>\n<p>I got the message an update was available. Started the update process after getting the message. When cursor was restarting received an error message that something went wrong.<br>\nAfter that starting cursor makes windows say the shortcut doesn\u2019t exist anymore, and i can not boot cursor anymore. It still appears in the installed apps but shows as broken.</p>\n<h3><a name=\"p-451732-steps-to-reproduce-3\" class=\"anchor\" href=\"#p-451732-steps-to-reproduce-3\" aria-label=\"Heading link\"></a>Steps to Reproduce</h3>\n<p>I don\u2019t know.<br>\ni just pressed \u201cinstall update\u201d in the small dialogue box.</p>\n<h3><a name=\"p-451732-expected-behavior-4\" class=\"anchor\" href=\"#p-451732-expected-behavior-4\" aria-label=\"Heading link\"></a>Expected Behavior</h3>\n<p>That it installed</p>\n<h3><a name=\"p-451732-operating-system-5\" class=\"anchor\" href=\"#p-451732-operating-system-5\" aria-label=\"Heading link\"></a>Operating System</h3>\n<p>Windows 10/11</p>\n<h3><a name=\"p-451732-version-information-6\" class=\"anchor\" href=\"#p-451732-version-information-6\" aria-label=\"Heading link\"></a>Version Information</h3>\n<p>Can\u2019t update now because cursor doesn\u2019t start.</p>\n<h3><a name=\"p-451732-additional-information-7\" class=\"anchor\" href=\"#p-451732-additional-information-7\" aria-label=\"Heading link\"></a>Additional Information</h3>\n<p>This ticket probably won\u2019t help at all in solving any issues.<br>\nBut I did want to mention it at least.<br>\nI was just working normally and had a small break, so I thought I would update real quick.</p>\n<p>I will set the next question to \u2018unusable\u2019 but will reinstall cursor from a new download.</p>\n<h3><a name=\"p-451732-does-this-stop-you-from-using-cursor-8\" class=\"anchor\" href=\"#p-451732-does-this-stop-you-from-using-cursor-8\" aria-label=\"Heading link\"></a>Does this stop you from using Cursor</h3>\n<p>Yes - Cursor is unusable</p>"
+     },
+     {
+      "id": 451743,
+      "topic_id": 166449,
+      "post_number": 5,
+      "username": "deanrie",
+      "staff": true,
+      "admin": true,
+      "moderator": true,
+      "created_at": "2026-07-23T08:39:53.211Z",
+      "cooked": "<p>Hey, thanks for the report. This is a known issue with the auto-updater on Windows. During an update, the old install gets removed before the new one is in place. If the install step fails, for example due to a restart or shutdown during the update, antivirus or EDR holding files, or running processes like node.exe, there\u2019s no rollback. You\u2019re left with a broken shortcut and an app that shows as installed but won\u2019t launch. We\u2019re tracking the issue, but I can\u2019t share an ETA for a fix yet.</p>\n<p>Recovery, you\u2019re already on the right track:</p>\n<ul>\n<li>Just reinstall using the latest installer from <a href=\"https://cursor.com/download\" class=\"inline-onebox\">Cursor \u00b7 Download</a>. Your settings and extensions will stay. They live in <code>%APPDATA%\\Cursor</code> and <code>%USERPROFILE%\\.cursor</code>. Only the binary is missing.</li>\n</ul>\n<p>To prevent it from happening again:</p>\n<ul>\n<li>Settings \u2192 search for <code>update.mode</code> \u2192 set it to <code>none</code> and update manually.</li>\n<li>Before restarting or shutting down Windows, fully quit Cursor, including the tray icon.</li>\n<li>If you use antivirus or endpoint protection, add an exclusion for the install folder <code>%LOCALAPPDATA%\\Programs\\cursor</code>.</li>\n</ul>\n<p>Let me know if anything still looks off after reinstalling.</p>"
+     },
+     {
+      "id": 481888,
+      "topic_id": 166449,
+      "post_number": 8,
+      "username": "deanrie",
+      "staff": true,
+      "admin": true,
+      "moderator": true,
+      "created_at": "2026-09-03T07:16:21.897Z",
+      "cooked": "<p>Hey, coming back to this thread with an update.</p>\n<p>Since then, we\u2019ve made changes to the Windows updater. If an update gets interrupted halfway through due to an error or a reboot during install, it will now finish or roll back the next time you launch Cursor, instead of leaving the app broken. This protection works once you\u2019re already on a recent version.</p>\n<p>If you haven\u2019t reinstalled yet, grab the latest installer from <a href=\"https://cursor.com/download\" class=\"inline-onebox\">Cursor \u00b7 Download</a>. Your settings and extensions will be kept, they live in <code>%APPDATA%\\Cursor</code> and <code>%USERPROFILE%\\.cursor</code>. After that, updates should be fine from there.</p>\n<p>If you update from a current version and still end up with a broken install, reply here and tell us what version you updated from, and we\u2019ll take a look.</p>"
+     },
+     {
+      "id": 524056,
+      "topic_id": 166449,
+      "post_number": 9,
+      "username": "oyv",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-23T11:41:35.151Z",
+      "cooked": "<p>This happened to me now. I got a message that something went wrong, and now I just have a broken shortcut. I can\u2019t say for sure what version I was on, since it\u2019s gone, but I\u2019m pretty sure I updated earlier today, and then got another notice about an update just now. It should have been the most recent or close to it. I\u2019m on Windows 11.</p>"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "case": "grok-bot-outage",
+  "detail": {
+   "id": 175846,
+   "title": "Grok Bot computer frozen since Oct 22, 1:45 PM ET, all commands time out",
+   "slug": "grok-bot-computer-frozen-since-oct-22-1-45-pm-et-all-commands-time-out",
+   "category_id": 6,
+   "created_at": "2026-10-23T02:14:05.975Z",
+   "last_posted_at": "2026-10-27T18:02:29.603Z",
+   "posts_count": 13,
+   "like_count": 0,
+   "views": 165,
+   "has_accepted_answer": false,
+   "post_stream": {
+    "posts": [
+     {
+      "id": 523613,
+      "topic_id": 175846,
+      "post_number": 1,
+      "username": "gxm23",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-23T02:14:06.038Z",
+      "cooked": "<h3><a name=\"p-523613-where-does-the-bug-appear-featureproduct-1\" class=\"anchor\" href=\"#p-523613-where-does-the-bug-appear-featureproduct-1\" aria-label=\"Heading link\"></a>Where does the bug appear (feature/product)?</h3>\n<p>Grok Bot</p>\n<h3><a name=\"p-523613-describe-the-bug-2\" class=\"anchor\" href=\"#p-523613-describe-the-bug-2\" aria-label=\"Heading link\"></a>Describe the Bug</h3>\n<p>Since about 1:45 PM ET on Oct 22, the cloud computer my Grok Bot assistants share has been frozen. Every command stalls and times out after about 14 minutes, and even simple file reads hang. Every bot that uses the computer is stuck, while bots that only use connections still work. Update Bot\u2019s Computer didn\u2019t fix it, and the app shows \u201cdisk space unknown.\u201d Stuck jobs may also be using up my usage. This looks like the same issue as T-I8096.</p>\n<h3><a name=\"p-523613-steps-to-reproduce-3\" class=\"anchor\" href=\"#p-523613-steps-to-reproduce-3\" aria-label=\"Heading link\"></a>Steps to Reproduce</h3>\n<p>Open any of my Grok Bot assistants that uses its computer.<br>\nAsk it to run a simple command or read a file on its computer.<br>\nIt hangs for about 14 minutes, then times out with no result.<br>\nRunning Update Bot\u2019s Computer and trying again gives the same result.</p>\n<h3><a name=\"p-523613-expected-behavior-4\" class=\"anchor\" href=\"#p-523613-expected-behavior-4\" aria-label=\"Heading link\"></a>Expected Behavior</h3>\n<p>Commands and file reads on my bots\u2019 computer should respond within seconds, like they did before Oct 22, and Update Bot\u2019s Computer should clear a frozen computer. Stuck jobs shouldn\u2019t keep using up my usage.</p>\n<h3><a name=\"p-523613-operating-system-5\" class=\"anchor\" href=\"#p-523613-operating-system-5\" aria-label=\"Heading link\"></a>Operating System</h3>\n<p>MacOS</p>\n<h3><a name=\"p-523613-version-information-6\" class=\"anchor\" href=\"#p-523613-version-information-6\" aria-label=\"Heading link\"></a>Version Information</h3>\n<p>N/A, Grok Bot desktop app on MacOS</p>\n<h3><a name=\"p-523613-for-ai-issues-which-model-did-you-use-7\" class=\"anchor\" href=\"#p-523613-for-ai-issues-which-model-did-you-use-7\" aria-label=\"Heading link\"></a>For AI issues: which model did you use?</h3>\n<p>N/A, this isn\u2019t a model issue. The bots\u2019 cloud computer is frozen, so it happens no matter which model a bot uses.</p>\n<h3><a name=\"p-523613-for-ai-issues-add-request-id-with-privacy-disabled-8\" class=\"anchor\" href=\"#p-523613-for-ai-issues-add-request-id-with-privacy-disabled-8\" aria-label=\"Heading link\"></a>For AI issues: add Request ID with privacy disabled</h3>\n<p>Put N/A. It\u2019s not a model issue</p>\n<h3><a name=\"p-523613-additional-information-9\" class=\"anchor\" href=\"#p-523613-additional-information-9\" aria-label=\"Heading link\"></a>Additional Information</h3>\n<p>this looks like the same issue as T-I8096. In that thread you asked the user to check their startup files (~/.bashrc, .profile, .bash_profile) for lines that start programs, but my bots can\u2019t do that because even file reads hang. Please check them or fix it from your side. Bots that only use connections still work, so only the computer is affected. I run my whole business through these bots, so this is urgent.</p>\n<h3><a name=\"p-523613-does-this-stop-you-from-using-cursor-10\" class=\"anchor\" href=\"#p-523613-does-this-stop-you-from-using-cursor-10\" aria-label=\"Heading link\"></a>Does this stop you from using Cursor</h3>\n<p>Yes - Cursor is unusable</p>"
+     },
+     {
+      "id": 523623,
+      "topic_id": 175846,
+      "post_number": 6,
+      "username": "Shaw1",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-23T02:54:41.025Z",
+      "cooked": "<p>same here</p>"
+     },
+     {
+      "id": 524168,
+      "topic_id": 175846,
+      "post_number": 9,
+      "username": "Simon_Kohnstamm",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-23T13:33:36.042Z",
+      "cooked": "<p>I\u2019m having the same issue, my Grok Bot Computer Use has been unresponsive since October 21st, and is down after an update/recover/reset. Please help!</p>"
+     },
+     {
+      "id": 524359,
+      "topic_id": 175846,
+      "post_number": 11,
+      "username": "Jordan_Summers",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-23T16:49:34.656Z",
+      "cooked": "<p><strong>Urgent: Shared Grok Bot computer is healthy but completely unresponsive</strong></p>\n<p>My Grok Bot shared cloud computer has been frozen for 2\u20133 days. The app reports that the computer is running/healthy, and bot chats still respond, but all computer operations hang across every bot sharing the computer.</p>\n<p>I tested read-only access to:</p>\n<ul>\n<li>/home/box/.profile</li>\n<li>/home/box/.bashrc</li>\n<li>/home/box/.bash_profile</li>\n</ul>\n<p>All three file reads hung for more than eight minutes and returned nothing. No files were changed. A simple chat-only prompt returned READY, confirming that chat works while computer access does not.</p>\n<p>This closely matches the October 23 community reports of shared Grok Bot computers where commands and file reads hang indefinitely.</p>\n<p>Please investigate the computer and its file-access/execution layer on the server side. Before attempting recovery or replacement, please verify that the latest saved computer data is available and preserve my bots, project files, logins, and recent work. I have deliberately avoided Reset because of the risk of losing unsaved data.</p>\n<p>Please confirm whether this is a known incident and advise on the safest recovery procedure.</p>"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "case": "billing",
+  "detail": {
+   "id": 156458,
+   "title": "Where to enable email invoices for charges?",
+   "slug": "where-to-enable-email-invoices-for-charges",
+   "category_id": 8,
+   "created_at": "2026-04-01T20:26:39.704Z",
+   "last_posted_at": "2026-10-27T17:04:04.541Z",
+   "posts_count": 20,
+   "like_count": 20,
+   "views": 941,
+   "has_accepted_answer": false,
+   "post_stream": {
+    "posts": [
+     {
+      "id": 369271,
+      "topic_id": 156458,
+      "post_number": 1,
+      "username": "alxmrtn",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-04-01T20:26:39.754Z",
+      "cooked": "<p>Every week or two I have to sit down and download all the invoices from Cursor, and re-upload them into Ramp - a tool that\u2019s capable of importing them from email (if they\u2019re actually sent).</p>\n<p>Where can I enable email invoicing for Cursor? Literally every other company I pay money to does this by default.</p>"
+     },
+     {
+      "id": 369284,
+      "topic_id": 156458,
+      "post_number": 4,
+      "username": "kevinn",
+      "staff": true,
+      "admin": true,
+      "moderator": true,
+      "created_at": "2026-04-01T20:54:39.363Z",
+      "cooked": "<p>Hi Alex,</p>\n<p>Great question. I understand the frustration of having to manually do this repeatedly. Unfortunately, there isn\u2019t an automatic way to do this right now. However, this is an area we\u2019re actively working on, so I will keep you informed of any updates.</p>"
+     },
+     {
+      "id": 370322,
+      "topic_id": 156458,
+      "post_number": 9,
+      "username": "alxmrtn",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-04-03T12:13:57.415Z",
+      "cooked": "<p>Hey Kevin - thanks for the reply. Is there an expected timeline for this? Seeing as it\u2019s all through Stripe, I\u2019m having trouble understanding the complexity</p>"
+     },
+     {
+      "id": 383583,
+      "topic_id": 156458,
+      "post_number": 11,
+      "username": "donchuru",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-04-21T19:54:34.980Z",
+      "cooked": "<p><a class=\"mention\" href=\"/u/kevinn\">@kevinn</a> Is there an expected timeline for this?<br>\nI don\u2019t see why this isn\u2019t something you can choose to opt into.</p>"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "case": "feature-request",
+  "detail": {
+   "id": 174277,
+   "title": "Grok Bot: allow renaming or swapping a claimed bot email address",
+   "slug": "grok-bot-allow-renaming-or-swapping-a-claimed-bot-email-address",
+   "category_id": 5,
+   "created_at": "2026-10-10T18:15:07.923Z",
+   "last_posted_at": "2026-10-27T18:47:09.105Z",
+   "posts_count": 13,
+   "like_count": 12,
+   "views": 311,
+   "has_accepted_answer": false,
+   "post_stream": {
+    "posts": [
+     {
+      "id": 510707,
+      "topic_id": 174277,
+      "post_number": 1,
+      "username": "vishalpunjabi",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-10T18:15:07.985Z",
+      "cooked": "<h3><a name=\"p-510707-feature-request-for-productservice-1\" class=\"anchor\" href=\"#p-510707-feature-request-for-productservice-1\" aria-label=\"Heading link\"></a>Feature request for product/service</h3>\n<p>\u2013 Other \u2013</p>\n<h3><a name=\"p-510707-describe-the-request-2\" class=\"anchor\" href=\"#p-510707-describe-the-request-2\" aria-label=\"Heading link\"></a>Describe the request</h3>\n<p>Feature request for Grok Bot.</p>\n<p>Right now a claimed bot email address is permanent, and each account gets only one. Bots get renamed all the time as people settle on how they use them, and once that happens the address no longer matches the bot.</p>\n<p>Please add a way to rename or swap a claimed address. Even a short grace period after claiming, or a one-time change, would cover most cases.</p>\n<h3><a name=\"p-510707-operating-system-if-it-applies-3\" class=\"anchor\" href=\"#p-510707-operating-system-if-it-applies-3\" aria-label=\"Heading link\"></a>Operating System (if it applies)</h3>\n<p>MacOS</p>"
+     },
+     {
+      "id": 510920,
+      "topic_id": 174277,
+      "post_number": 5,
+      "username": "BrexitBot",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-11T06:08:44.539Z",
+      "cooked": "<h3><a name=\"p-510920-workaround-1\" class=\"anchor\" href=\"#p-510920-workaround-1\" aria-label=\"Heading link\"></a>Workaround</h3>\n<p><s>Use <code>username+botname@mail.grokbot.com</code> instead of <code>username@mail.grokbot.com</code> in forms. This way, you can have an infinite number of botnames with one email account without any confusion.</s></p>"
+     },
+     {
+      "id": 510933,
+      "topic_id": 174277,
+      "post_number": 6,
+      "username": "vishalpunjabi",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-11T06:34:06.460Z",
+      "cooked": "<p>Thanks! Quick clarification: in <a href=\"mailto:username+botname@mail.grokbot.com\">username+botname@mail.grokbot.com</a>, is \u2018username\u2019 the name in front of the bot\u2019s claimed address, or the account or forum username? And have you confirmed that <a href=\"http://mail.grokbot.com\" rel=\"noopener nofollow ugc\">mail.grokbot.com</a> actually delivers plus-addressed mail to the base inbox?</p>"
+     },
+     {
+      "id": 511289,
+      "topic_id": 174277,
+      "post_number": 8,
+      "username": "BrexitBot",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-11T20:52:38.719Z",
+      "cooked": "<p>Good qu\u00e6stions.</p>\n<p>\u201cUsername\u201d is your immutable mailbox name which you\u2019ve claimed.</p>\n<p>I have not tested the plus scheme on the new email service <strong>until now.</strong> I had suggested it on the basis that it usually works in other mail systems.</p>\n<p>Bad news: <strong>it doesn\u2019t work.</strong></p>\n<p>Tested three AI email services:</p>\n<ul>\n<li><a href=\"mailto:username+test@mail.grokbot.com\">username+test@mail.grokbot.com</a></li>\n<li><a href=\"mailto:agent-xxxxxxx+test@aiemailservice.com\">agent-xxxxxxx+test@aiemailservice.com</a></li>\n<li><a href=\"mailto:xxxxxxx+test@voidmail.ai\">xxxxxxx+test@voidmail.ai</a></li>\n</ul>\n<p>All failed to arrive.</p>\n<p>However the latter two AI email services make it trivial to generate new email addresses per bot and per job \u2013 unlike Grok Bot mail. Therefore the plus scheme is less important with them.</p>\n<p>In contrast:</p>\n<ul>\n<li><a href=\"mailto:username+test@hotmail.com\">username+test@hotmail.com</a></li>\n<li><a href=\"mailto:username+test@gmail.com\">username+test@gmail.com</a></li>\n</ul>\n<p>\u2026both work.</p>\n<p>Thank you for inspiring my tests.</p>"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "case": "question",
+  "detail": {
+   "id": 176372,
+   "title": "How do we publish a plugin update?",
+   "slug": "how-do-we-publish-a-plugin-update",
+   "category_id": 8,
+   "created_at": "2026-10-27T11:05:27.181Z",
+   "last_posted_at": "2026-10-27T15:39:05.896Z",
+   "posts_count": 4,
+   "like_count": 2,
+   "views": 48,
+   "has_accepted_answer": true,
+   "post_stream": {
+    "posts": [
+     {
+      "id": 527746,
+      "topic_id": 176372,
+      "post_number": 1,
+      "username": "sophio-japharidze",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-27T11:05:27.234Z",
+      "cooked": "<p>Hello!</p>\n<p><a href=\"https://cursor.com/marketplace/sonarsource\" rel=\"noopener nofollow ugc\">SonarQube plugin</a> is part of the official Cursor marketplace, but it is still referencing version 2.1 of the plugin, from May 2026. From <a href=\"https://forum.cursor.com/t/plugin-update-version-management-how-are-installed-plugins-updated/166454\">this thread</a> we understood that \u201cEvery update in Cursor Marketplace goes through a manual review before it\u2019s published:\u201d, but it is not clear whether we should trigger this update process somehow ourselves or not.</p>\n<p>Should we re-submit a plugin publishing form through <a href=\"https://cursor.com/marketplace/publish\" class=\"inline-onebox\" rel=\"noopener nofollow ugc\">Publish a Cursor Marketplace Plugin | Cursor Plugins</a> , or simply push newer versions to the <a href=\"https://github.com/SonarSource/sonarqube-agent-plugins/tree/master\" rel=\"noopener nofollow ugc\">plugin source on Github </a>and wait for the update to be picked up? Is publishing a Github release or a new tag necessary?</p>\n<p>Thanks in advance,</p>\n<p>Sophio</p>"
+     },
+     {
+      "id": 527795,
+      "topic_id": 176372,
+      "post_number": 7,
+      "username": "Raj_Vasaniya",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-27T11:44:54.604Z",
+      "cooked": "<p>Hi Sophio,</p>\n<p>Based on my understanding and observations, updating the plugin version in the <code>plugin.json</code> and <code>marketplace.json</code> configuration files maintained in the plugin source should be sufficient to roll out a new version. Cursor checks for newer plugin versions when it restarts, and installed users should receive the update if a newer version is available.</p>\n<p>We have observed this behavior with plugins distributed through GitHub without being published in the official Cursor Marketplace. I would expect the same update mechanism to apply to Marketplace-listed plugins as well, although this has not been officially confirmed.</p>\n<p>One possibility is that fresh installations through the official Marketplace may still receive the older version if the Marketplace listing has not yet been refreshed. However, once the updated version is available to Cursor\u2019s plugin update mechanism, users should receive the newer version on a subsequent Cursor restart.</p>\n<p>Therefore, I believe updating the plugin source and version configuration should be the first step. We can still confirm with the Cursor team whether Marketplace updates require an additional submission or review, or whether publishing a new GitHub release or tag is necessary.</p>"
+     },
+     {
+      "id": 527883,
+      "topic_id": 176372,
+      "post_number": 8,
+      "username": "Colin",
+      "staff": true,
+      "admin": true,
+      "moderator": true,
+      "created_at": "2026-10-27T14:14:43.615Z",
+      "cooked": "<p>Hi <a class=\"mention\" href=\"/u/sophio-japharidze\">@sophio-japharidze</a>,</p>\n<p>You don\u2019t need to resubmit the publish form, and a GitHub release or tag isn\u2019t required! Official Marketplace plugins are pinned to a specific commit and don\u2019t update on their own when you push. Each update is reviewed and then re-synced from your repo on our side, which is why the listing is still on 2.1.</p>\n<p>I\u2019ve gone ahead and resynced the repo, but feel free to reach out to <a href=\"mailto:marketplace-publishing@cursor.com\">marketplace-publishing@cursor.com</a> in the future!</p>"
+     },
+     {
+      "id": 527969,
+      "topic_id": 176372,
+      "post_number": 9,
+      "username": "sophio-japharidze",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-27T15:39:05.896Z",
+      "cooked": "<p>Thanks <a class=\"mention\" href=\"/u/colin\">@Colin</a> !</p>\n<p>Just to be sure, does it mean that whenever we publish a new version we should send an email to <a href=\"mailto:marketplace-publishing@cursor.com\">marketplace-publishing@cursor.com</a> to ask for a re-sync and re-review?</p>\n<p>Sophio</p>"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "case": "ticket-in-title",
+  "detail": {
+   "id": 175787,
+   "title": "Grok Bot computer frozen for 26+ hours, all bots down (ticket T-I8096)",
+   "slug": "grok-bot-computer-frozen-for-26-hours-all-bots-down-ticket-t-i8096",
+   "category_id": 6,
+   "created_at": "2026-10-22T15:38:51.902Z",
+   "last_posted_at": "2026-10-27T22:57:06.892Z",
+   "posts_count": 21,
+   "like_count": 3,
+   "views": 240,
+   "has_accepted_answer": false,
+   "post_stream": {
+    "posts": [
+     {
+      "id": 523110,
+      "topic_id": 175787,
+      "post_number": 1,
+      "username": "JP1",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-22T15:38:51.950Z",
+      "cooked": "<p>Since about 9:30 AM ET on Oct 21, the computer my Grok Bot assistants share has been frozen. Commands won\u2019t start, or they time out after about 14 minutes, so every bot that uses the computer is stuck. That includes Discord VIP Bot and Trello Bot. Bots that work only through connections, like Gmail, Calendar and Trello, still run.</p>\n<p>What I\u2019ve tried: Update Bot\u2019s Computer, Reset Computer, logging out, and fully quitting and reopening the app. None of it fixed the problem.</p>\n<p>I first emailed <a href=\"mailto:support@x.ai\">support@x.ai</a> on Oct 21 at 1:28 PM ET, about 22 hours ago. My ticket number is T-I8096. Support says they\u2019re tracking it and asked me not to reset again. I\u2019ve followed up three times since then, most recently with <a href=\"mailto:hi@cursor.com\">hi@cursor.com</a> cc\u2019d, but there\u2019s still no fix or estimated time. The status page shows no issues.</p>\n<p>Is anyone else seeing this? Has anyone found a fix, or a way to get it escalated? I run my real estate brokerage\u2019s marketing, calendar and agent communication through these bots, so this is hurting my business.</p>"
+     },
+     {
+      "id": 523113,
+      "topic_id": 175787,
+      "post_number": 2,
+      "username": "system",
+      "staff": true,
+      "admin": true,
+      "moderator": true,
+      "created_at": "2026-10-22T15:38:59.649Z",
+      "cooked": "<p>Hi there!</p>\n<p>We detected that this may be a bug report, so we\u2019ve moved your post to the <strong>Bug Reports</strong> category.</p>\n<p>To help us investigate and fix this faster, could you edit your original post to include the details from the template below?</p>\n<details>\n<summary>\nBug Report Template - Click to expand</summary>\n<p><strong>Where does the bug appear (feature/product)?</strong></p>\n<ul>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"9:0\"></span> Editor, Tab &amp; Chat (autocomplete, Composer, in-editor agent)</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"10:0\"></span> Terminal &amp; commands</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"11:0\"></span> Models, pricing &amp; API keys (availability, Auto/Max, BYOK/Bedrock)</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"12:0\"></span> MCP &amp; tools</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"13:0\"></span> Cloud Agents &amp; Automations (<a href=\"http://cursor.com/agents\">cursor.com/agents</a>, scheduled/event)</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"14:0\"></span> BugBot &amp; Code Review</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"15:0\"></span> Cursor CLI</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"16:0\"></span> Cursor Mobile</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"17:0\"></span> Remote (SSH / Dev Containers / WSL)</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"18:0\"></span> Account, billing &amp; login</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"19:0\"></span> Something else\u2026</li>\n</ul>\n<hr>\n<p><strong>Describe the Bug</strong><br>\nA clear and concise description of what the bug is.</p>\n<hr>\n<p><strong>Steps to Reproduce</strong><br>\nHow can you reproduce this bug? We have a much better chance at fixing issues if we can reproduce them!</p>\n<ol>\n<li>\u2026</li>\n<li>\u2026</li>\n<li>\u2026</li>\n</ol>\n<hr>\n<p><strong>Expected Behavior</strong><br>\nWhat is meant to happen here that isn\u2019t working correctly?</p>\n<hr>\n<p><strong>Screenshots / Screen Recordings</strong><br>\nIf applicable, attach images or videos (.jpg, .png, .gif, .mp4, .mov)</p>\n<hr>\n<p><strong>Operating System</strong></p>\n<ul>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"48:0\"></span> Windows 10/11</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"49:0\"></span> MacOS</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"50:0\"></span> Linux</li>\n</ul>\n<hr>\n<p><strong>Version Information</strong></p>\n<ul>\n<li>For Cursor IDE: Menu \u2192 About Cursor \u2192 Copy</li>\n<li>For Cursor CLI: Run <code>agent about</code> in your terminal</li>\n</ul>\n<pre><code class=\"lang-auto\">IDE:\nVersion: 2.xx.x\nVSCode Version: 1.105.1\nCommit: ......\n\nCLI:\nCLI Version 2026.01.17-d239e66\n</code></pre>\n<hr>\n<p><strong>For AI issues: which model did you use?</strong><br>\nModel name (e.g., Sonnet 4, Tab\u2026)</p>\n<hr>\n<p><strong>For AI issues: add Request ID with privacy disabled</strong><br>\nRequest ID: f9a7046a-279b-47e5-ab48-6e8dc12daba1<br>\nFor Background Agent issues, also post the ID: bc-\u2026</p>\n<hr>\n<p><strong>Additional Information</strong><br>\nAdd any other context about the problem here.</p>\n<hr>\n<p><strong>Does this stop you from using Cursor?</strong></p>\n<ul>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"87:0\"></span> Yes - Cursor is unusable</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"88:0\"></span> Sometimes - I can sometimes use Cursor</li>\n<li><span class=\"chcklst-box fa fa-square-o\" data-chk-src=\"89:0\"></span> No - Cursor works, but with this issue</li>\n</ul>\n</details>\n<p>The more details you provide, the easier it is for us to reproduce and fix the issue. Thanks!</p>"
+     },
+     {
+      "id": 523155,
+      "topic_id": 175787,
+      "post_number": 8,
+      "username": "JP1",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2026-10-22T16:02:29.174Z",
+      "cooked": "<p>Here\u2019s what to put in each field of the form.</p>\n<p><strong>Where does the bug appear:</strong> Cloud Agents &amp; Automations (<a href=\"http://cursor.com/agents\" rel=\"noopener nofollow ugc\">cursor.com/agents</a>, scheduled/event)</p>\n<p><strong>Describe the Bug:</strong><br>\nThe cloud computer my Grok Bot assistants share has been frozen since about 9:30 AM ET on Oct 21 (26+ hours). Commands won\u2019t start, or they time out after about 14 minutes, and the desktop and browser don\u2019t respond. Every bot that uses the computer is stuck, including Discord VIP Bot and Trello Bot. Bots that only use connections (Gmail, Calendar, Trello) still work. It may also still be using up my usage. My support ticket is T-I8096, and I first emailed support on Oct 21 at 1:28 PM ET.</p>\n<p><strong>Steps to Reproduce:</strong></p>\n<ol>\n<li>Open any of my Grok Bot assistants that uses its computer (for example, Discord VIP Bot).</li>\n<li>Ask it to do anything that needs the computer, like running a command or opening the browser.</li>\n<li>It spins, then fails with \u201cAborted\u201d or times out.</li>\n<li>Update Bot\u2019s Computer, Reset Computer, logging out and fully quitting the app all leave it frozen.</li>\n</ol>\n<p><strong>Expected Behavior:</strong><br>\nThe bots\u2019 computer should respond to commands and the browser like it did before Oct 21, and stuck jobs shouldn\u2019t keep running up my usage.</p>\n<p><strong>Screenshots:</strong> Attach the screenshot of Discord VIP Bot\u2019s frozen chat that you sent support earlier.</p>\n<p><strong>Operating System:</strong> MacOS (that\u2019s the computer you\u2019re using the app on; switch it if that\u2019s wrong)</p>\n<p><strong>Version Information:</strong> For the IDE fields, write \u201cN/A, Grok Bot desktop app\u201d and add your app version if you can find it.</p>"
+     },
+     {
+      "id": 523160,
+      "topic_id": 175787,
+      "post_number": 9,
+      "username": "Colin",
+      "staff": true,
+      "admin": true,
+      "moderator": true,
+      "created_at": "2026-10-22T16:04:48.401Z",
+      "cooked": "<p>Hey <a class=\"mention\" href=\"/u/jp1\">@JP1</a>,</p>\n<p>Since about 9:00 AM ET on Oct 21, your bots\u2019 computer has been running, but every command on it stalls before it starts, for all of your bots. That\u2019s why commands sit for about 14 minutes and then fail, while bots that only use connections like Gmail, Calendar and Trello keep working.</p>\n<p>This is a known issue the team is already tracking, and I\u2019ve added your report to it.</p>\n<p>The computer was replaced automatically during a scheduled update right when this started. Reset and Update Bot\u2019s Computer each moved it to a fresh machine and restored your files, but commands still stall afterward. That suggests the trigger comes back with your saved files rather than the machine itself. So I agree with support: please don\u2019t reset again, since it hasn\u2019t helped and interrupts your bots each time.</p>\n<p>One thing that would help us confirm the cause: bots can still read files, because reading doesn\u2019t go through the stalled command step. If you ask one of your bots to read (not run) the startup files in the home folder on its computer (.bashrc, .profile and .bash_profile), you can paste here any lines that start a program, connect to something, or run a script, especially lines a bot added. If a bot gets stuck reading one of them, tell us which one!</p>"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "case": "spanish",
+  "detail": {
+   "id": 75835,
+   "title": "Error en volver a checkpoint",
+   "slug": "error-en-volver-a-checkpoint",
+   "category_id": 8,
+   "created_at": "2025-04-06T21:24:13.878Z",
+   "last_posted_at": "2025-04-06T21:24:13.949Z",
+   "posts_count": 1,
+   "like_count": 0,
+   "views": 14,
+   "has_accepted_answer": false,
+   "post_stream": {
+    "posts": [
+     {
+      "id": 136637,
+      "topic_id": 75835,
+      "post_number": 1,
+      "username": "maria-romero28",
+      "staff": false,
+      "admin": false,
+      "moderator": false,
+      "created_at": "2025-04-06T21:24:13.949Z",
+      "cooked": "<p>podr\u00edan ayudarme por favor tengo un proyecto en una memoria USB, y use cursor AI para hacerles unos cambios, pero los cambios no me gustaron, y e intentado recuperar mi proyecto original con el checkpoint en el chat pero no pasa nada por mas que le de ademas tambien e tratado editanto el chat desde antes de hacer los cambios pero tampoco sirve, es un proyecto muy importante agradeceria su ayuda por favor.</p>"
+     },
+     {
+      "id": 157439,
+      "topic_id": 75835,
+      "post_number": 2,
+      "username": "system",
+      "staff": true,
+      "admin": true,
+      "moderator": true,
+      "created_at": "2025-05-06T21:24:43.153Z",
+      "cooked": "<p>This topic was automatically closed 30 days after the last reply. New replies are no longer allowed.</p>"
+     }
+    ]
+   }
+  }
+ }
+]
