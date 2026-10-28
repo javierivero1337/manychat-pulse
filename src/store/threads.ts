@@ -82,14 +82,14 @@ export function threadsNeedingEnrichment(db: Db, promptVersion: string, limit: n
   }));
 }
 
-const RECORD_SELECT = `
+export const RECORD_SELECT = `
   SELECT t.*, e.status AS e_status, e.kind, e.area, e.app_version, e.os, e.model, e.has_request_id, e.ticket_ids,
          e.sentiment, e.summary
   FROM threads t LEFT JOIN enrichments e ON e.thread_id = t.id`;
 
-type RecordRow = Record<string, unknown> & { e_status: string | null };
+export type RecordRow = Record<string, unknown> & { e_status: string | null };
 
-function toRecord(r: RecordRow): ThreadRecord {
+export function toRecord(r: RecordRow): ThreadRecord {
   const enrichment: Enrichment | null =
     r.e_status === "ok"
       ? {

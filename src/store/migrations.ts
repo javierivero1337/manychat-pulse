@@ -77,4 +77,29 @@ export const migrations: { version: number; name: string; sql: (embedDims: numbe
       );
     `,
   },
+  {
+    version: 2,
+    name: "clusters",
+    sql: (dims) => `
+      CREATE TABLE clusters (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        area TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        last_thread_at TEXT NOT NULL,
+        thread_count INTEGER NOT NULL,
+        representative_thread_id INTEGER NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('open','closed'))
+      );
+
+      CREATE TABLE cluster_members (
+        thread_id INTEGER PRIMARY KEY REFERENCES threads(id),
+        cluster_id INTEGER NOT NULL REFERENCES clusters(id),
+        distance REAL NOT NULL,
+        assigned_at TEXT NOT NULL
+      );
+      CREATE INDEX cluster_members_cluster ON cluster_members(cluster_id);
+
+      CREATE VIRTUAL TABLE vec_clusters USING vec0(embedding float[${dims}]);
+    `,
+  },
 ];

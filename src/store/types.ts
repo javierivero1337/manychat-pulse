@@ -68,7 +68,7 @@ export type DocRow = {
   fetchedAt: string;
 };
 
-export type SourceName = "forum" | "status" | "docs" | "enrich";
+export type SourceName = "forum" | "status" | "docs" | "enrich" | "cluster";
 
 export type SourceState = {
   source: SourceName;
@@ -76,3 +76,16 @@ export type SourceState = {
   lastError: string | null;
   lastErrorAt: string | null;
 };
+
+export type ClusterRow = {
+  id: number;
+  area: string;
+  createdAt: string;
+  lastThreadAt: string;
+  threadCount: number;
+  representativeThreadId: number;
+  status: "open" | "closed";
+};
+
+/** An enriched thread with a vector that no cluster has claimed yet. */
+export type Unclustered = { threadId: number; createdAt: string; area: string; embedding: Float32Array };

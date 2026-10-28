@@ -26,7 +26,7 @@ describe("store", () => {
     const db = openDb(":memory:");
     migrate(db);
     const n = (db.prepare("SELECT count(*) AS n FROM schema_migrations").get() as { n: number }).n;
-    expect(n).toBe(1);
+    expect(n).toBe(2);
   });
 
   it("vec loaded", () => {
