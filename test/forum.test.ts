@@ -99,5 +99,12 @@ describe("forum source", () => {
     await pollForum(db, fakeFetch(routes, calls), BASE, { now: new Date(now.getTime() + 120_000) });
     expect(calls.filter((u) => u.includes("latest"))).toEqual([`${BASE}/latest.json`]);
   });
+
+  it("post text keeps paragraph breaks", () => {
+    const html = "<h1>Describe the Bug</h1><p>It loops.<br>Every time.</p><ul><li>mac</li><li>2.4.1</li></ul><p>a &amp; b</p>";
+    const json = { id: 1, title: "t", slug: "t", category_id: 6, created_at: "x", last_posted_at: "x", posts_count: 1,
+      post_stream: { posts: [{ id: 1, topic_id: 1, post_number: 1, username: "u", created_at: "x", cooked: html }] } };
+    expect(parseTopicDetail(json).posts[0].text).toBe("Describe the Bug\n\nIt loops.\nEvery time.\n\n• mac\n\n• 2.4.1\n\na & b");
+  });
 });
 

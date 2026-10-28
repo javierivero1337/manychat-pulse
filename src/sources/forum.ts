@@ -35,15 +35,23 @@ interface RawDetail extends Omit<RawTopic, "pinned"> {
   post_stream?: { posts?: RawPost[] };
 }
 
+/** Cooked Discourse HTML → plain text that keeps block structure: paragraphs, headings and list items become
+ *  lines separated by a blank line, so the detail sheet can render them as paragraphs. */
 function stripHtml(html: string): string {
   return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|h[1-6]|li|pre|blockquote|div|tr)>/gi, "\n\n")
+    .replace(/<li[^>]*>/gi, "• ")
     .replace(/<[^>]+>/g, "")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&#39;/g, "'")
     .replace(/&quot;/g, '"')
-    .replace(/\s+/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 

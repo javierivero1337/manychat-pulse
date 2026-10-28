@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import CountUp from "@/components/CountUp";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -11,21 +12,6 @@ const DELTA_TONES: Record<Tone, string> = {
   neutral: "text-muted-foreground",
 };
 
-/** Inline SVG trend line; values are real series points, oldest first. */
-function Spark({ values }: { values: number[] }) {
-  if (values.length < 2) return null;
-  const max = Math.max(...values, 1);
-  const w = 64;
-  const h = 20;
-  const step = w / (values.length - 1);
-  const points = values.map((v, i) => `${(i * step).toFixed(1)},${(h - (v / max) * (h - 2) - 1).toFixed(1)}`).join(" ");
-  return (
-    <svg aria-hidden width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="overflow-visible text-mark">
-      <polyline points={points} fill="none" stroke="currentColor" strokeWidth={1.25} strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /** Count-up runs only when someone can see it: never under reduced motion, never in a hidden tab (no frames there). */
 function canCountUp(): boolean {
   if (typeof window === "undefined") return false;
@@ -34,7 +20,7 @@ function canCountUp(): boolean {
 }
 
 /**
- * One number in the Now strip: a label, the value (counted up once on load), an optional delta and trend.
+ * One number in the Now strip: a label, the value (counted up once on load) and an optional note under it.
  * Not a card: it sits in a row of stats separated by hairlines. Under reduced motion the final value shows at once.
  */
 export function Stat({
@@ -44,7 +30,6 @@ export function Stat({
   decimals,
   delta,
   deltaTone = "neutral",
-  trend,
   href,
   className,
 }: {
@@ -54,7 +39,6 @@ export function Stat({
   decimals?: number;
   delta?: ReactNode;
   deltaTone?: Tone;
-  trend?: number[];
   href?: string;
   className?: string;
 }) {
@@ -62,7 +46,12 @@ export function Stat({
   const [animate] = useState(canCountUp);
   const body = (
     <>
-      <dt className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">{label}</dt>
+      <dt className="flex items-center gap-1 font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">
+        {label}
+        {href && /^https?:/.test(href) && (
+          <ArrowUpRight aria-label="opens in a new tab" className="size-3 transition-colors group-hover:text-foreground" strokeWidth={1.75} />
+        )}
+      </dt>
       <dd className="flex items-end gap-3">
         <span className="text-[2rem] leading-none font-[450] tracking-[-0.02em] tabular-nums">
           <span className="sr-only">{text}</span>
@@ -74,9 +63,8 @@ export function Stat({
             )}
           </span>
         </span>
-        {trend && <Spark values={trend} />}
       </dd>
-      {delta && <dd className={cn("font-mono text-xs", DELTA_TONES[deltaTone])}>{delta}</dd>}
+      {delta && <dd className={cn("text-sm", DELTA_TONES[deltaTone])}>{delta}</dd>}
     </>
   );
   return (

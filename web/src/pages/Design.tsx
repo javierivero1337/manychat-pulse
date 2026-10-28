@@ -55,13 +55,13 @@ function Section({ id, title, description, children }: { id: string; title: stri
   );
 }
 
-/** One labelled specimen of a component in a given state. */
+/** One specimen of a component in a given state, captioned underneath. */
 function Specimen({ state, children, className }: { state: string; children: ReactNode; className?: string }) {
   return (
-    <div className={className}>
-      <p className="mb-3 font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">{state}</p>
+    <figure className={className}>
       {children}
-    </div>
+      <figcaption className="mt-3 text-xs text-muted-foreground">{state}</figcaption>
+    </figure>
   );
 }
 
@@ -128,7 +128,7 @@ export function Design() {
       <Section id="stat" title="Stat" description="A number in the Now strip. Counts up once on load; under reduced motion it shows the final value at once.">
         <Specimen state="Normal">
           <StatStrip label="Sample stats">
-            <Stat label="New · 24h" value={118} trend={SAMPLE_VOLUME.slice(24).map((b) => b.count)} />
+            <Stat label="New · 24h" value={118} />
             <Stat label="Waiting 4h+" value={12} delta="+3 since 9:00" deltaTone="warm" />
             <Stat label="Incidents" value={1} delta="Cloud agents" deltaTone="hot" />
             <Stat label="Grok Bot share" value={38} suffix="%" delta="45 of 119 threads" />
@@ -173,7 +173,7 @@ export function Design() {
           <Specimen state="Loading">
             <TimelineSkeleton height={96} />
           </Specimen>
-          <Specimen state="Quiet (no incidents)">
+          <Specimen state="Quiet: no incidents in the window">
             <Timeline volume={SAMPLE_VOLUME.map((b) => ({ ...b, count: Math.round(b.count / 2) }))} incidents={[]} height={96} />
           </Specimen>
         </div>
@@ -188,7 +188,7 @@ export function Design() {
           </div>
         </Specimen>
         <div className="grid gap-10 md:grid-cols-2">
-          <Specimen state="Not analyzed yet">
+          <Specimen state="Not analyzed yet: no summary or chips">
             <div className="-mx-4">
               <ThreadRow thread={SAMPLE_UNENRICHED} now={SAMPLE_NOW} />
             </div>

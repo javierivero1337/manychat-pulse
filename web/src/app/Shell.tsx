@@ -112,6 +112,14 @@ export function Shell({ children, live }: { children: ReactNode; live?: boolean 
           <main id="main" className="mx-auto w-full max-w-6xl px-5 py-8 md:px-10 md:py-12">
             {children}
           </main>
+          {/* The sidebar (and its unofficial line) is a drawer on phones, so the line repeats here. */}
+          <footer className="border-t px-5 py-6 text-xs leading-relaxed text-muted-foreground md:hidden">
+            Unofficial. Built on public forum data from{" "}
+            <a className="underline hover:text-foreground" href="https://forum.cursor.com" target="_blank" rel="noreferrer">
+              forum.cursor.com
+            </a>
+            . Not affiliated with Cursor.
+          </footer>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

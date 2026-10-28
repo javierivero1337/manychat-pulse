@@ -11,14 +11,29 @@ import { threadSignals } from "@/ui/ThreadRow";
 
 const LABEL = "font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase";
 
-function Post({ post, heading }: { post: PostView; heading: string }) {
+function Post({ post, heading, url }: { post: PostView; heading: string; url: string }) {
+  const paragraphs = post.text.split(/\n{2,}/).filter(Boolean);
   return (
     <section aria-label={heading} className="flex flex-col gap-2">
-      <h3 className={LABEL}>
-        {heading} · {post.author}
-        {post.isStaff && " · staff"} · <time dateTime={post.createdAt}>{formatDayHour(post.createdAt)}</time>
+      <h3 className="text-sm font-medium">
+        {heading}{" "}
+        <span className="font-normal text-muted-foreground">
+          · {post.author}
+          {post.isStaff && " (staff)"} · <time dateTime={post.createdAt}>{formatDayHour(post.createdAt)}</time>
+        </span>
       </h3>
-      <p className="max-h-72 overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap text-foreground">{post.text}</p>
+      <div className="relative">
+        <div className="max-h-80 overflow-y-auto pb-6 text-sm leading-relaxed text-foreground [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]">
+          {paragraphs.map((p, i) => (
+            <p key={i} className="mt-3 whitespace-pre-line first:mt-0">
+              {p}
+            </p>
+          ))}
+        </div>
+        <a href={url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline">
+          Read the full thread on the forum <ArrowUpRight aria-hidden className="size-3" strokeWidth={1.75} />
+        </a>
+      </div>
     </section>
   );
 }
@@ -62,12 +77,12 @@ export function DetailSheet({ thread, onClose }: { thread: ThreadView | null; on
         {thread && (
           <>
             <SheetHeader className="gap-3 border-b p-6 pr-12">
+              <SheetTitle className="text-lg leading-snug font-medium text-balance">{thread.title}</SheetTitle>
               <p className={LABEL}>
                 {thread.category}
                 {e && ` · ${e.area}`} · opened {formatAge(hoursSince(thread.createdAt))} ago · {thread.postsCount} post
                 {thread.postsCount === 1 ? "" : "s"}
               </p>
-              <SheetTitle className="text-lg leading-snug font-medium text-balance">{thread.title}</SheetTitle>
               <SheetDescription className="text-sm leading-relaxed">
                 {e?.summary ?? "Not analyzed yet. The summary appears within a few minutes of the thread being fetched."}
               </SheetDescription>
@@ -107,9 +122,9 @@ export function DetailSheet({ thread, onClose }: { thread: ThreadView | null; on
                   <Skeleton className="h-4 w-3/5" />
                 </div>
               )}
-              {data?.firstPost && <Post post={data.firstPost} heading="First post" />}
+              {data?.firstPost && <Post post={data.firstPost} heading="First post" url={thread.url} />}
               {data && !data.firstPost && <p className="text-sm text-muted-foreground">The opening post hasn't been fetched yet.</p>}
-              {data?.firstStaffReply && <Post post={data.firstStaffReply} heading="First staff reply" />}
+              {data?.firstStaffReply && <Post post={data.firstStaffReply} heading="First staff reply" url={thread.url} />}
               {data && !data.firstStaffReply && thread.hoursWithoutStaff !== null && (
                 <p className="text-sm text-muted-foreground">
                   No staff reply after {formatAgeLong(thread.hoursWithoutStaff)}.

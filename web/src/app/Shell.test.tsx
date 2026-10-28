@@ -33,7 +33,8 @@ describe("Shell", () => {
     renderShell();
     for (const item of NAV) expect(screen.getByRole("link", { name: new RegExp(item.label) })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Design system/ })).toBeInTheDocument();
-    expect(screen.getByText(/Not affiliated with Cursor/)).toBeInTheDocument();
+    // Sidebar footer on desktop, page footer on phones: both carry the line.
+    expect(screen.getAllByText(/Not affiliated with Cursor/)).toHaveLength(2);
   });
 
   it("theme toggle persists", () => {
