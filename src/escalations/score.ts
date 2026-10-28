@@ -23,10 +23,12 @@ export function scoreThread(t: ThreadRecord, ctx: { nowIso: string; outageThread
     reasons.push({ tone: hours >= 24 ? "hot" : "warm", text: "No staff reply · " + age(hours) });
   }
 
-  e.ticketIds.forEach((id, i) => {
-    if (i === 0) score += 3;
-    reasons.push({ tone: "warm", text: id });
-  });
+  // One chip however many tickets: a thread quoting six IDs would otherwise bury every other reason.
+  const [ticket, ...moreTickets] = e.ticketIds;
+  if (ticket) {
+    score += 3;
+    reasons.push({ tone: "warm", text: moreTickets.length ? `${ticket} +${moreTickets.length}` : ticket });
+  }
 
   if (e.sentiment === -2) {
     score += 2;

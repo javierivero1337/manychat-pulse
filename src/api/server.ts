@@ -6,6 +6,8 @@ import { docCount } from "../store/docs.js";
 import { getSourceStates } from "../store/sourceState.js";
 import { recentThreads, threadById, threadPosts } from "../store/threads.js";
 import type { Db } from "../store/types.js";
+import { buildEscalations } from "../escalations/view.js";
+import { buildCluster, buildIncidents } from "../incidents/view.js";
 import { buildNow, toThreadView } from "./now.js";
 import type { HealthView, PostView, ThreadDetailView } from "./types.js";
 
@@ -73,6 +75,18 @@ export function buildServer(
       firstStaffReply: staff ? view(staff) : null,
     };
     return body;
+  });
+
+  app.get("/api/incidents", async () => buildIncidents(db, opts.forumBase, now()));
+
+  app.get("/api/escalations", async () => buildEscalations(db, opts.forumBase, now(), 50));
+
+  app.get("/api/clusters/:id", async (req, reply) => {
+    const id = Number.parseInt((req.params as { id: string }).id, 10);
+    if (!Number.isSafeInteger(id) || id <= 0) return reply.code(400).send({ error: "id must be a positive integer" });
+    const view = buildCluster(db, opts.forumBase, now(), id);
+    if (!view) return reply.code(404).send({ error: "cluster not found" });
+    return view;
   });
 
   app.setNotFoundHandler(async (req, reply) => {

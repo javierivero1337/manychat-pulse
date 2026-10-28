@@ -6,7 +6,8 @@ import { buildServer } from "../src/api/server.js";
 import type { FastifyInstance } from "fastify";
 import { openDb } from "../src/store/db.js";
 import { upsertDoc } from "../src/store/docs.js";
-import { markEnrichFailed, saveEnrichment } from "../src/store/enrichments.js";
+import { markEnrichFailed, saveEmbedding, saveEnrichment } from "../src/store/enrichments.js";
+import { assignClusters } from "../src/cluster/assign.js";
 import { upsertIncident } from "../src/store/incidents.js";
 import { markOk } from "../src/store/sourceState.js";
 import { upsertPosts, upsertThread } from "../src/store/threads.js";
@@ -163,5 +164,96 @@ describe("api", () => {
     expect(body.firstStaffReply).toMatchObject({ author: "sam", postNumber: 3 });
     expect((await app.inject({ method: "GET", url: "/api/threads/999" })).statusCode).toBe(404);
     expect((await app.inject({ method: "GET", url: "/api/threads/abc" })).statusCode).toBe(400);
+  });
+});
+
+/** A 1024-dim unit vector near axis `axis`, nudged by `jitter` so near-duplicates aren't identical. */
+function vec(axis: number, jitter: number): Float32Array {
+  const v = new Float32Array(1024);
+  v[axis] = 1;
+  v[(axis + 1) % 1024] = jitter;
+  const n = Math.hypot(1, jitter);
+  return v.map((x) => x / n);
+}
+
+const minutesAfter = (iso: string, m: number) => new Date(Date.parse(iso) + m * 60_000).toISOString();
+
+/** Four Grok Bot threads at T, T+10, T+30, T+60 min, clustered together. */
+function seedBurst(db: Db, startIso: string, over: Partial<ThreadRow> = {}) {
+  [0, 10, 30, 60].forEach((m, i) => {
+    const id = 100 + i;
+    const at = minutesAfter(startIso, m);
+    upsertThread(db, thread(id, { title: `Grok Bot computer frozen ${i}`, createdAt: at, lastPostedAt: at, firstStaffReplyAt: null, ...over }));
+    saveEnrichment(db, id, enrichment("Grok Bot"), "e1");
+    saveEmbedding(db, id, vec(0, i * 0.05));
+  });
+  assignClusters(db, { limit: 100, maxDistance: 0.65, openDays: 14, nowIso: NOW });
+}
+
+describe("phase 2 api", () => {
+  it("incidents lists a matched burst with lead time", async () => {
+    const db = openDb(":memory:");
+    const t = hoursAgo(3);
+    seedBurst(db, t);
+    upsertIncident(db, { id: "g1", name: "Delayed responses in Grok Bot", impact: "minor", status: "resolved", createdAt: minutesAfter(t, 38), resolvedAt: hoursAgo(1), updates: [], shortlink: "https://stspg.io/g1" });
+    const body = (await make(db).inject({ url: "/api/incidents" })).json();
+    expect(body.bursts).toHaveLength(1);
+    expect(body.bursts[0]).toMatchObject({ leadMinutes: 38, aheadMinutes: null, threadsInWindow: 4, startedAt: t, area: "Grok Bot" });
+    expect(body.bursts[0].incident.name).toBe("Delayed responses in Grok Bot");
+    expect(body.bursts[0].samples).toHaveLength(3);
+    expect(body.quietIncidents).toEqual([]);
+  });
+
+  it("burst ahead of status page", async () => {
+    const db = openDb(":memory:");
+    seedBurst(db, hoursAgo(1.5));
+    const [b] = (await make(db).inject({ url: "/api/incidents" })).json().bursts;
+    expect(b).toMatchObject({ incident: null, endedAt: null, aheadMinutes: 90, leadMinutes: null });
+  });
+
+  it("quiet incident", async () => {
+    const db = openDb(":memory:");
+    upsertIncident(db, { id: "q", name: "Degraded Bitbucket integrations", impact: "minor", status: "resolved", createdAt: hoursAgo(20), resolvedAt: hoursAgo(19), updates: [], shortlink: "x" });
+    const body = (await make(db).inject({ url: "/api/incidents" })).json();
+    expect(body.bursts).toEqual([]);
+    expect(body.quietIncidents.map((i: { id: string }) => i.id)).toEqual(["q"]);
+  });
+
+  it("escalations rank ticket over age", async () => {
+    const db = openDb(":memory:");
+    upsertThread(db, thread(1, { title: "A", createdAt: hoursAgo(10), firstStaffReplyAt: null }));
+    upsertThread(db, thread(2, { title: "B", createdAt: hoursAgo(20), firstStaffReplyAt: null }));
+    saveEnrichment(db, 1, { ...enrichment("Agent"), sentiment: 0, ticketIds: ["T-I8096"] }, "e1");
+    saveEnrichment(db, 2, { ...enrichment("Agent"), sentiment: 0 }, "e1");
+    const body = (await make(db).inject({ url: "/api/escalations" })).json();
+    expect(body.threads.map((t: { id: number }) => t.id)).toEqual([1, 2]);
+    expect(body.threads[0].reasons.map((r: { text: string }) => r.text)).toEqual(["No staff reply · 10h", "T-I8096"]);
+    expect(body).toMatchObject({ total: 2, inOutage: 0 });
+  });
+
+  it("escalations flag threads in a live burst", async () => {
+    const db = openDb(":memory:");
+    seedBurst(db, hoursAgo(1.5));
+    const body = (await make(db).inject({ url: "/api/escalations" })).json();
+    expect(body.inOutage).toBeGreaterThan(0);
+    expect(body.threads[0].reasons.at(-1)).toEqual({ tone: "hot", text: "Part of an outage" });
+  });
+
+  it("cluster detail 404 and 400", async () => {
+    const db = openDb(":memory:");
+    seedBurst(db, hoursAgo(3));
+    const app = make(db);
+    const ok = (await app.inject({ url: "/api/clusters/1" })).json();
+    expect(ok).toMatchObject({ id: 1, threadCount: 4, area: "Grok Bot" });
+    expect(ok.threads).toHaveLength(4);
+    expect(ok.burst.clusterId).toBe(1);
+    expect((await app.inject({ url: "/api/clusters/99" })).statusCode).toBe(404);
+    expect((await app.inject({ url: "/api/clusters/x" })).statusCode).toBe(400);
+  });
+
+  it("now includes bursts", async () => {
+    const db = openDb(":memory:");
+    seedBurst(db, hoursAgo(3));
+    expect((await make(db).inject({ url: "/api/now" })).json().bursts).toHaveLength(1);
   });
 });

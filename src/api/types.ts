@@ -1,7 +1,8 @@
 import type { Enrichment } from "../enrich/schema.js";
+import type { Reason } from "../escalations/score.js";
 import type { IncidentRow, SourceState } from "../store/types.js";
 
-export type { Enrichment };
+export type { Enrichment, Reason };
 export type { SourceState, IncidentRow };
 
 export type ThreadView = {
@@ -24,6 +25,45 @@ export type NowView = {
   volume: { hour: string; count: number }[];
   incidents: IncidentRow[];
   waiting: ThreadView[];
+  /** Bursts of the last 48 h, newest first. */
+  bursts: BurstView[];
+};
+
+/**
+ * A cluster that produced at least `BURST_MIN_THREADS` threads inside one window: the forum's view of an outage.
+ * `leadMinutes` is set when a status incident matched (positive: the forum was first); `aheadMinutes` is set while
+ * the burst is ongoing with no incident yet (minutes since it started).
+ */
+export type BurstView = {
+  clusterId: number;
+  title: string;
+  area: string;
+  threadCount: number;
+  threadsInWindow: number;
+  startedAt: string;
+  detectedAt: string;
+  endedAt: string | null;
+  incident: { id: string; name: string; createdAt: string; shortlink: string } | null;
+  leadMinutes: number | null;
+  aheadMinutes: number | null;
+  /** Up to 3 burst threads, oldest first. */
+  samples: ThreadView[];
+};
+
+export type IncidentsView = { generatedAt: string; bursts: BurstView[]; quietIncidents: IncidentRow[] };
+
+export type EscalationView = ThreadView & { score: number; reasons: Reason[] };
+export type EscalationsView = { generatedAt: string; total: number; inOutage: number; threads: EscalationView[] };
+
+export type ClusterView = {
+  id: number;
+  title: string;
+  area: string;
+  threadCount: number;
+  createdAt: string;
+  lastThreadAt: string;
+  burst: BurstView | null;
+  threads: ThreadView[];
 };
 
 export type PostView = { postNumber: number; author: string; isStaff: boolean; createdAt: string; text: string };

@@ -73,6 +73,21 @@ export function threadsMissingDetail(db: Db, limit: number, sinceIso: string): n
 }
 
 /**
+ * Escalation candidates: enriched, detail-fetched threads in `categoryIds` created at or after `sinceIso`, with no
+ * accepted answer. Oldest first.
+ */
+export function escalationCandidates(db: Db, opts: { sinceIso: string; categoryIds: number[] }): ThreadRecord[] {
+  const cats = opts.categoryIds.map(Number).join(",") || "NULL";
+  const rows = db
+    .prepare(
+      `${RECORD_SELECT} WHERE e.status = 'ok' AND t.detail_posts_count IS NOT NULL AND t.has_accepted_answer = 0
+       AND t.created_at >= ? AND t.category_id IN (${cats}) ORDER BY t.created_at ASC`,
+    )
+    .all(opts.sinceIso) as RecordRow[];
+  return rows.map(toRecord);
+}
+
+/**
  * Detail-fetched threads with no enrichment for `promptVersion`, plus failed ones older than an hour, newest first.
  */
 export function threadsNeedingEnrichment(db: Db, promptVersion: string, limit: number, nowIso = new Date().toISOString()): ThreadForEnrich[] {

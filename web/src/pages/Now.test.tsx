@@ -21,6 +21,7 @@ function fixture(forumAgeMin: number): NowView {
     volume: SAMPLE_VOLUME,
     incidents: SAMPLE_INCIDENTS,
     waiting: SAMPLE_THREADS,
+    bursts: [],
   };
 }
 

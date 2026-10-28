@@ -61,4 +61,9 @@ describe("escalations", () => {
     const res = scoreThread(thread({ hours: 6, postsCount: 5 }), noOutage);
     expect(texts(res.reasons)).toEqual(expect.arrayContaining(["4 replies, no answer"]));
   });
+
+  it("extra tickets fold into one chip", () => {
+    const t = thread({ hours: 2, enrichment: enrichment({ ticketIds: ["T-I8096", "T-I1", "T-I2"] }) });
+    expect(scoreThread(t, noOutage)).toEqual({ score: 3, reasons: [{ tone: "warm", text: "T-I8096 +2" }] });
+  });
 });

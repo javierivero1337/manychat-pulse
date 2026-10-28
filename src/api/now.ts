@@ -2,6 +2,7 @@ import { SUPPORT_CATEGORY_IDS, categoryName } from "../sources/categories.js";
 import { getSourceStates } from "../store/sourceState.js";
 import { recentThreads, waitingThreads } from "../store/threads.js";
 import { incidentsSince } from "../store/incidents.js";
+import { buildBursts } from "../incidents/view.js";
 import type { Db, ThreadRecord } from "../store/types.js";
 import type { NowView, ThreadView } from "./types.js";
 
@@ -76,5 +77,6 @@ export function buildNow(db: Db, forumBase: string, now: Date): NowView {
     volume: [...buckets].map(([hour, count]) => ({ hour, count })),
     incidents,
     waiting: waiting.slice(0, 5).map((t) => toThreadView(t, forumBase, now)),
+    bursts: buildBursts(db, forumBase, now, iso(nowMs - 48 * HOUR_MS)),
   };
 }
