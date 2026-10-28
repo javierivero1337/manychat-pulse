@@ -1,0 +1,115 @@
+/*
+ * Pulse tokens. Mission-control palette (after x.ai / spacex.com): neutral near-black ground, panels lifted by a
+ * few steps of grey, no hue anywhere except state. Heat colours carry meaning only; one orange is the accent.
+ * Every value here is a hex so scripts/contrast.mjs can check the pairs it lists.
+ * Dark is the default; light = :root, dark = .dark (set on <html> before first paint by index.html).
+ */
+
+:root {
+  --background: #fafafa;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a;
+  --primary-foreground: #fafafa;
+  --secondary: #efefef;
+  --secondary-foreground: #0a0a0a;
+  --muted: #efefef;
+  --muted-foreground: #5c5c5c;
+  --accent: #ececec;
+  --accent-foreground: #0a0a0a;
+  --destructive: #b0213f;
+  --border: #e4e4e4;
+  --input: #d4d4d4;
+  --ring: #c03d00;
+  --radius: 1rem;
+
+  --sidebar: #f4f4f4;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #0a0a0a;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #e8e8e8;
+  --sidebar-accent-foreground: #0a0a0a;
+  --sidebar-border: #e4e4e4;
+  --sidebar-ring: #c03d00;
+
+  /* Heat: the base hue for marks and bars; -fg is the text-safe variant on card/background; -wash is a chip ground. */
+  --heat-hot: #cf2d56;
+  --heat-hot-fg: #a81f42;
+  --heat-hot-wash: #f8e3e8;
+  --heat-warm: #f54e00;
+  --heat-warm-fg: #b23a00;
+  --heat-warm-wash: #fbe7dc;
+  --heat-cool: #1f8a65;
+  --heat-cool-fg: #176b4e;
+  --heat-cool-wash: #e0f0e9;
+
+  /* Data marks */
+  --mark: #8a8a8a;
+  --mark-strong: #0a0a0a;
+  --band: #f8e3e8;
+
+  --chart-1: #0a0a0a;
+  --chart-2: #cf2d56;
+  --chart-3: #f54e00;
+  --chart-4: #1f8a65;
+  --chart-5: #8a8a8a;
+
+  --selection: #fbd9c7;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #f0f0f2;
+  --card: #141414;
+  --card-foreground: #f0f0f2;
+  --popover: #1a1a1a;
+  --popover-foreground: #f0f0f2;
+  --primary: #ffffff;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #f0f0f2;
+  --muted: #1f1f1f;
+  --muted-foreground: #a3a3a3;
+  --accent: #1f1f1f;
+  --accent-foreground: #f0f0f2;
+  --destructive: #f0587b;
+  --border: #242424;
+  --input: #2e2e2e;
+  --ring: #ff7a3d;
+
+  --sidebar: #000000;
+  --sidebar-foreground: #f0f0f2;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #1a1a1a;
+  --sidebar-accent-foreground: #f0f0f2;
+  --sidebar-border: #1a1a1a;
+  --sidebar-ring: #ff7a3d;
+
+  --heat-hot: #e0406a;
+  --heat-hot-fg: #f0718f;
+  --heat-hot-wash: #2e1219;
+  --heat-warm: #f55a10;
+  --heat-warm-fg: #ff8a4f;
+  --heat-warm-wash: #2e1a0f;
+  --heat-cool: #23a077;
+  --heat-cool-fg: #4fc296;
+  --heat-cool-wash: #10241c;
+
+  --mark: #5c5c5c;
+  --mark-strong: #f0f0f2;
+  --band: #2e1219;
+
+  --chart-1: #f0f0f2;
+  --chart-2: #e0406a;
+  --chart-3: #f55a10;
+  --chart-4: #23a077;
+  --chart-5: #5c5c5c;
+
+  --selection: #4a2410;
+  color-scheme: dark;
+}
