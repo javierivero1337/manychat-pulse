@@ -4,6 +4,7 @@ import { recentThreads, waitingThreads } from "../store/threads.js";
 import { incidentsSince } from "../store/incidents.js";
 import { buildBursts } from "../incidents/view.js";
 import type { Db, ThreadRecord } from "../store/types.js";
+import { buildModules } from "./modules.js";
 import type { NowView, ThreadView } from "./types.js";
 
 const HOUR_MS = 3600_000;
@@ -78,5 +79,6 @@ export function buildNow(db: Db, forumBase: string, now: Date): NowView {
     incidents,
     waiting: waiting.slice(0, 5).map((t) => toThreadView(t, forumBase, now)),
     bursts: buildBursts(db, forumBase, now, iso(nowMs - 48 * HOUR_MS)),
+    modules: buildModules(db, forumBase, now),
   };
 }

@@ -1,5 +1,6 @@
-import type { FeatureRequestView, FeatureRequestsView } from "@api/types";
+import type { FeatureRequestView } from "@api/types";
 import { isDefaultFilter, WINDOW_LABEL } from "@api/filters";
+import { featureHeadline } from "@api/headlines";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,13 +14,6 @@ import { EmptyState, FilterBar, NoMatches, SignalChip, ThreadRowSkeleton, Verdic
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const DAY = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
-
-export function featureHeadline(d: FeatureRequestsView): { lead: string; tail: string | null } {
-  // The tail names the most-asked request, which isn't always rank 1 (likes and recent asks also count).
-  const most = Math.max(0, ...d.rows.map((r) => r.threadCount));
-  if (d.repeated === 0 || most < 2) return { lead: "No request asked twice yet", tail: null };
-  return { lead: `${plural(d.repeated, "request")} asked more than once`, tail: `the most asked ${most} times` };
-}
 
 /** One merged ask: the mono rank column, then the label (stretched, opens the cluster sheet), meta and chips. */
 function FeatureRow({ row, rank, onOpen, now }: { row: FeatureRequestView; rank: number; onOpen: (id: number) => void; now?: Date }) {

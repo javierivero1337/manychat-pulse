@@ -1,4 +1,5 @@
-import type { RegressionView, RegressionsView } from "@api/types";
+import type { RegressionView } from "@api/types";
+import { regressionsHeadline } from "@api/headlines";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -16,15 +17,6 @@ const HONESTY = "Rates are reported threads per day, not crash rates. Pulse can'
 
 /** "1.4 a day", with two decimals under 0.1 so a slow line doesn't read as zero. */
 export const perDay = (r: number) => `${r.toFixed(r < 0.1 ? 2 : 1)} a day`;
-
-export function regressionsHeadline(d: RegressionsView): { lead: string; tail: string | null } {
-  const top = d.rows.find((r) => r.flagged);
-  if (d.flagged === 0 || !top) return { lead: "No version stands out", tail: null };
-  return {
-    lead: `${plural(d.flagged, "version")} doubled ${d.flagged === 1 ? "its" : "their"} bug rate`,
-    tail: `${top.area} ${top.line} at ${top.ratio}×`,
-  };
-}
 
 export function RegressionRow({ row, onOpen }: { row: RegressionView; onOpen: (r: RegressionView) => void }) {
   return (

@@ -33,7 +33,12 @@ export type NowView = {
   waiting: ThreadView[];
   /** Bursts of the last 48 h, newest first. */
   bursts: BurstView[];
+  /** One line per module, in nav order, for "Across Pulse". */
+  modules: ModuleView[];
 };
+
+/** A module's line on Now: its headline under the default filter. `error` when its read model threw. */
+export type ModuleView = { path: string; label: string; headline: string; tone: Tone; error: boolean };
 
 /**
  * A cluster that produced at least `BURST_MIN_THREADS` threads inside one window: the forum's view of an outage.

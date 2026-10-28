@@ -1,5 +1,6 @@
-import type { EscalationView, EscalationsView, ThreadView } from "@api/types";
+import type { EscalationView, ThreadView } from "@api/types";
 import { isDefaultFilter, WINDOW_LABEL } from "@api/filters";
+import { escalationsHeadline } from "@api/headlines";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,16 +11,6 @@ import { useListFilter } from "@/lib/filters";
 import { useEscalations } from "@/lib/api";
 import { EmptyState, FilterBar, NoMatches, ThreadRow, ThreadRowSkeleton } from "@/ui";
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-export function escalationsHeadline(d: EscalationsView): { lead: string; tail: string | null } {
-  if (d.total === 0) return { lead: "Nobody needs escalating right now", tail: null };
-  return {
-    // Not "need a staff reply": some rank on tickets or tone and already have one.
-    lead: `${plural(d.total, "open support thread")}, ranked`,
-    tail: d.inOutage > 0 ? `${d.inOutage} ${d.inOutage === 1 ? "is" : "are"} part of an outage` : null,
-  };
-}
 
 /** Ranked rows: the rank and score sit in a mono column so the order reads as a measurement. */
 function RankedList({ threads, start, onOpen }: { threads: EscalationView[]; start: number; onOpen: (t: ThreadView) => void }) {

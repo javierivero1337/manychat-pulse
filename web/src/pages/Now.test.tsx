@@ -22,6 +22,7 @@ function fixture(forumAgeMin: number): NowView {
     incidents: SAMPLE_INCIDENTS,
     waiting: SAMPLE_THREADS,
     bursts: [],
+    modules: [],
   };
 }
 

@@ -1,5 +1,6 @@
-import type { TriageField, TriageThreadView, TriageView } from "@api/types";
+import type { TriageField, TriageThreadView } from "@api/types";
 import { isDefaultFilter, WINDOW_LABEL } from "@api/filters";
+import { triageHeadline } from "@api/headlines";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,6 @@ import { useListFilter } from "@/lib/filters";
 import { useTriage } from "@/lib/api";
 import { DraftPanel, EmptyState, FilterBar, NoMatches, ThreadRow, ThreadRowSkeleton } from "@/ui";
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** Chip words per missing field, in the order the reply asks for them. */
 export const FIELD_CHIP: Record<TriageField, string> = {
@@ -20,14 +20,6 @@ export const FIELD_CHIP: Record<TriageField, string> = {
 };
 
 const REPLY_NOTE = "A template built from cursor.com's bug-reporting help. Copy it, check it, post it yourself.";
-
-export function triageHeadline(d: TriageView): { lead: string; tail: string | null } {
-  if (d.total === 0) return { lead: "Every recent bug report has what support needs", tail: null };
-  return {
-    lead: `${plural(d.total, "bug report")} ${d.total === 1 ? "is" : "are"} missing details`,
-    tail: d.missingAll > 0 ? `${d.missingAll} ${d.missingAll === 1 ? "has" : "have"} none of them` : null,
-  };
-}
 
 export function Triage() {
   usePageTitle("Triage");

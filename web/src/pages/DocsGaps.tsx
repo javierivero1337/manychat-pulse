@@ -1,5 +1,6 @@
 import type { DocsGapsView } from "@api/types";
 import { isDefaultFilter, WINDOW_LABEL } from "@api/filters";
+import { docsGapsHeadline } from "@api/headlines";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,21 +12,6 @@ import { useListFilter } from "@/lib/filters";
 import { formatAgeLong } from "@/lib/format";
 import { EmptyState, FilterBar, GapRow, LiveDot, NoMatches, ThreadRowSkeleton } from "@/ui";
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-export function docsGapsHeadline(d: DocsGapsView): { lead: string; tail: string | null; tone: "warm" | "hot" } {
-  const total = d.gaps.length;
-  if (total === 0) return { lead: "No recurring issues analysed yet", tail: null, tone: "warm" };
-  const { missing, stale } = d.counts;
-  // One claim in the tail keeps it to two lines; the chips carry the stale count.
-  const tail =
-    missing > 0
-      ? `${missing} ${missing === 1 ? "has" : "have"} no help article`
-      : stale > 0
-        ? `${stale} ${stale === 1 ? "contradicts" : "contradict"} the docs`
-        : null;
-  return { lead: plural(total, "recurring issue"), tail, tone: missing > 0 ? "warm" : "hot" };
-}
 
 /** Breakdowns are fresh while the synth job keeps running cleanly (every 5 min); the age shown is the newest write-up. */
 const SYNTH_FRESH_MS = 15 * 60_000;

@@ -1,5 +1,6 @@
-import type { BurstView, IncidentsView } from "@api/types";
+import type { BurstView } from "@api/types";
 import { isDefaultFilter, WINDOW_LABEL } from "@api/filters";
+import { incidentsHeadline } from "@api/headlines";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,20 +12,8 @@ import { formatDayHour, formatHour } from "@/lib/format";
 import { ClusterCard, EmptyState, FilterBar, leadTime, NoMatches } from "@/ui";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** Bursts the forum saw before (or without) the status page: matched with a positive lead, or never posted. */
-const forumFirst = (b: BurstView) => (b.leadMinutes !== null ? b.leadMinutes > 0 : true);
-
-export function incidentsHeadline(d: IncidentsView): { lead: string; tail: string | null } {
-  if (d.bursts.length === 0) return { lead: "No bursts in 7 days", tail: null };
-  const first = d.bursts.filter(forumFirst).length;
-  return {
-    lead: `${plural(d.bursts.length, "burst")} in 7 days`,
-    tail: first > 0 ? `${first} hit the forum before the status page` : null,
-  };
-}
-
 function span(b: BurstView): string {
   return `${formatDayHour(b.startedAt)} – ${b.endedAt ? formatHour(b.endedAt) : "ongoing"}`;
 }
