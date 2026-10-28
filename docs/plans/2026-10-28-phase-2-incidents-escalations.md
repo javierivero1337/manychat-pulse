@@ -401,3 +401,27 @@ Web (`web/src/`)
 - `escalations: reasons visible and sheet opens`.
 **Verify:** `npm test` passes; `npm run e2e` → 4 passed; prod `curl -s https://cursor-pulse-production.up.railway.app/api/incidents` returns `bursts` JSON
 **Don't touch:** the Railway config, gateway routes.
+
+## As built (2026-10-27)
+
+All 10 tasks are built on `phase-2`. Haiku did Task 5 and passed review unchanged; every other task ran native. Departures from the plan:
+
+- **Task 3:** fixed a phase-1 detail-backlog bug and calibrated `CLUSTER_MAX_DISTANCE` at 0.65 (both covered in Task 3's note above).
+- **Task 5:**
+  - Extra ticket IDs fold into one chip, "T-I8096 +5". On live data, one thread carried six IDs, and six chips buried every other reason.
+  - `threadSignals` on Now follows the same rule, and the detail sheet still lists every ID.
+  - New test: `extra tickets fold into one chip`.
+- **Task 6:**
+  - `escalationCandidates` (in `src/store/threads.ts`) wasn't in Interfaces. It is the candidate query: support categories, created within 7 days, enriched, detail fetched, no accepted answer.
+  - A burst is detected only over cluster threads created inside the window. Otherwise a 3-week-old cluster's first spike would hide this week's.
+  - `burstsWithMembers` and `buildCluster` live in `src/incidents/view.ts`.
+- **Task 7:** the burst headline leads with the cluster's area, not its title ("Grok Bot: 9 similar threads in 2 h"). Titles are users' own words and run long.
+- **Task 8:**
+  - `ClusterSheet` owns the open thread and renders `DetailSheet` inside its own content, so it no longer takes an `onOpenThread` prop. With sibling sheets, Radix treated the cluster sheet as the top layer, and a single Escape closed both. The cluster sheet now handles Escape by closing the thread first.
+  - `ThreadRow` gained `stacked`: meta goes under the title in narrow sheets.
+- **Task 9:** the headline reads "N open support threads, ranked", not "need a staff reply". Some ranked threads already have a staff reply and rank on tickets or tone instead.
+- **Task 10:** the seed's burst threads have staff replies so they don't push the seeded waiting rows off Now.
+- **Live check (dev data, 109 vectors):**
+  - One burst: the 15-thread "Grok Bot computer frozen" cluster. It matched "Delayed responses in Grok Bot", with the forum 5 h 44 min ahead.
+  - 9 quiet incidents.
+  - 57 ranked escalations, 5 of them in an outage.
