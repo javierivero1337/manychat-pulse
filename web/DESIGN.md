@@ -198,7 +198,7 @@ The palette is all neutral greys, and the only hue in it comes from three heat s
 
 ### State (heat)
 - **Hot Rose** (`heat-hot`, `heat-hot-fg`, `heat-hot-wash`): outages and frustration. Timeline bars that overlap an incident, incident squares, the "Frustrated" chip, the headline tail when incidents are active, and the error icon. Incident bands behind the bars use the wash value (`--band`).
-- **Warm Ember** (`heat-warm`, `heat-warm-fg`, `heat-warm-wash`): waiting and degraded. Waits of 4 h or more, ticket IDs, the stale-source notices, a "Missing" request ID, and the headline tail when people are waiting.
+- **Warm Ember** (`heat-warm`, `heat-warm-fg`, `heat-warm-wash`): waiting and degraded. Timeline bars inside a forum burst window (hot still wins where an incident overlaps), waits of 4 h or more, ticket IDs, the stale-source notices, a "Missing" request ID, and the headline tail when people are waiting.
 - **Cool Jade** (`heat-cool`, `heat-cool-fg`, `heat-cool-wash`): resolved, covered and live. The pulsing live dot and good-news deltas ("None active", "Everyone has a reply").
 - **Ember Ring** (`focus-ring`): the 2px focus outline on every focusable element. `selection` is its dim cousin for text selection.
 
@@ -285,6 +285,14 @@ Radii are generous and come from one 1rem base: 2px for timeline bars and incide
 These are inline numbers in a hairline-ruled row, not cards. Each cell has a mono label (with a north-east arrow when it links out), the number, and an optional one-line note in the heat `-fg` tone. The whole cell is a link, and hover gives it a raised wash. Values count up once over 1.1s with expo easing, but not under reduced motion or in a hidden tab.
 
 ### Timeline (signature)
+**Lead-time bracket.** This is the signature move. A forum burst draws a hairline bracket in a 28px strip above the bars.
+- **Span:** from the burst's first thread to the status incident's creation. With no incident yet the bracket is open-ended to now (no right leg). A burst the status page never posted spans the burst itself in Bar Grey.
+- **Colour:** Hot Rose when the forum was first. Bar Grey when the status page was first or never posted.
+- **Legs:** a 1px drop line marks the burst start inside the chart, and a 2px-radius hot square marks the incident end.
+- **Label:** only the newest burst is labelled, in Geist Mono 12px. It is not uppercased, so units stay "5 h 44 min". From 640px it adds the leg times ("08:49 forum → 14:33 status page").
+- **Incident list:** the matched incident carries "matched · forum 5 h 44 min ahead" in hot `-fg`.
+- **Words:** the same wording comes from one function (`leadTime`) everywhere: the bracket, the LeadTime chip, the Now headline and the cluster sheet.
+
 It shows 48 hourly bars of new threads. Bars are Bar Grey, or Hot Rose where they overlap a status incident. Incidents also show as hot-wash bands behind the bars. There are three mono axis ticks (start, middle, "Now"). Below the chart, up to three incidents are listed as hot squares with mono time ranges. The bar group is a single tab stop, and the arrow keys, Home and End move between bars, each with an inverted tooltip (cool-white ground, black mono text).
 
 ### Thread row
@@ -292,6 +300,21 @@ One link per thread, with no border at rest. Hover adds a raised wash with a 22p
 
 ### Detail sheet
 It slides in from the right and is full width on phones, capped at 32rem from 640px. The ground is Popover Grey. It has a 24px-padded header (title, mono meta line, summary, chips) and a hairline under it. Below that comes a facts grid (8rem keys in quiet text). Posts are capped at 20rem with a fade mask. A pill primary button ends the sheet. Escape returns focus to the row that opened it.
+
+### Lead time chip
+It is a Signal chip carrying `leadTime(burst)`. It is hot with a dot when the forum was first ("40 min ahead of status page", "Ahead of status page · 1 h 12 min and counting"), and neutral when it wasn't ("On status page first · 12 min", "Never on status page").
+
+### Burst card and cluster sheet
+- **Burst card:** a Cluster card with `onOpen`. The title is the button, stretched over the card with an `::after` inset, and links inside stay their own targets at `z-10`. Hover and focus-within get a 40% accent wash.
+- **Card contents:** the signals are "Burst · N of them within 2 h" (hot while live, warm once ended) plus the LeadTime chip. The summary is the mono time span and the matched incident link.
+- **Layout:** one burst takes a 48rem column; two or more pair up from 1024px.
+- **Cluster sheet:** it matches the detail sheet in width, ground and header. It lists every thread as a stacked Thread row (meta under the title).
+- **Stacking:** a row opens the detail sheet inside the cluster sheet's content so Radix stacks them. Escape closes the thread first, then the cluster, and focus returns to the row, then the card.
+
+### Ranked list (Escalations)
+- **Rows:** each row is a 3rem mono column (the rank in 14px foreground, the score under it in the label style) followed by a Thread row whose chips are the score reasons.
+- **Weak tail:** rows whose reasons are all neutral (tone or replies only) sit below a hairline with a quiet "Ranked on tone or replies only" heading.
+- **Tickets:** several ticket IDs fold into one chip ("T-I8096 +5") here and in every thread row.
 
 ### Live dot and empty states
 - **Live dot:** an 8px Cool Jade dot with a ring that expands in 2s cycles (`cubic-bezier(0.16,1,0.3,1)`) only while data is fresh. When data is stale it becomes a still Bar Grey dot next to the real data age.
