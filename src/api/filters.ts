@@ -1,4 +1,4 @@
-import { AREAS, type Area } from "../enrich/schema.js";
+import { AREAS, type Area } from "../enrich/areas.js";
 
 export type WindowKey = "24h" | "7d" | "14d" | "30d" | "90d";
 export type FilterPage = "escalations" | "triage" | "incidents" | "docs-gaps" | "feature-requests";
