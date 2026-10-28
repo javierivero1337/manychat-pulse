@@ -120,16 +120,27 @@ export function Timeline({
         {brackets.length > 0 && (
           <div aria-hidden className="relative h-7">
             {labelled && (
-              <span
-                className={cn(
-                  "absolute top-0 font-mono text-xs leading-none whitespace-nowrap tabular-nums",
-                  labelled.hot ? "text-heat-hot-fg" : "text-muted-foreground",
+              // The spacer holds the label at its bracket edge and shrinks first, so on a narrow screen the label slides
+              // back inside the chart instead of running off it.
+              <div className="absolute inset-x-0 top-0 flex">
+                {left(labelled.from) < 55 ? (
+                  <span className="min-w-0 shrink" style={{ flexBasis: `${left(labelled.from)}%` }} />
+                ) : (
+                  <span className="min-w-0 flex-1" />
                 )}
-                style={left(labelled.from) < 55 ? { left: `${left(labelled.from)}%` } : { right: `${100 - left(labelled.to)}%` }}
-              >
-                {labelled.label}
-                {labelled.legs && <span className="hidden text-muted-foreground sm:inline"> · {labelled.legs}</span>}
-              </span>
+                <span
+                  className={cn(
+                    "shrink-0 font-mono text-xs leading-none whitespace-nowrap tabular-nums",
+                    labelled.hot ? "text-heat-hot-fg" : "text-muted-foreground",
+                  )}
+                >
+                  {labelled.label}
+                  {labelled.legs && <span className="hidden text-muted-foreground sm:inline"> · {labelled.legs}</span>}
+                </span>
+                {left(labelled.from) >= 55 && (
+                  <span className="min-w-0 shrink" style={{ flexBasis: `${100 - left(labelled.to)}%` }} />
+                )}
+              </div>
             )}
             {brackets.map((k) => (
               <span
