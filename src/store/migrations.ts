@@ -135,4 +135,20 @@ export const migrations: { version: number; name: string; sql: (embedDims: numbe
       CREATE INDEX synth_calls_at ON synth_calls(at);
     `,
   },
+  {
+    version: 4,
+    name: "phase4",
+    sql: () => `
+      ALTER TABLE clusters ADD COLUMN kind TEXT NOT NULL DEFAULT 'issue' CHECK (kind IN ('issue','feature'));
+      -- Feature clusters never close for quietness, so reopen any that phase 2 closed.
+      UPDATE clusters SET kind = 'feature', status = 'open'
+        WHERE representative_thread_id IN (SELECT thread_id FROM enrichments WHERE status = 'ok' AND kind = 'feature');
+
+      CREATE TABLE backfill_state (
+        category_id INTEGER PRIMARY KEY,
+        next_page INTEGER NOT NULL,
+        done_at TEXT
+      );
+    `,
+  },
 ];

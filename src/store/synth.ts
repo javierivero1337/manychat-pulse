@@ -1,19 +1,8 @@
+import { toCluster } from "./clusters.js";
 import type { ClusterRow, Db, SynthRow, Verdict } from "./types.js";
 
 const MIN_MS = 60_000;
 const DAY_MS = 86_400_000;
-
-function toCluster(r: Record<string, unknown>): ClusterRow {
-  return {
-    id: r.id as number,
-    area: r.area as string,
-    createdAt: r.created_at as string,
-    lastThreadAt: r.last_thread_at as string,
-    threadCount: r.thread_count as number,
-    representativeThreadId: r.representative_thread_id as number,
-    status: r.status as ClusterRow["status"],
-  };
-}
 
 /**
  * Clusters due a breakdown, most threads first: big enough, active recently, and either never synthesized, on an
