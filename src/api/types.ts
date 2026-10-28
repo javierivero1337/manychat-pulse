@@ -5,6 +5,10 @@ import type { ClusterKind, IncidentRow, SourceState, Verdict } from "../store/ty
 
 export type { Enrichment, Reason, TriageField, Verdict };
 export type { ClusterKind, SourceState, IncidentRow };
+export type { FilterEcho, ListFilter, WindowKey } from "./filters.js";
+
+/** Heat of a state, as the chips and headline tails use it. */
+export type Tone = "hot" | "warm" | "cool" | "neutral";
 
 export type ThreadView = {
   id: number;
