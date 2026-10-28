@@ -127,7 +127,7 @@ export function FilterBar({
         <div
           role="group"
           aria-label="Area"
-          className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-3rem),transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none]"
+          className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-1.25rem),transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none]"
         >
           <AreaChip label="All areas" count={total} pressed={filter.area === null} onClick={() => onChange({ area: null })} />
           {areas.map(([a, n]) => (
