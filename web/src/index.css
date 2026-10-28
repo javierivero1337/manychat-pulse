@@ -129,5 +129,6 @@
   .draft-prose :is(h5, h6) { font-size: 0.9375rem; }
   .draft-prose > * + :is(h4, h5, h6) { margin-top: 1.5em; }
   .draft-prose > :is(h4, h5, h6) + * { margin-top: 0.5em; }
+  .draft-prose > :is(h4, h5, h6) + :is(h4, h5, h6) { margin-top: 1.25em; }
 }
 
