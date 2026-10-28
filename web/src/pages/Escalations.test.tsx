@@ -7,6 +7,9 @@ import { Escalations } from "./Escalations";
 
 const body: EscalationsView = {
   generatedAt: new Date().toISOString(),
+  filter: { area: null, window: "7d", q: "" },
+  windows: ["7d", "24h"],
+  areaCounts: {},
   total: 12,
   inOutage: 3,
   threads: [
@@ -46,5 +49,16 @@ describe("Escalations", () => {
       </MemoryRouter>,
     );
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("12 open support threads, ranked · 3 are part of an outage");
+  });
+
+  it("filtered to nothing offers to clear filters", async () => {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ ...body, filter: { area: "Agent", window: "24h", q: "mcp" }, total: 0, threads: [] }), { status: 200 }));
+    render(
+      <MemoryRouter>
+        <Escalations />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText("Nothing matches these filters")).toBeInTheDocument();
+    expect(screen.getByText(/from the last 24 h without/)).toBeInTheDocument();
   });
 });

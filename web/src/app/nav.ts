@@ -7,6 +7,7 @@ import {
   ListChecks,
   Palette,
   Siren,
+  TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 
@@ -38,6 +39,10 @@ export const NAV: NavItem[] = [
   {
     path: "/feature-requests", label: "Feature requests", icon: Lightbulb,
     blurb: "Duplicate requests merged into one ask, ranked by threads, likes and recent activity.",
+  },
+  {
+    path: "/trends", label: "Trends", icon: TrendingUp,
+    blurb: "Support threads per area this week against the week before, with the issues driving each one.",
   },
 ];
 

@@ -10,6 +10,7 @@ import { DocsGaps } from "./pages/DocsGaps";
 import { Escalations } from "./pages/Escalations";
 import { FeatureRequests } from "./pages/FeatureRequests";
 import { Regressions } from "./pages/Regressions";
+import { Trends } from "./pages/Trends";
 import { Triage } from "./pages/Triage";
 import { Incidents } from "./pages/Incidents";
 import { Now } from "./pages/Now";
@@ -23,7 +24,7 @@ function App() {
       <AppRoutes
         now={<Now state={state} />}
         design={<Design />}
-        pages={{ "/incidents": <Incidents />, "/escalations": <Escalations />, "/docs-gaps": <DocsGaps />, "/triage": <Triage />, "/regressions": <Regressions />, "/feature-requests": <FeatureRequests /> }}
+        pages={{ "/incidents": <Incidents />, "/escalations": <Escalations />, "/docs-gaps": <DocsGaps />, "/triage": <Triage />, "/regressions": <Regressions />, "/feature-requests": <FeatureRequests />, "/trends": <Trends /> }}
       />
     </Shell>
   );

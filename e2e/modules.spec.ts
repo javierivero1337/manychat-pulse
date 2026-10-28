@@ -121,3 +121,55 @@ test("feature requests: open ask shows feature breakdown", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(ask).toBeFocused();
 });
+
+test("escalations: filter by area and reload keeps it", async ({ page }) => {
+  await page.goto("/escalations");
+  const chip = page.getByRole("group", { name: "Area" }).getByRole("button", { name: /^Install & update/ });
+  await tabTo(page, chip);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\?area=Install\+%26\+update$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("1 open Install & update support thread, ranked");
+  await expect(page.getByRole("link", { name: /Cursor completely broken/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Grok Bot computer frozen/ })).toHaveCount(0);
+
+  await page.reload();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Install & update");
+});
+
+test("trends: open an area, open a cluster, escape back", async ({ page }) => {
+  await page.goto("/trends");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("1 area rising this week");
+  const area = page.getByRole("button", { name: "Grok Bot", exact: true });
+  await tabTo(page, area);
+  await page.keyboard.press("Enter");
+
+  const sheet = page.getByRole("dialog", { name: "Grok Bot" });
+  await expect(sheet).toBeVisible();
+  const issue = sheet.getByRole("button", { name: /Grok Bot computer unresponsive/ });
+  await tabTo(page, issue);
+  await page.keyboard.press("Enter");
+
+  const cluster = page.getByRole("dialog", { name: /Grok Bot computer unresponsive/ });
+  await expect(cluster).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(cluster).toBeHidden();
+  await expect(sheet).toBeVisible();
+  await expect(issue).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(area).toBeFocused();
+});
+
+test("now: across pulse opens a module", async ({ page }) => {
+  await page.goto("/");
+  const index = page.getByRole("region", { name: "Across Pulse" });
+  const trends = index.getByRole("link", { name: /^Trends/ });
+  await expect(trends).toContainText("1 area rising this week");
+  await expect(index.getByRole("link")).toHaveCount(7);
+  await tabTo(page, trends);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/trends$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("rising this week");
+});

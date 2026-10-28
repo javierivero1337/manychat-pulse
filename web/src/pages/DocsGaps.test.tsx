@@ -15,6 +15,9 @@ const body: DocsGapsView = {
   counts: { missing: 2, stale: 0, covered: 1, pending: 3 },
   freshness: { synthOkAt: new Date().toISOString(), latestBreakdownAt: new Date(Date.now() - 9 * 60_000).toISOString() },
   gaps: [gap(1, "missing", "Bot computer frozen"), gap(2, "missing", "Teams trigger silent"), gap(3, "covered", "Reset steps")],
+  filter: { area: null, window: "14d", q: "" },
+  windows: ["14d", "7d"],
+  areaCounts: {},
 };
 
 function show(b: DocsGapsView = body) {
@@ -47,5 +50,11 @@ describe("DocsGaps", () => {
   it("pending footnote", async () => {
     show();
     expect(await screen.findByText("3 more issues are waiting for a breakdown.")).toBeInTheDocument();
+  });
+
+  it("filtered to nothing offers to clear filters", async () => {
+    show({ ...body, filter: { area: "Agent", window: "7d", q: "mcp" }, gaps: [] });
+    expect(await screen.findByText("Nothing matches these filters")).toBeInTheDocument();
+    expect(screen.getByText(/from the last 7 days\. Opus/)).toBeInTheDocument();
   });
 });

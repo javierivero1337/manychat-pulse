@@ -410,3 +410,92 @@ describe("phase 4 api", () => {
     expect(body.total).toBe(1);
   });
 });
+
+describe("phase 5 api", () => {
+  it("escalations filter by area keeps counts", async () => {
+    const db = openDb(":memory:");
+    [1, 2, 3].forEach((id) => upsertThread(db, thread(id, { title: `Thread ${id}`, createdAt: hoursAgo(5), firstStaffReplyAt: null })));
+    saveEnrichment(db, 1, enrichment("Grok Bot"), "e1");
+    saveEnrichment(db, 2, enrichment("Grok Bot"), "e1");
+    saveEnrichment(db, 3, enrichment("Agent"), "e1");
+    const body = (await make(db).inject({ url: "/api/escalations?area=Grok%20Bot" })).json();
+    expect(body.threads.map((t: { id: number }) => t.id).sort()).toEqual([1, 2]);
+    expect(body.areaCounts).toEqual({ "Grok Bot": 2, Agent: 1 });
+    expect(body.total).toBe(2);
+  });
+
+  it("triage window 24h drops older", async () => {
+    const db = openDb(":memory:");
+    [
+      { id: 1, h: 30 },
+      { id: 2, h: 3 },
+    ].forEach(({ id, h }) => {
+      upsertThread(db, thread(id, { createdAt: hoursAgo(h), firstStaffReplyAt: null }));
+      upsertPosts(db, [{ id: id * 10, threadId: id, postNumber: 1, author: "u", isStaff: false, createdAt: hoursAgo(h), text: "x" }]);
+      saveEnrichment(db, id, { ...enrichment("Agent"), appVersion: null }, "e1");
+    });
+    const body = (await make(db).inject({ url: "/api/triage?window=24h" })).json();
+    expect(body.threads.map((t: { id: number }) => t.id)).toEqual([2]);
+    expect(body.total).toBe(1);
+  });
+
+  it("invalid filter falls back", async () => {
+    const db = openDb(":memory:");
+    const body = (await make(db).inject({ url: "/api/escalations?window=90d&area=Nope" })).json();
+    expect(body.filter).toEqual({ area: null, window: "7d", q: "" });
+    expect(body.windows).toEqual(["7d", "24h"]);
+  });
+
+  it("query filters by title and summary", async () => {
+    const db = openDb(":memory:");
+    upsertThread(db, thread(1, { title: "Login loop on mac", createdAt: hoursAgo(5), firstStaffReplyAt: null }));
+    upsertThread(db, thread(2, { title: "Other", createdAt: hoursAgo(5), firstStaffReplyAt: null }));
+    upsertThread(db, thread(3, { title: "Unrelated", createdAt: hoursAgo(5), firstStaffReplyAt: null }));
+    saveEnrichment(db, 2, { ...enrichment("Agent"), summary: "The LOGIN button does nothing." }, "e1");
+    saveEnrichment(db, 1, enrichment("Agent"), "e1");
+    saveEnrichment(db, 3, enrichment("Agent"), "e1");
+    const body = (await make(db).inject({ url: "/api/escalations?q=login" })).json();
+    expect(body.threads.map((t: { id: number }) => t.id).sort()).toEqual([1, 2]);
+    expect(body.filter.q).toBe("login");
+    expect(body.total).toBe(2);
+  });
+
+  it("incidents filter by area", async () => {
+    const db = openDb(":memory:");
+    const t = hoursAgo(3);
+    seedBurst(db, t);
+    [0, 10, 30, 60].forEach((m, i) => {
+      const id = 200 + i;
+      const at = minutesAfter(t, m);
+      upsertThread(db, thread(id, { title: `Agent login loop ${i}`, createdAt: at, lastPostedAt: at, firstStaffReplyAt: null }));
+      saveEnrichment(db, id, enrichment("Agent"), "e1");
+      saveEmbedding(db, id, vec(5, i * 0.05));
+    });
+    assignClusters(db, { limit: 100, maxDistance: 0.65, openDays: 14, nowIso: NOW });
+    const body = (await make(db).inject({ url: "/api/incidents?area=Agent" })).json();
+    expect(body.bursts.map((b: { area: string }) => b.area)).toEqual(["Agent"]);
+    expect(body.areaCounts).toEqual({ "Grok Bot": 1, Agent: 1 });
+  });
+
+  it("docs gaps query matches a member title", async () => {
+    const db = openDb(":memory:");
+    upsertDoc(db, { path: "/docs/bot.md", title: "Grok Bot", section: "docs", markdown: "x", hash: "h", fetchedAt: NOW });
+    const a = seedCluster(db, 10, 2);
+    const b = seedCluster(db, 20, 2);
+    saveSynth(db, synth(a, "missing"));
+    saveSynth(db, synth(b, "missing"));
+    const body = (await make(db).inject({ url: "/api/docs-gaps?q=raw%20title%2011" })).json();
+    expect(body.gaps.map((g: { clusterId: number }) => g.clusterId)).toEqual([a]);
+    expect(body.counts.missing).toBe(1);
+    expect(body.filter.q).toBe("raw title 11");
+  });
+
+  it("feature requests window 14d drops an older ask", async () => {
+    const db = openDb(":memory:");
+    const recent = seedCluster(db, 10, 1, 1, "feature");
+    seedCluster(db, 20, 1, 24 * 20, "feature");
+    const body = (await make(db).inject({ url: "/api/feature-requests?window=14d" })).json();
+    expect(body.rows.map((r: { clusterId: number }) => r.clusterId)).toEqual([recent]);
+    expect(body).toMatchObject({ total: 1, windows: ["90d", "30d", "14d"], filter: { window: "14d" } });
+  });
+});

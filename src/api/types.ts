@@ -2,9 +2,14 @@ import type { Enrichment } from "../enrich/schema.js";
 import type { Reason } from "../escalations/score.js";
 import type { TriageField } from "../triage/rules.js";
 import type { ClusterKind, IncidentRow, SourceState, Verdict } from "../store/types.js";
+import type { FilterEcho } from "./filters.js";
 
 export type { Enrichment, Reason, TriageField, Verdict };
 export type { ClusterKind, SourceState, IncidentRow };
+export type { FilterEcho, ListFilter, WindowKey } from "./filters.js";
+
+/** Heat of a state, as the chips and headline tails use it. */
+export type Tone = "hot" | "warm" | "cool" | "neutral";
 
 export type ThreadView = {
   id: number;
@@ -28,7 +33,12 @@ export type NowView = {
   waiting: ThreadView[];
   /** Bursts of the last 48 h, newest first. */
   bursts: BurstView[];
+  /** One line per module, in nav order, for "Across Pulse". */
+  modules: ModuleView[];
 };
+
+/** A module's line on Now: its headline under the default filter. `error` when its read model threw. */
+export type ModuleView = { path: string; label: string; headline: string; tone: Tone; error: boolean };
 
 /**
  * A cluster that produced at least `BURST_MIN_THREADS` threads inside one window: the forum's view of an outage.
@@ -51,10 +61,10 @@ export type BurstView = {
   samples: ThreadView[];
 };
 
-export type IncidentsView = { generatedAt: string; bursts: BurstView[]; quietIncidents: IncidentRow[] };
+export type IncidentsView = { generatedAt: string; bursts: BurstView[]; quietIncidents: IncidentRow[] } & FilterEcho;
 
 export type EscalationView = ThreadView & { score: number; reasons: Reason[] };
-export type EscalationsView = { generatedAt: string; total: number; inOutage: number; threads: EscalationView[] };
+export type EscalationsView = { generatedAt: string; total: number; inOutage: number; threads: EscalationView[] } & FilterEcho;
 
 export type ClusterView = {
   id: number;
@@ -105,7 +115,7 @@ export type DocsGapsView = {
   /** When the synth job last ran cleanly, and when the newest breakdown was written. */
   freshness: { synthOkAt: string | null; latestBreakdownAt: string | null };
   gaps: DocsGapView[];
-};
+} & FilterEcho;
 
 export type PostView = { postNumber: number; author: string; isStaff: boolean; createdAt: string; text: string };
 
@@ -136,7 +146,7 @@ export type HealthView = {
 };
 
 export type TriageThreadView = ThreadView & { missing: TriageField[]; reply: { markdown: string; cited: CitedDocView[] } };
-export type TriageView = { generatedAt: string; total: number; missingAll: number; threads: TriageThreadView[] };
+export type TriageView = { generatedAt: string; total: number; missingAll: number; threads: TriageThreadView[] } & FilterEcho;
 
 export type RegressionView = {
   area: string;
@@ -173,4 +183,18 @@ export type FeatureRequestsView = {
   historyFrom: string | null;
   backfillDone: boolean;
   rows: FeatureRequestView[];
+} & FilterEcho;
+
+export type TrendStatus = "new" | "rising" | "steady" | "falling";
+export type TrendClusterView = { clusterId: number; label: string; thisWeek: number };
+export type TrendAreaView = {
+  area: string;
+  status: TrendStatus;
+  thisWeek: number;
+  lastWeek: number;
+  changePct: number | null;
+  daily: { day: string; count: number }[];
+  clusters: TrendClusterView[];
+  moreClusters: TrendClusterView[];
 };
+export type TrendsView = { generatedAt: string; historyFrom: string | null; rows: TrendAreaView[]; quiet: string[] };

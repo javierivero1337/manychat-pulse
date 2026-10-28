@@ -19,6 +19,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { carriedQuery, FILTER_PAGES } from "@/lib/filters";
 import { useTheme } from "@/lib/theme";
 import { LiveDot } from "@/ui/LiveDot";
 import { DESIGN_NAV, NAV, type NavItem } from "./nav";
@@ -35,13 +36,15 @@ function Wordmark({ live }: { live?: boolean }) {
 }
 
 function NavEntry({ item }: { item: NavItem }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const active = item.path === "/" ? pathname === "/" : pathname.startsWith(item.path);
+  // Area and search follow you between the filtered pages; the window is per page, so it stays behind.
+  const to = FILTER_PAGES[item.path] && FILTER_PAGES[pathname] ? `${item.path}${carriedQuery(search)}` : item.path;
   const Icon = item.icon;
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={active} tooltip={item.label}>
-        <NavLink to={item.path} end={item.path === "/"}>
+        <NavLink to={to} end={item.path === "/"}>
           <Icon aria-hidden strokeWidth={1.75} />
           <span>{item.label}</span>
         </NavLink>

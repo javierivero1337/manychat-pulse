@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import type { ListFilter } from "@api/filters";
+import { useState, type ReactNode } from "react";
 import { RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -6,11 +7,15 @@ import { usePageTitle } from "@/app/routes";
 import { useTheme } from "@/lib/theme";
 import {
   ClusterCard,
+  DailyBars,
   DraftPanel,
   EmptyState,
+  FilterBar,
   GapRow,
   LeadTime,
   LiveDot,
+  ModuleIndex,
+  NoMatches,
   RatioMark,
   SignalChip,
   Stat,
@@ -24,8 +29,11 @@ import {
 } from "@/ui";
 import { Breakdown } from "@/app/ClusterSheet";
 import { RegressionRow } from "./Regressions";
+import { TrendRow } from "./Trends";
 import {
   SAMPLE_BURST_AHEAD,
+  SAMPLE_TRENDS,
+  SAMPLE_MODULES,
   SAMPLE_BURST_MATCHED,
   SAMPLE_BURST_NEVER,
   SAMPLE_CLUSTER,
@@ -92,6 +100,17 @@ function ThemeSwitch() {
       <ToggleGroupItem value="dark" className="px-3">Dark</ToggleGroupItem>
       <ToggleGroupItem value="light" className="px-3">Light</ToggleGroupItem>
     </ToggleGroup>
+  );
+}
+
+/** A live filter bar with sample counts; changes stay on this page. */
+function FilterBarSpecimen() {
+  const [filter, setFilter] = useState<ListFilter>({ area: null, window: "7d", q: "" });
+  return (
+    <FilterBar
+      echo={{ filter, windows: ["7d", "24h"], areaCounts: { "Grok Bot": 45, Agent: 18, Tab: 9, Billing: 6, CLI: 3 } }}
+      onChange={(next) => setFilter((f) => ({ ...f, ...next }))}
+    />
   );
 }
 
@@ -212,6 +231,20 @@ export function Design() {
         </div>
       </Section>
 
+      <Section id="filter-bar" title="Filter bar" description="One filter for every list: window, search, then areas busiest first. Counts come from the server before the area filter, so each chip says what it would give.">
+        <Specimen state="Normal">
+          <FilterBarSpecimen />
+        </Specimen>
+        <div className="grid gap-10 md:grid-cols-2">
+          <Specimen state="A page with one window: no toggle">
+            <FilterBar echo={{ filter: { area: "Agent", window: "7d", q: "" }, windows: ["7d"], areaCounts: { Agent: 4, Tab: 2 } }} onChange={() => {}} />
+          </Specimen>
+          <Specimen state="Filtered to nothing">
+            <NoMatches echo={{ filter: { area: "Agent", window: "24h", q: "mcp" }, windows: ["7d", "24h"], areaCounts: {} }} onClear={() => {}} />
+          </Specimen>
+        </div>
+      </Section>
+
       <Section id="thread-row" title="Thread row" description="One link per thread. A click opens the detail sheet; cmd-click opens the forum thread.">
         <Specimen state="Normal">
           <div className="-mx-4 flex flex-col">
@@ -297,6 +330,27 @@ export function Design() {
         <ul className="-mx-4 mt-4 flex flex-col">
           {SAMPLE_REGRESSIONS.map((r) => (
             <RegressionRow key={r.area} row={r} onOpen={() => {}} />
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="modules" title="Across Pulse" description="One link per module on Now, with its headline under the default filter. A chip names the state when the tone isn't neutral; a module that failed says so in quiet text.">
+        <Specimen state="Normal, with one module unavailable">
+          <ModuleIndex modules={SAMPLE_MODULES} />
+        </Specimen>
+      </Section>
+
+      <Section id="trends" title="Daily bars and trend row" description="Fourteen days per area: the week before in Bar Grey, a gap, then this week in the state's hue. Hot when rising or new, cool when falling, grey when steady. The counts are always written out beside it.">
+        <div className="flex flex-wrap gap-10">
+          {SAMPLE_TRENDS.map((r) => (
+            <Specimen key={r.area} state={`${r.status[0]!.toUpperCase()}${r.status.slice(1)}`}>
+              <DailyBars daily={r.daily} status={r.status} labelled />
+            </Specimen>
+          ))}
+        </div>
+        <ul className="-mx-4 mt-4 flex flex-col">
+          {SAMPLE_TRENDS.map((r, i) => (
+            <TrendRow key={r.area} row={r} onOpen={() => {}} onCluster={() => {}} labelled={i === 0} />
           ))}
         </ul>
       </Section>

@@ -16,6 +16,8 @@ import { buildDocsGaps } from "../synth/view.js";
 import { buildTriage } from "../triage/view.js";
 import { buildRegressions } from "../regressions/view.js";
 import { buildFeatureRequests } from "../features/view.js";
+import { buildTrends } from "../trends/view.js";
+import { parseListFilter } from "./filters.js";
 import { buildNow, toThreadView } from "./now.js";
 import type { HealthView, PostView, ThreadDetailView } from "./types.js";
 
@@ -89,17 +91,27 @@ export function buildServer(
     return body;
   });
 
-  app.get("/api/incidents", async () => buildIncidents(db, opts.forumBase, now()));
+  app.get("/api/incidents", async (req) =>
+    buildIncidents(db, opts.forumBase, now(), parseListFilter(req.query as Record<string, unknown>, "incidents")),
+  );
 
-  app.get("/api/triage", async () => buildTriage(db, opts.forumBase, now()));
+  app.get("/api/triage", async (req) =>
+    buildTriage(db, opts.forumBase, now(), parseListFilter(req.query as Record<string, unknown>, "triage")),
+  );
 
   app.get("/api/regressions", async () => buildRegressions(db, opts.forumBase, now()));
 
-  app.get("/api/feature-requests", async () => buildFeatureRequests(db, opts.forumBase, now()));
+  app.get("/api/feature-requests", async (req) =>
+    buildFeatureRequests(db, opts.forumBase, now(), parseListFilter(req.query as Record<string, unknown>, "feature-requests")),
+  );
 
-  app.get("/api/docs-gaps", async () => buildDocsGaps(db, now()));
+  app.get("/api/docs-gaps", async (req) => buildDocsGaps(db, now(), parseListFilter(req.query as Record<string, unknown>, "docs-gaps")));
 
-  app.get("/api/escalations", async () => buildEscalations(db, opts.forumBase, now(), 50));
+  app.get("/api/trends", async () => buildTrends(db, now()));
+
+  app.get("/api/escalations", async (req) =>
+    buildEscalations(db, opts.forumBase, now(), 50, parseListFilter(req.query as Record<string, unknown>, "escalations")),
+  );
 
   app.get("/api/clusters/:id", async (req, reply) => {
     const id = Number.parseInt((req.params as { id: string }).id, 10);

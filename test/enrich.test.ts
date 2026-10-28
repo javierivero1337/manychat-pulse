@@ -81,7 +81,7 @@ describe("enrich", () => {
     const db = seeded();
     let calls = 0;
     const llm = fakeLlm({ extract: () => (++calls === 3 ? new LlmError("network", "gateway down") : good), dims: DIMS });
-    const res = await enrichBatch(db, llm, 25, DIMS);
+    const res = await enrichBatch(db, llm, 25, DIMS, 1);
     expect(res.ok).toBe(2);
     expect(calls).toBe(3);
     expect(getSourceStates(db).find((s) => s.source === "enrich")!.lastError).toBe("gateway down");
@@ -104,5 +104,44 @@ describe("enrich", () => {
     expect(text).not.toContain("staff reply");
     expect(text.match(/Reply from/g)).toHaveLength(3);
     expect(text.length).toBeLessThan(4000 + 3 * 900 + 200);
+  });
+
+  it("extracts in parallel up to the concurrency", async () => {
+    const db = seeded();
+    let inFlight = 0;
+    let peak = 0;
+    const llm = fakeLlm({ dims: DIMS, extract: () => good });
+    const slow = {
+      ...llm,
+      async extract(args: Parameters<typeof llm.extract>[0]) {
+        peak = Math.max(peak, ++inFlight);
+        await new Promise((r) => setTimeout(r, 5));
+        inFlight--;
+        return llm.extract(args);
+      },
+    } as typeof llm;
+    const res = await enrichBatch(db, slow, 25, DIMS, 3);
+    expect(res.ok).toBe(fixture.length);
+    expect(peak).toBe(3);
+    expect(count(db, "SELECT count(*) AS n FROM vec_threads")).toBe(fixture.length);
+  });
+
+  it("network error stops new work, in-flight ones are saved", async () => {
+    const db = seeded();
+    let calls = 0;
+    const llm = fakeLlm({ dims: DIMS, extract: () => good });
+    const flaky = {
+      ...llm,
+      async extract(args: Parameters<typeof llm.extract>[0]) {
+        const n = ++calls;
+        await new Promise((r) => setTimeout(r, n === 1 ? 1 : 10));
+        if (n === 1) throw new LlmError("network", "gateway down");
+        return llm.extract(args);
+      },
+    } as typeof llm;
+    const res = await enrichBatch(db, flaky, 25, DIMS, 3);
+    expect(calls).toBe(3); // the two already in flight finish; nothing new starts
+    expect(res.ok).toBe(2);
+    expect(getSourceStates(db).find((s) => s.source === "enrich")!.lastError).toBe("gateway down");
   });
 });

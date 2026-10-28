@@ -30,21 +30,36 @@ async function extractOnce(llm: Llm, t: ThreadForEnrich): Promise<Enrichment> {
   return llm.extract({ system: ENRICH_SYSTEM, user: renderThreadForEnrich(t), schema: EnrichmentSchema, toolName: "record_enrichment" });
 }
 
+/** Extractions in flight at once. Each call only waits on the gateway, so a few in parallel cut catch-up time. */
+export const ENRICH_CONCURRENCY = 6;
+/** Embedding calls per batch (64 vectors each), so vectors keep up with parallel extraction. */
+const EMBED_ROUNDS = 4;
+
 /**
- * Enriches up to `limit` threads: one fast-route extraction each (a schema failure is retried once, then recorded
- * as failed), then one embedding call for everything enriched so far that has no vector yet. A gateway
- * http/network error stops the batch and marks the `enrich` source as errored; work already saved stays saved.
+ * Enriches up to `limit` threads: one fast-route extraction each, `concurrency` at a time (a schema failure is
+ * retried once, then recorded as failed), then embeddings for everything enriched so far that has no vector yet.
+ * A gateway http/network error stops new work and marks the `enrich` source as errored; extractions already in
+ * flight finish and are saved.
  */
-export async function enrichBatch(db: Db, llm: Llm, limit: number, embedDims = 1024): Promise<{ ok: number; failed: number }> {
+export async function enrichBatch(
+  db: Db,
+  llm: Llm,
+  limit: number,
+  embedDims = 1024,
+  concurrency = ENRICH_CONCURRENCY,
+): Promise<{ ok: number; failed: number }> {
   let ok = 0;
   let failed = 0;
   let stopped: LlmError | null = null;
+  const queue = threadsNeedingEnrichment(db, PROMPT_VERSION, limit);
 
-  for (const t of threadsNeedingEnrichment(db, PROMPT_VERSION, limit)) {
-    let e: Enrichment | null = null;
-    for (let attempt = 0; attempt < 2 && !e; attempt++) {
+  async function enrichOne(t: ThreadForEnrich): Promise<void> {
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        e = await extractOnce(llm, t);
+        const e = await extractOnce(llm, t);
+        saveEnrichment(db, t.id, postProcess(e, t), PROMPT_VERSION);
+        ok++;
+        return;
       } catch (err) {
         if (err instanceof LlmError && err.kind === "schema") {
           if (attempt === 1) {
@@ -53,25 +68,28 @@ export async function enrichBatch(db: Db, llm: Llm, limit: number, embedDims = 1
           }
           continue;
         }
-        stopped = err instanceof LlmError ? err : new LlmError("network", String(err));
-        break;
+        stopped ??= err instanceof LlmError ? err : new LlmError("network", String(err));
+        return;
       }
     }
-    if (stopped) break;
-    if (!e) continue;
-    saveEnrichment(db, t.id, postProcess(e, t), PROMPT_VERSION);
-    ok++;
   }
 
-  if (!stopped) {
+  // A small worker pool: each worker takes the next thread until the queue is empty or a gateway error stops it.
+  // better-sqlite3 writes are synchronous, so saves from different workers never interleave.
+  await Promise.all(
+    Array.from({ length: Math.max(1, Math.min(concurrency, queue.length)) }, async () => {
+      for (let t = queue.shift(); t && !stopped; t = stopped ? undefined : queue.shift()) await enrichOne(t);
+    }),
+  );
+
+  for (let round = 0; round < EMBED_ROUNDS && !stopped; round++) {
     const pending = enrichedWithoutEmbedding(db, 64);
-    if (pending.length) {
-      try {
-        const vectors = await llm.embed(pending.map((p) => `${p.title}\n${p.summary}`));
-        pending.forEach((p, i) => saveEmbedding(db, p.threadId, vectors[i]!, embedDims));
-      } catch (err) {
-        stopped = err instanceof LlmError ? err : new LlmError("network", String(err));
-      }
+    if (!pending.length) break;
+    try {
+      const vectors = await llm.embed(pending.map((p) => `${p.title}\n${p.summary}`));
+      pending.forEach((p, i) => saveEmbedding(db, p.threadId, vectors[i]!, embedDims));
+    } catch (err) {
+      stopped = err instanceof LlmError ? err : new LlmError("network", String(err));
     }
   }
 

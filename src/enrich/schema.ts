@@ -1,15 +1,11 @@
 import { z } from "zod";
+import { AREAS, type Area } from "./areas.js";
 
 /** Bump when the prompt or schema changes: threads enriched under an older version get re-enriched. */
 export const PROMPT_VERSION = "e1";
 
 /** Fixed product areas so read models can group by area across runs. "Other" when nothing fits. */
-export const AREAS = [
-  "Grok Bot", "Agent", "Tab", "Cloud agents", "Bugbot", "CLI", "SDK", "Models", "Billing", "Account",
-  "Extensions", "Plugins", "Integrations", "Editor", "Terminal", "Performance", "Install & update", "Other",
-] as const;
-
-export type Area = (typeof AREAS)[number];
+export { AREAS, type Area };
 
 export const EnrichmentSchema = z.object({
   kind: z.enum(["bug", "question", "feature", "billing", "other"]),

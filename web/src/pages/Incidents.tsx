@@ -1,28 +1,19 @@
-import type { BurstView, IncidentsView } from "@api/types";
+import type { BurstView } from "@api/types";
+import { isDefaultFilter, WINDOW_LABEL } from "@api/filters";
+import { incidentsHeadline } from "@api/headlines";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ClusterSheet } from "@/app/ClusterSheet";
 import { usePageTitle } from "@/app/routes";
 import { useIncidents } from "@/lib/api";
+import { useListFilter } from "@/lib/filters";
 import { formatDayHour, formatHour } from "@/lib/format";
-import { ClusterCard, EmptyState, leadTime } from "@/ui";
+import { ClusterCard, EmptyState, FilterBar, leadTime, NoMatches } from "@/ui";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** Bursts the forum saw before (or without) the status page: matched with a positive lead, or never posted. */
-const forumFirst = (b: BurstView) => (b.leadMinutes !== null ? b.leadMinutes > 0 : true);
-
-export function incidentsHeadline(d: IncidentsView): { lead: string; tail: string | null } {
-  if (d.bursts.length === 0) return { lead: "No bursts in 7 days", tail: null };
-  const first = d.bursts.filter(forumFirst).length;
-  return {
-    lead: `${plural(d.bursts.length, "burst")} in 7 days`,
-    tail: first > 0 ? `${first} hit the forum before the status page` : null,
-  };
-}
-
 function span(b: BurstView): string {
   return `${formatDayHour(b.startedAt)} – ${b.endedAt ? formatHour(b.endedAt) : "ongoing"}`;
 }
@@ -73,7 +64,8 @@ function IncidentsSkeleton() {
 
 export function Incidents() {
   usePageTitle("Incidents");
-  const { data, error, loading, refresh } = useIncidents();
+  const [filter, setFilter, clearFilter] = useListFilter("incidents");
+  const { data, error, loading, refresh } = useIncidents(filter);
   const [cluster, setCluster] = useState<number | null>(null);
 
   if (!data && loading) return <IncidentsSkeleton />;
@@ -110,6 +102,7 @@ export function Incidents() {
           A burst is 4 or more threads about the same problem within 2 hours. Each one is checked against
           status.cursor.com.
         </p>
+        <FilterBar echo={data} onChange={setFilter} className="pt-2" />
         {error && (
           <p role="status" className="text-sm text-heat-warm-fg">
             Couldn't refresh ({error.message}). Showing the last data that loaded.
@@ -121,8 +114,10 @@ export function Incidents() {
         <h2 id="bursts-title" className="text-lg font-medium">
           Bursts
         </h2>
-        {data.bursts.length === 0 ? (
-          <EmptyState title="No bursts in the last 7 days" className="py-4">
+        {data.bursts.length === 0 && !isDefaultFilter(data.filter, "incidents") ? (
+          <NoMatches echo={data} onClear={clearFilter} />
+        ) : data.bursts.length === 0 ? (
+          <EmptyState title={`No bursts in the last ${WINDOW_LABEL[data.filter.window]}`} className="py-4">
             <p>When 4 or more threads about one problem land within 2 hours, they show up here with their lead time on the status page.</p>
           </EmptyState>
         ) : (

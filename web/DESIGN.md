@@ -236,7 +236,7 @@ The palette is all neutral greys, and the only hue in it comes from three heat s
 
 ## Layout
 
-The shell is a left sidebar (wordmark, Now plus six modules, a "Project" group with Design system, the theme toggle and the unofficial line), with a main column of at most 72rem. The main column has 20px side padding and 32px top padding on mobile, and 40px and 48px from 768px. On phones the sidebar becomes a drawer behind a 48px top bar, and the unofficial line repeats in a footer.
+The shell is a left sidebar (wordmark, Now plus seven modules, a "Project" group with Design system, the theme toggle and the unofficial line), with a main column of at most 72rem. The main column has 20px side padding and 32px top padding on mobile, and 40px and 48px from 768px. On phones the sidebar becomes a drawer behind a 48px top bar, and the unofficial line repeats in a footer.
 
 Page sections stack at a 48px gap. Inside a section the gaps run 12 to 20px between title and content, and 6px between chips. The stat strip is a single row between top and bottom hairlines, with 24px vertical padding. It has four cells split by vertical hairlines with 24px cell padding (the first cell is flush). Below 768px it becomes two columns with no dividers. Thread rows bleed 16px into the gutter (`-mx-4`) so their hover ground lines up with the text column. The timeline is full width and 160px tall. Its 48 bars sit 2px apart.
 
@@ -290,7 +290,7 @@ These are inline numbers in a hairline-ruled row, not cards. Each cell has a mon
 - **Span:** from the burst's first thread to the status incident's creation. With no incident yet the bracket is open-ended to now (no right leg). A burst the status page never posted spans the burst itself in Bar Grey.
 - **Colour:** Hot Rose when the forum was first. Bar Grey when the status page was first or never posted.
 - **Legs:** a 1px drop line marks the burst start inside the chart, and a 2px-radius hot square marks the incident end.
-- **Label:** only the newest burst is labelled, in Geist Mono 12px. It is not uppercased, so units stay "5 h 44 min". From 640px it adds the leg times ("08:49 forum → 14:33 status page").
+- **Label:** only the newest burst is labelled, in Geist Mono 12px. It anchors at the bracket's edge and slides back inside the chart when it would run off a narrow screen. It is not uppercased, so units stay "5 h 44 min". From 640px it adds the leg times ("08:49 forum → 14:33 status page").
 - **Incident list:** the matched incident carries "matched · forum 5 h 44 min ahead" in hot `-fg`.
 - **Words:** the same wording comes from one function (`leadTime`) everywhere: the bracket, the LeadTime chip, the Now headline and the cluster sheet.
 
@@ -339,6 +339,25 @@ It is a Signal chip carrying `leadTime(burst)`. It is hot with a dot when the fo
 - **Rows:** the Escalations ranked list grammar: a 3rem mono column (rank, score), then the label as a stretched button that opens the cluster sheet, the mono meta (area · threads · likes · age), and chips. The chips are the feature verdict, "Asked N times in 14 days" (warm, from 2), and "Not labeled yet" (neutral, for repeated asks without a write-up).
 - **Feature verdict words:** "Already possible" (cool, a listed page shows it) and "Not in the docs" (neutral, no dot), because a missing feature isn't a docs failure. They come from `FEATURE_VERDICT`, and `VerdictChip` takes `kind="feature"`.
 - **Cluster sheet for a feature:** the same breakdown with the feature words, no "Drafted help article" panel, and the "Suggested reply" panel kept. Feature clusters never appear on Docs gaps.
+
+### Filter bar
+- **Where:** the header of every list page (Escalations, Triage, Incidents, Docs gaps, Feature requests), under the explanation line. One server-side filter, kept in the URL (`area`, `window`, `q`; defaults left out), so a copied link reproduces the view. Sidebar links between filtered pages carry `area` and `q`, never the window.
+- **Window toggle:** a segmented outline group of 28px items in Geist Mono uppercase ("7D", "24H", "90D"), matching the rows' age meta. The selected window is filled Signal White with Console Black text, like a selected chip. Each page has its own presets, first is the default: Escalations, Triage, Incidents 7D · 24H; Docs gaps 14D · 7D; Feature requests 90D · 30D · 14D. It hides when a page has one window.
+- **Search:** a 32px pill input with a leading search icon and a clear button; it waits 250 ms after typing, and Escape clears it. Under 640px it takes its own full-width row.
+- **Area chips:** "All areas" first, then areas busiest first with mono counts. Counts come from the server before the area filter, so each chip says what it would give. The selected chip is Signal White; others are Raised Grey with quiet text. An area with no threads is hidden unless it is the selected one. Under 640px the chips scroll sideways inside the gutter with a 20px trailing fade; from 640px they wrap.
+- **Words:** headlines name a selected area and a non-default window ("24 open Grok Bot support threads, ranked", "18 requests asked more than once in 30 days"), and the explanation line names the window. A filtered list that comes up empty says what was asked for in the h1 and shows **No matches**: "Nothing matches these filters", one sentence naming the filter ("No titles or summaries contain “zzzz” in the last 7 days."), only the ways out that exist on that page ("Try all areas or the last 7 days."), and a secondary "Clear filters" pill.
+
+### Trends (trend row, daily bars, area sheet)
+- **Page:** the h1 reads "N areas rising this week", with a hot tail naming the top one ("Grok Bot up 75%", or "Bugbot, new this week"). With none rising it reads "No area is rising this week". When the week before had fewer than 5 threads, the tail gives counts instead of a percentage ("Grok Bot up from 1 to 26"). Rows group under "Rising" (new and rising), "Steady" and "Falling". A quiet line says "Comparing from <date>" while the 14-day backfill is still loading, and a footer under a hairline lists the quiet areas.
+- **Trend row:** the GapRow grammar on a fixed four-column grid from 768px (name 13rem, count 9rem, bars, chip), so every row's numbers and bars line up. The area name is the stretched button that opens the area sheet. The count uses the Number face at 1.5rem with a quiet "vs 8 · +75%" beside it (the percentage only when the week before had 5 or more). The status chip says "New this week" or "Rising" (hot), "Falling" (cool) or "Steady" (neutral, no dot). Up to three cluster pills (Raised Grey, label truncated, mono count) sit under it as their own `z-10` buttons and open the cluster sheet, then "+N more".
+- **Daily bars:** 14 daily bars, 9.5rem wide and 32px tall, 2px apart with a 6px gap between the weeks. The week before is Bar Grey. This week is Hot Rose when rising or new, Cool Jade when falling, and Bar Grey when steady. The first row of each group labels the halves "Before" and "This week" in 10px mono. Decorative (`aria-hidden`): the row writes the counts out.
+- **Area sheet:** the thread-list sheet's shell. The header holds the area, the mono "26 this week · 1 the week before", and a sentence, then one row per issue cluster with threads this week (label and mono count), busiest first. A row opens the cluster sheet stacked inside, and Escape closes the cluster, then the area, returning focus each time.
+
+### Across Pulse (module index)
+- **Where:** on Now, between "Last 48 hours" and "Waiting on staff", under the h2 "Across Pulse". The Now layout above it is unchanged.
+- **Lines:** one link per module in nav order, split by hairlines, with the row hover wash. The module name (row title, 10rem column from 640px), then its headline in quiet text (the same function the page uses, under the default filter), a heat chip when the tone isn't neutral, and a trailing arrow that nudges 2px on hover. Under 640px the headline wraps under the name and the chip drops below it.
+- **Chip words:** Forum first (Incidents), Outage (Escalations), No help article or Docs out of date (Docs gaps), Missing details (Triage), Regressed (Regressions), Repeated (Feature requests), Rising (Trends).
+- **Errors:** a module whose read model failed reads "Unavailable right now" in quiet text with no chip; the rest of Now still loads.
 
 ### Live dot and empty states
 - **Live dot:** an 8px Cool Jade dot with a ring that expands in 2s cycles (`cubic-bezier(0.16,1,0.3,1)`) only while data is fresh. When data is stale it becomes a still Bar Grey dot next to the real data age.

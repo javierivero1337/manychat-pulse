@@ -1,4 +1,6 @@
-import type { FeatureRequestView, FeatureRequestsView } from "@api/types";
+import type { FeatureRequestView } from "@api/types";
+import { isDefaultFilter, WINDOW_LABEL } from "@api/filters";
+import { featureHeadline } from "@api/headlines";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -6,18 +8,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ClusterSheet } from "@/app/ClusterSheet";
 import { usePageTitle } from "@/app/routes";
 import { useFeatureRequests } from "@/lib/api";
+import { useListFilter } from "@/lib/filters";
 import { formatAge, hoursSince } from "@/lib/format";
-import { EmptyState, SignalChip, ThreadRowSkeleton, VerdictChip } from "@/ui";
+import { EmptyState, FilterBar, NoMatches, SignalChip, ThreadRowSkeleton, VerdictChip } from "@/ui";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const DAY = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
-
-export function featureHeadline(d: FeatureRequestsView): { lead: string; tail: string | null } {
-  // The tail names the most-asked request, which isn't always rank 1 (likes and recent asks also count).
-  const most = Math.max(0, ...d.rows.map((r) => r.threadCount));
-  if (d.repeated === 0 || most < 2) return { lead: "No request asked twice yet", tail: null };
-  return { lead: `${plural(d.repeated, "request")} asked more than once`, tail: `the most asked ${most} times` };
-}
 
 /** One merged ask: the mono rank column, then the label (stretched, opens the cluster sheet), meta and chips. */
 function FeatureRow({ row, rank, onOpen, now }: { row: FeatureRequestView; rank: number; onOpen: (id: number) => void; now?: Date }) {
@@ -72,7 +68,8 @@ export function FeatureList({ rows, onOpen, now }: { rows: FeatureRequestView[];
 
 export function FeatureRequests() {
   usePageTitle("Feature requests");
-  const { data, error, loading, refresh } = useFeatureRequests();
+  const [filter, setFilter, clearFilter] = useListFilter("feature-requests");
+  const { data, error, loading, refresh } = useFeatureRequests(filter);
   const [open, setOpen] = useState<number | null>(null);
 
   if (!data && loading) {
@@ -117,7 +114,7 @@ export function FeatureRequests() {
           )}
         </h1>
         <p className="max-w-[68ch] text-sm text-muted-foreground">
-          Threads from Feature requests in the last 90 days, with duplicates merged into one ask. Ranked by threads,
+          Threads from Feature requests in the last {WINDOW_LABEL[data.filter.window]}, with duplicates merged into one ask. Ranked by threads,
           likes and how often it came up in the last 14 days.
         </p>
         {!data.backfillDone && (
@@ -126,6 +123,7 @@ export function FeatureRequests() {
             still loading 90 days.
           </p>
         )}
+        <FilterBar echo={data} onChange={setFilter} className="pt-2" />
         {error && (
           <p role="status" className="text-sm text-heat-warm-fg">
             Couldn't refresh ({error.message}). Showing the last data that loaded.
@@ -142,7 +140,9 @@ export function FeatureRequests() {
             {data.total > data.rows.length ? `Top ${data.rows.length} of ${data.total}` : "Highest first"}
           </p>
         </div>
-        {data.rows.length === 0 ? (
+        {data.rows.length === 0 && !isDefaultFilter(data.filter, "feature-requests") ? (
+          <NoMatches echo={data} onClear={clearFilter} />
+        ) : data.rows.length === 0 ? (
           <EmptyState title="No feature requests yet" className="py-4">
             <p>Requests appear here once Pulse has read the Feature requests category.</p>
           </EmptyState>

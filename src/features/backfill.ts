@@ -4,40 +4,45 @@ import { backfillMissingDetail, getBackfill, setBackfill } from "../store/backfi
 import { markError, markOk } from "../store/sourceState.js";
 import { upsertPosts, upsertThread } from "../store/threads.js";
 import type { Db } from "../store/types.js";
-import { BACKFILL_DAYS, BACKFILL_DETAILS, FEATURE_CATEGORY_ID } from "./params.js";
+import { BACKFILL_DETAILS, BACKFILL_TARGETS } from "./params.js";
 
 const DAY_MS = 86_400_000;
 /** Threads newer than this are the live forum poll's detail backlog, not the backfill's. */
 const LIVE_BACKLOG_DAYS = 7;
 
+type Target = { categoryId: number; days: number };
+
 /**
- * One backfill step for the Feature requests category: read the next list page (ordered by creation, newest first)
- * until it reaches past BACKFILL_DAYS, then fetch details for older threads that have none. Resumable: the page
- * cursor lives in `backfill_state`. A failed list page keeps the cursor and marks `backfill` errored.
+ * One backfill step. It reads the next list page (ordered by creation, newest first) of the first target that isn't
+ * done, until that category reaches past its days, then spends BACKFILL_DETAILS on threads of every target that have
+ * no detail yet, in target order. Resumable: each category's page cursor lives in `backfill_state`. A failed list page
+ * keeps the cursor and marks `backfill` errored. `done` means every target has been listed to its end.
  */
 export async function backfillStep(
   db: Db,
   fetch: Fetcher,
   base: string,
   now: Date,
-): Promise<{ listed: number; fetched: number; done: boolean }> {
+  targets: Target[] = BACKFILL_TARGETS,
+): Promise<{ category: number | null; listed: number; fetched: number; done: boolean }> {
   const nowMs = now.getTime();
   const nowIso = now.toISOString();
-  const cutoffMs = nowMs - BACKFILL_DAYS * DAY_MS;
-  let { nextPage, doneAt } = getBackfill(db, FEATURE_CATEGORY_ID);
+  const target = targets.find((t) => getBackfill(db, t.categoryId).doneAt === null) ?? null;
   let listed = 0;
 
-  if (!doneAt) {
+  if (target) {
+    const cutoffMs = nowMs - target.days * DAY_MS;
+    let { nextPage, doneAt } = getBackfill(db, target.categoryId);
     let json: unknown;
     try {
-      const res = await fetch(`${base}/c/${FEATURE_CATEGORY_ID}.json?order=created&page=${nextPage}`);
+      const res = await fetch(`${base}/c/${target.categoryId}.json?order=created&page=${nextPage}`);
       if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
       json = JSON.parse(res.text);
     } catch (err) {
       markError(db, "backfill", err instanceof Error ? err.message : String(err), nowIso);
-      return { listed: 0, fetched: 0, done: false };
+      return { category: target.categoryId, listed: 0, fetched: 0, done: false };
     }
-    const topics = parseTopicList(json).filter((t) => t.categoryId === FEATURE_CATEGORY_ID);
+    const topics = parseTopicList(json).filter((t) => t.categoryId === target.categoryId);
     for (const t of topics) {
       if (Date.parse(t.createdAt) >= cutoffMs) upsertThread(db, { ...t, fetchedAt: nowIso });
     }
@@ -46,16 +51,16 @@ export async function backfillStep(
     const oldest = topics.length ? Math.min(...topics.map((t) => Date.parse(t.createdAt))) : -Infinity;
     if (!more || oldest < cutoffMs) doneAt = nowIso;
     else nextPage++;
-    setBackfill(db, FEATURE_CATEGORY_ID, nextPage, doneAt);
+    setBackfill(db, target.categoryId, nextPage, doneAt);
   }
 
-  const ids = backfillMissingDetail(
-    db,
-    FEATURE_CATEGORY_ID,
-    new Date(cutoffMs).toISOString(),
-    new Date(nowMs - LIVE_BACKLOG_DAYS * DAY_MS).toISOString(),
-    BACKFILL_DETAILS,
-  );
+  const beforeIso = new Date(nowMs - LIVE_BACKLOG_DAYS * DAY_MS).toISOString();
+  const ids: number[] = [];
+  for (const t of targets) {
+    if (ids.length >= BACKFILL_DETAILS) break;
+    const sinceIso = new Date(nowMs - t.days * DAY_MS).toISOString();
+    ids.push(...backfillMissingDetail(db, t.categoryId, sinceIso, beforeIso, BACKFILL_DETAILS - ids.length));
+  }
   let fetched = 0;
   for (const id of ids) {
     try {
@@ -71,5 +76,6 @@ export async function backfillStep(
   }
 
   markOk(db, "backfill", nowIso);
-  return { listed, fetched, done: doneAt !== null };
+  const done = targets.every((t) => getBackfill(db, t.categoryId).doneAt !== null);
+  return { category: target?.categoryId ?? null, listed, fetched, done };
 }

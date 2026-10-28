@@ -7,6 +7,7 @@ import type { Db } from "../src/store/types.js";
 import { AGENT_ISSUES_URL, REPORTING_URL, triageReply } from "../src/triage/reply.js";
 import { missingFields } from "../src/triage/rules.js";
 import { buildTriage } from "../src/triage/view.js";
+import { parseListFilter } from "../src/api/filters.js";
 
 const NOW = new Date("2026-10-28T12:00:00.000Z");
 const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000).toISOString();
@@ -55,6 +56,6 @@ describe("triage", () => {
     seed(db, 2, bug({ kind: "question" }));
     seed(db, 3, bug({ appVersion: "3.27.1", os: "mac", hasRequestId: true }));
     seed(db, 4, bug(), { hours: 24 * 8 });
-    expect(buildTriage(db, "https://forum.cursor.com", NOW).total).toBe(0);
+    expect(buildTriage(db, "https://forum.cursor.com", NOW, parseListFilter({}, "triage")).total).toBe(0);
   });
 });

@@ -1,6 +1,6 @@
 // Seeds a Pulse db for the e2e run: a few threads (two waiting on staff), posts, enrichments, two incidents, a
 // clustered burst of four threads that the status page posted 36 min late, a recurring Plugins issue with an Opus
-// breakdown (written directly, no gateway) citing two docs pages, a flagging Agent version pair, a feature request with its write-up, and fresh source states, all relative to now. Usage: tsx test/fixtures/e2e/seed.ts <db file>
+// breakdown (written directly, no gateway) citing two docs pages, a flagging Agent version pair, a feature request with its write-up, a week-before for Trends, and fresh source states, all relative to now. Usage: tsx test/fixtures/e2e/seed.ts <db file>
 import { rmSync } from "node:fs";
 import { openDb } from "../../../src/store/db.js";
 import { assignClusters } from "../../../src/cluster/assign.js";
@@ -143,6 +143,23 @@ upsertIncident(db, {
   saveEmbedding(db, id, v.map((x) => x / n));
 });
 setBackfill(db, 5, 3, at(1));
+
+// Trends' week before: Grok Bot 2 (so its 5 this week read as rising) and Agent 3 (6 vs 5, steady), 8 to 12 days old.
+// Answered, no version and no vectors, so Escalations, Triage, Regressions, clusters and Now don't see them.
+([["Grok Bot", 9], ["Grok Bot", 11], ["Agent", 8], ["Agent", 9], ["Agent", 12]] as const).forEach(([area, d], i) => {
+  const id = 9501 + i;
+  upsertThread(db, {
+    id, categoryId: 6, title: `${area} report from last week (${i + 1})`, slug: `seed-${id}`, createdAt: at(d * 24),
+    lastPostedAt: at(d * 24 - 1), postsCount: 2, likeCount: 0, views: 10, hasAcceptedAnswer: false, fetchedAt: at(0),
+    firstStaffReplyAt: at(d * 24 - 1),
+  });
+  saveEnrichment(db, id, {
+    kind: "bug", area, appVersion: null, os: "mac", model: null, hasRequestId: true, ticketIds: [], sentiment: 0,
+    summary: "A report from the week before.",
+  }, "e1");
+});
+// Support history reaches two weeks back, so Trends doesn't show its "still loading" line.
+for (const c of [6, 8, 17, 21]) setBackfill(db, c, 2, at(1));
 
 assignClusters(db, { limit: 100, maxDistance: CLUSTER_MAX_DISTANCE, openDays: 14, nowIso: at(0) });
 

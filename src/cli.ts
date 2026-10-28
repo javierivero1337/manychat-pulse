@@ -3,7 +3,7 @@ import { config } from "./config.js";
 import { assignClusters } from "./cluster/assign.js";
 import { distanceReport } from "./cluster/calibrate.js";
 import { CLUSTER_BATCH, CLUSTER_MAX_DISTANCE, CLUSTER_OPEN_DAYS } from "./cluster/params.js";
-import { enrichBatch } from "./enrich/run.js";
+import { ENRICH_CONCURRENCY, enrichBatch } from "./enrich/run.js";
 import { backfillStep } from "./features/backfill.js";
 import { buildJobs, sourceFetchers } from "./jobs.js";
 import { gatewayLlm } from "./llm/gateway.js";
@@ -14,7 +14,7 @@ import { indexDocs } from "./synth/docindex.js";
 import { synthBatch } from "./synth/run.js";
 
 const USAGE =
-  "usage: pulse poll <forum|status|docs> | pulse enrich [--limit N] | pulse cluster [--rebuild] | pulse cluster-report [--sample N] | pulse docindex | pulse synth [--cluster N] | pulse backfill";
+  "usage: pulse poll <forum|status|docs> | pulse enrich [--limit N] [--concurrency N] | pulse cluster [--rebuild] | pulse cluster-report [--sample N] | pulse docindex | pulse synth [--cluster N] | pulse backfill";
 
 async function main(argv: string[]): Promise<number> {
   const [cmd, arg, ...rest] = argv;
@@ -33,8 +33,13 @@ async function main(argv: string[]): Promise<number> {
       const i = flags.indexOf("--limit");
       const limit = i >= 0 ? Number(flags[i + 1]) : 25;
       if (!Number.isInteger(limit) || limit <= 0) return (console.error("--limit must be a positive integer"), 2);
+      const c = flags.indexOf("--concurrency");
+      const concurrency = c >= 0 ? Number(flags[c + 1]) : ENRICH_CONCURRENCY;
+      if (!Number.isInteger(concurrency) || concurrency <= 0 || concurrency > 32) {
+        return (console.error("--concurrency must be an integer from 1 to 32"), 2);
+      }
       if (!config.gatewayKey) return (console.error("GATEWAY_KEY is not set"), 2);
-      console.log(JSON.stringify(await enrichBatch(db, llm, limit, config.embedDims)));
+      console.log(JSON.stringify(await enrichBatch(db, llm, limit, config.embedDims, concurrency)));
       return 0;
     }
     if (cmd === "docindex") {

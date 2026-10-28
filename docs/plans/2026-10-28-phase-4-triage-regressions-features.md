@@ -493,3 +493,17 @@ All 11 tasks built on `phase-4`. Task 7 went to Haiku and passed review unchange
 - The review was a self-review inside a worker fork, which can't spawn the separate finish-reviewer agent. The main session should decide whether to run the independent reviewer before merge.
 
 **As built (2026-10-28, Ricardo's call before merge):** `REGRESSION_MIN_PREVIOUS = 3`. A pair is only flagged when the previous line has 3+ reports before the newer one appeared; below that the row says "Too few reports on 3.26 to compare". On dev, Agent 3.27 had been flagged at 2.1× against a single 3.26 report. Prod moved to the Railway project `aibm` the same day; the public URL is https://pulse.javierivero.com (also cursor-pulse.up.railway.app).
+
+**Parallel enrich (added after the as-built, asked by Ricardo)**
+- `enrichBatch` now runs a worker pool (`ENRICH_CONCURRENCY = 6`) and loops embeddings up to 4 × 64 per batch, so vectors keep up. A gateway error stops new work, and extractions already in flight finish and are saved. The CLI takes `pulse enrich --concurrency N` (1–32).
+- Measured on dev against gw.mavi.to:
+
+  | Concurrency | Result | Rate |
+  |---|---|---|
+  | 1 (before) | sequential | about 8 s per thread |
+  | 6 | 53 threads in 112 s | about 2.1 s per thread |
+  | 10 | 33 threads in 48 s | about 1.5 s per thread, no errors |
+  | 20 | nginx 502 within 3 s | none |
+
+- 20 is too much for the gateway. The worker stays at 6, since it shares the gateway with the synth job and other bots. A one-off catch-up from the CLI can use 10.
+- At 6, the worker's 25-thread batch takes about 50 s, which fits its 60 s interval: about 25 threads a minute against about 7 before. The 90-day backfill should enrich in about 30 min instead of 1.5 h.

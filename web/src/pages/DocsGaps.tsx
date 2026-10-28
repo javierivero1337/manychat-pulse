@@ -1,4 +1,6 @@
 import type { DocsGapsView } from "@api/types";
+import { isDefaultFilter, WINDOW_LABEL } from "@api/filters";
+import { docsGapsHeadline } from "@api/headlines";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -6,24 +8,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ClusterSheet } from "@/app/ClusterSheet";
 import { usePageTitle } from "@/app/routes";
 import { useDocsGaps } from "@/lib/api";
+import { useListFilter } from "@/lib/filters";
 import { formatAgeLong } from "@/lib/format";
-import { EmptyState, GapRow, LiveDot, ThreadRowSkeleton } from "@/ui";
+import { EmptyState, FilterBar, GapRow, LiveDot, NoMatches, ThreadRowSkeleton } from "@/ui";
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-export function docsGapsHeadline(d: DocsGapsView): { lead: string; tail: string | null; tone: "warm" | "hot" } {
-  const total = d.gaps.length;
-  if (total === 0) return { lead: "No recurring issues analysed yet", tail: null, tone: "warm" };
-  const { missing, stale } = d.counts;
-  // One claim in the tail keeps it to two lines; the chips carry the stale count.
-  const tail =
-    missing > 0
-      ? `${missing} ${missing === 1 ? "has" : "have"} no help article`
-      : stale > 0
-        ? `${stale} ${stale === 1 ? "contradicts" : "contradict"} the docs`
-        : null;
-  return { lead: plural(total, "recurring issue"), tail, tone: missing > 0 ? "warm" : "hot" };
-}
 
 /** Breakdowns are fresh while the synth job keeps running cleanly (every 5 min); the age shown is the newest write-up. */
 const SYNTH_FRESH_MS = 15 * 60_000;
@@ -47,7 +35,8 @@ function Freshness({ data, now }: { data: DocsGapsView; now: Date }) {
 
 export function DocsGaps() {
   usePageTitle("Docs gaps");
-  const { data, error, loading, refresh } = useDocsGaps();
+  const [filter, setFilter, clearFilter] = useListFilter("docs-gaps");
+  const { data, error, loading, refresh } = useDocsGaps(filter);
   const [open, setOpen] = useState<number | null>(null);
 
   if (!data && loading) {
@@ -96,9 +85,10 @@ export function DocsGaps() {
         </h1>
         <Freshness data={data} now={new Date()} />
         <p className="max-w-[68ch] text-sm text-muted-foreground">
-          Each issue is 2 or more similar threads from the last 14 days. Opus reads them against cursor.com's docs and
+          Each issue is 2 or more similar threads from the last {WINDOW_LABEL[data.filter.window]}. Opus reads them against cursor.com's docs and
           says whether a page covers it, and drafts the missing article. Busiest and most recent first.
         </p>
+        <FilterBar echo={data} onChange={setFilter} className="pt-2" />
         {error && (
           <p role="status" className="text-sm text-heat-warm-fg">
             Couldn't refresh ({error.message}). Showing the last data that loaded.
@@ -110,7 +100,9 @@ export function DocsGaps() {
         <h2 id="gaps-title" className="text-lg font-medium">
           Missing or out of date
         </h2>
-        {gaps.length === 0 ? (
+        {data.gaps.length === 0 && !isDefaultFilter(data.filter, "docs-gaps") ? (
+          <NoMatches echo={data} onClear={clearFilter} />
+        ) : gaps.length === 0 ? (
           <EmptyState title={data.gaps.length ? "Every analysed issue has a help page" : "Nothing analysed yet"} className="py-4">
             <p>
               {data.gaps.length

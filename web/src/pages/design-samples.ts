@@ -1,4 +1,4 @@
-import type { BurstView, ClusterView, DocsGapView, IncidentRow, RegressionView, ThreadView } from "@api/types";
+import type { BurstView, ClusterView, DocsGapView, IncidentRow, RegressionView, ModuleView, ThreadView, TrendAreaView } from "@api/types";
 
 // Sample data for /design only. Titles echo the kind of threads the forum gets; numbers are illustrative.
 const HOUR_MS = 3_600_000;
@@ -190,4 +190,49 @@ export const SAMPLE_REGRESSIONS: RegressionView[] = [
     area: "Grok Bot", major: 1, line: "1.18", previous: null, threads: 5, previousThreads: 0, rate: 0.5, previousRate: null,
     ratio: null, flagged: false, firstSeenAt: SAMPLE_THREADS[2]!.createdAt, samples: SAMPLE_THREADS.slice(2, 3),
   },
+];
+
+const DAY_MS = 86_400_000;
+const days = (counts: number[]) =>
+  counts.map((count, i) => ({ day: new Date(Date.now() - (counts.length - 1 - i) * DAY_MS).toISOString().slice(0, 10), count }));
+
+export const SAMPLE_TRENDS: TrendAreaView[] = [
+  {
+    area: "Grok Bot", status: "rising", thisWeek: 42, lastWeek: 24, changePct: 75,
+    daily: days([3, 4, 2, 5, 3, 4, 3, 4, 6, 5, 7, 9, 6, 5]),
+    clusters: [
+      { clusterId: 1, label: "Grok Bot computers frozen, commands time out", thisWeek: 14 },
+      { clusterId: 2, label: "Reset does nothing on a stuck computer", thisWeek: 6 },
+      { clusterId: 3, label: "Routines skipped after update", thisWeek: 4 },
+    ],
+    moreClusters: [{ clusterId: 4, label: "Shared computer shows another user's files", thisWeek: 2 }],
+  },
+  {
+    area: "Bugbot", status: "new", thisWeek: 6, lastWeek: 0, changePct: null,
+    daily: days([0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 1, 1, 1]),
+    clusters: [{ clusterId: 5, label: "Bugbot comments on unchanged lines", thisWeek: 3 }],
+    moreClusters: [],
+  },
+  {
+    area: "Agent", status: "steady", thisWeek: 14, lastWeek: 12, changePct: 17,
+    daily: days([2, 1, 2, 2, 1, 2, 2, 2, 2, 1, 3, 2, 2, 2]),
+    clusters: [],
+    moreClusters: [],
+  },
+  {
+    area: "Tab", status: "falling", thisWeek: 3, lastWeek: 9, changePct: -67,
+    daily: days([1, 2, 1, 2, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0]),
+    clusters: [{ clusterId: 6, label: "Tab completions stop after an hour", thisWeek: 2 }],
+    moreClusters: [],
+  },
+];
+
+export const SAMPLE_MODULES: ModuleView[] = [
+  { path: "/incidents", label: "Incidents", headline: "2 bursts in 7 days · 1 hit the forum before the status page", tone: "hot", error: false },
+  { path: "/escalations", label: "Escalations", headline: "56 open support threads, ranked · 5 are part of an outage", tone: "hot", error: false },
+  { path: "/docs-gaps", label: "Docs gaps", headline: "12 recurring issues · 4 have no help article", tone: "warm", error: false },
+  { path: "/triage", label: "Triage", headline: "9 bug reports are missing details · 4 have none of them", tone: "warm", error: false },
+  { path: "/regressions", label: "Regressions", headline: "No version stands out", tone: "neutral", error: false },
+  { path: "/feature-requests", label: "Feature requests", headline: "7 requests asked more than once · the most asked 5 times", tone: "warm", error: false },
+  { path: "/trends", label: "Trends", headline: "Unavailable right now", tone: "neutral", error: true },
 ];
