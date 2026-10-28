@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SAMPLE_INCIDENTS, SAMPLE_NOW, SAMPLE_THREADS, SAMPLE_VOLUME } from "@/pages/design-samples";
+import { SAMPLE_BURST_MATCHED, SAMPLE_INCIDENTS, SAMPLE_NOW, SAMPLE_THREADS, SAMPLE_VOLUME } from "@/pages/design-samples";
 import { DraftPanel } from "./DraftPanel";
 import { Stat } from "./Stat";
 import { ThreadRow } from "./ThreadRow";
@@ -65,5 +65,13 @@ describe("design system", () => {
     expect(document.activeElement).toBe(bars[0]);
     expect(bars[0]).toHaveAccessibleName(/\d+ threads?/);
     expect(screen.getByRole("link", { name: "Elevated errors for Grok Bot computers" })).toBeInTheDocument();
+  });
+
+  it("Timeline draws a bracket with its lead time", () => {
+    stubMatchMedia(false);
+    const { container } = render(<Timeline volume={SAMPLE_VOLUME} incidents={SAMPLE_INCIDENTS} bursts={[SAMPLE_BURST_MATCHED]} />);
+    expect(screen.getByText("40 min ahead of status page")).toBeInTheDocument();
+    expect(screen.getAllByTestId("lead-bracket")).toHaveLength(1);
+    expect(container.querySelector("figcaption")).toHaveTextContent("Grok Bot burst of 9 threads");
   });
 });

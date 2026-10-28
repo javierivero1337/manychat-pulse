@@ -1,4 +1,4 @@
-import type { NowView, SourceState, ThreadDetailView } from "@api/types";
+import type { ClusterView, EscalationsView, IncidentsView, NowView, SourceState, ThreadDetailView } from "@api/types";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export class ApiError extends Error {
@@ -23,6 +23,9 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 export const getNow = (signal?: AbortSignal) => getJson<NowView>("/api/now", signal);
 export const getThread = (id: number, signal?: AbortSignal) => getJson<ThreadDetailView>(`/api/threads/${id}`, signal);
+export const getIncidents = (signal?: AbortSignal) => getJson<IncidentsView>("/api/incidents", signal);
+export const getEscalations = (signal?: AbortSignal) => getJson<EscalationsView>("/api/escalations", signal);
+export const getCluster = (id: number, signal?: AbortSignal) => getJson<ClusterView>(`/api/clusters/${id}`, signal);
 
 export const POLL_MS = 60_000;
 
@@ -52,19 +55,21 @@ export function isLive(sources: SourceState[], now: Date = new Date()): boolean 
   return !staleSources(sources, now).some((s) => s.source === "forum" || s.source === "status");
 }
 
-export type NowState = {
-  data: NowView | null;
+export type PollState<T> = {
+  data: T | null;
   error: ApiError | null;
   loading: boolean;
   refresh: () => void;
 };
 
+export type NowState = PollState<NowView>;
+
 /**
- * /api/now, polled every minute while the tab is visible. A failed poll keeps the last good data and reports the
+ * An endpoint polled every minute while the tab is visible. A failed poll keeps the last good data and reports the
  * error next to it, so the page never blanks out on a blip.
  */
-export function useNow(intervalMs = POLL_MS): NowState {
-  const [data, setData] = useState<NowView | null>(null);
+function usePoll<T>(get: (signal: AbortSignal) => Promise<T>, intervalMs: number): PollState<T> {
+  const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(true);
   const ctrl = useRef<AbortController | null>(null);
@@ -74,7 +79,7 @@ export function useNow(intervalMs = POLL_MS): NowState {
     const c = new AbortController();
     ctrl.current = c;
     try {
-      const next = await getNow(c.signal);
+      const next = await get(c.signal);
       setData(next);
       setError(null);
     } catch (e) {
@@ -83,7 +88,7 @@ export function useNow(intervalMs = POLL_MS): NowState {
     } finally {
       if (!c.signal.aborted) setLoading(false);
     }
-  }, []);
+  }, [get]);
 
   useEffect(() => {
     void load();
@@ -108,6 +113,31 @@ export function useNow(intervalMs = POLL_MS): NowState {
   }, [load]);
 
   return { data, error, loading, refresh };
+}
+
+export const useNow = (intervalMs = POLL_MS): NowState => usePoll(getNow, intervalMs);
+export const useIncidents = (intervalMs = POLL_MS) => usePoll(getIncidents, intervalMs);
+export const useEscalations = (intervalMs = POLL_MS) => usePoll(getEscalations, intervalMs);
+
+/** One cluster for the cluster sheet; `id` null means closed. */
+export function useCluster(id: number | null): { data: ClusterView | null; error: ApiError | null } {
+  const [state, setState] = useState<{ id: number | null; data: ClusterView | null; error: ApiError | null }>({
+    id: null,
+    data: null,
+    error: null,
+  });
+  useEffect(() => {
+    if (id === null) return;
+    const c = new AbortController();
+    getCluster(id, c.signal).then(
+      (data) => setState({ id, data, error: null }),
+      (e) => {
+        if ((e as Error).name !== "AbortError") setState({ id, data: null, error: e instanceof ApiError ? e : new ApiError(String(e), null) });
+      },
+    );
+    return () => c.abort();
+  }, [id]);
+  return state.id === id ? { data: state.data, error: state.error } : { data: null, error: null };
 }
 
 /** One thread's detail for the sheet; `id` null means closed. */

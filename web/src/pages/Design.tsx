@@ -8,6 +8,7 @@ import {
   ClusterCard,
   DraftPanel,
   EmptyState,
+  LeadTime,
   LiveDot,
   SignalChip,
   Stat,
@@ -18,7 +19,12 @@ import {
   Timeline,
   TimelineSkeleton,
 } from "@/ui";
-import { SAMPLE_DRAFT, SAMPLE_INCIDENTS, SAMPLE_NOW, SAMPLE_THREADS, SAMPLE_UNENRICHED, SAMPLE_VOLUME } from "./design-samples";
+import {
+  SAMPLE_BURST_AHEAD,
+  SAMPLE_BURST_MATCHED,
+  SAMPLE_BURST_NEVER,
+  SAMPLE_DRAFT,
+  SAMPLE_INCIDENTS, SAMPLE_NOW, SAMPLE_THREADS, SAMPLE_UNENRICHED, SAMPLE_VOLUME } from "./design-samples";
 
 const SWATCHES: { name: string; token: string; use: string }[] = [
   { name: "Ground", token: "--background", use: "Page" },
@@ -169,6 +175,17 @@ export function Design() {
         <Specimen state="Normal">
           <Timeline volume={SAMPLE_VOLUME} incidents={SAMPLE_INCIDENTS} />
         </Specimen>
+        <Specimen state="Lead-time bracket: the forum saw it 40 min before the status page">
+          <Timeline volume={SAMPLE_VOLUME} incidents={SAMPLE_INCIDENTS.slice(0, 1)} bursts={[SAMPLE_BURST_MATCHED]} />
+        </Specimen>
+        <div className="grid gap-10 md:grid-cols-2">
+          <Specimen state="Open bracket: live burst, status page silent">
+            <Timeline volume={SAMPLE_VOLUME} incidents={[]} bursts={[SAMPLE_BURST_AHEAD]} height={96} />
+          </Specimen>
+          <Specimen state="Never on the status page">
+            <Timeline volume={SAMPLE_VOLUME} incidents={[]} bursts={[SAMPLE_BURST_NEVER]} height={96} />
+          </Specimen>
+        </div>
         <div className="grid gap-10 md:grid-cols-2">
           <Specimen state="Loading">
             <TimelineSkeleton height={96} />
@@ -176,6 +193,15 @@ export function Design() {
           <Specimen state="Quiet: no incidents in the window">
             <Timeline volume={SAMPLE_VOLUME.map((b) => ({ ...b, count: Math.round(b.count / 2) }))} incidents={[]} height={96} />
           </Specimen>
+        </div>
+      </Section>
+
+      <Section id="lead-time" title="Lead time" description="How a burst relates to the status page, in words. Hot when the forum was first.">
+        <div className="flex flex-wrap gap-1.5">
+          <LeadTime burst={SAMPLE_BURST_MATCHED} />
+          <LeadTime burst={SAMPLE_BURST_AHEAD} />
+          <LeadTime burst={SAMPLE_BURST_NEVER} />
+          <LeadTime burst={{ ...SAMPLE_BURST_MATCHED, leadMinutes: -12 }} />
         </div>
       </Section>
 

@@ -32,3 +32,12 @@ export function formatHour(iso: string): string {
 export function formatDayHour(iso: string): string {
   return new Date(iso).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false });
 }
+
+/** A span in minutes for lead times: "38 min", "5 h 44 min", "2 d 3 h". */
+export function formatMinutes(min: number): string {
+  const m = Math.round(Math.abs(min));
+  if (m < 60) return `${m} min`;
+  if (m < 48 * 60) return m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`;
+  const h = Math.round(m / 60);
+  return h % 24 ? `${Math.floor(h / 24)} d ${h % 24} h` : `${h / 24} d`;
+}

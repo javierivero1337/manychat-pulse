@@ -1,4 +1,4 @@
-import type { IncidentRow, ThreadView } from "@api/types";
+import type { BurstView, IncidentRow, ThreadView } from "@api/types";
 
 // Sample data for /design only. Titles echo the kind of threads the forum gets; numbers are illustrative.
 const HOUR_MS = 3_600_000;
@@ -92,3 +92,50 @@ This matches the **Grok Bot computers** incident from yesterday, which is now re
 - the time it last worked
 
 Your ticket \`T-I8096\` is linked so support sees this thread.`;
+
+const at = (hourIndex: number, min = 0) => new Date(firstHour + hourIndex * HOUR_MS + min * 60_000).toISOString();
+
+const burst = (over: Partial<BurstView> & Pick<BurstView, "clusterId" | "startedAt">): BurstView => ({
+  title: "Grok Bot computer frozen, all commands time out",
+  area: "Grok Bot",
+  threadCount: 14,
+  threadsInWindow: 9,
+  detectedAt: over.startedAt,
+  endedAt: null,
+  incident: null,
+  leadMinutes: null,
+  aheadMinutes: null,
+  samples: SAMPLE_THREADS.slice(0, 3),
+  ...over,
+});
+
+/** Forum first, matched to sample-1 40 minutes later. */
+export const SAMPLE_BURST_MATCHED = burst({
+  clusterId: 1,
+  startedAt: at(28, 40),
+  endedAt: at(31, 10),
+  incident: { id: "sample-1", name: SAMPLE_INCIDENTS[0].name, createdAt: SAMPLE_INCIDENTS[0].createdAt, shortlink: "https://status.cursor.com" },
+  leadMinutes: 40,
+});
+
+/** Live, nothing on the status page yet. */
+export const SAMPLE_BURST_AHEAD = burst({
+  clusterId: 2,
+  title: "Tab completions stop after the 2.4.1 update",
+  area: "Tab",
+  threadCount: 5,
+  threadsInWindow: 5,
+  startedAt: hoursAgo(1.2),
+  aheadMinutes: 72,
+});
+
+/** Over, and the status page never posted it. */
+export const SAMPLE_BURST_NEVER = burst({
+  clusterId: 3,
+  title: "Usage meter jumps after a plan change",
+  area: "Billing",
+  threadCount: 4,
+  threadsInWindow: 4,
+  startedAt: at(8, 15),
+  endedAt: at(9, 50),
+});

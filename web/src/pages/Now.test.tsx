@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NowState } from "@/lib/api";
-import { SAMPLE_INCIDENTS, SAMPLE_THREADS, SAMPLE_VOLUME } from "./design-samples";
+import { SAMPLE_BURST_AHEAD, SAMPLE_BURST_NEVER, SAMPLE_INCIDENTS, SAMPLE_THREADS, SAMPLE_VOLUME } from "./design-samples";
 import { headline, Now } from "./Now";
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
@@ -70,5 +70,14 @@ describe("Now", () => {
       tail: "7 waiting on staff",
       tone: "warm",
     });
+  });
+
+  it("headline leads with a live burst", () => {
+    renderNow({ ...fixture(1), bursts: [SAMPLE_BURST_AHEAD] });
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Tab: 5 similar threads in 2 h · Ahead of status page · 1 h 12 min and counting",
+    );
+    // A burst that ended long ago doesn't take the headline.
+    expect(headline({ ...fixture(1), bursts: [SAMPLE_BURST_NEVER] }).lead).toBe("Grok Bot: 9 threads in the last 2 h");
   });
 });

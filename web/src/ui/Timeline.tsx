@@ -1,9 +1,10 @@
-import type { IncidentRow } from "@api/types";
+import type { BurstView, IncidentRow } from "@api/types";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDayHour, formatHour } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { leadTime } from "./LeadTime";
 
 const HOUR_MS = 3_600_000;
 
@@ -15,6 +16,27 @@ function overlaps(bucketStart: number, i: IncidentRow, endMs: number): boolean {
   return s < bucketStart + HOUR_MS && e > bucketStart;
 }
 
+type Bracket = { key: number; from: number; to: number; open: boolean; hot: boolean; label: string; summary: string };
+
+/**
+ * The lead-time measurement for one burst: from the first forum thread to the status incident (or to now while the
+ * status page hasn't posted, drawn open-ended). A burst the status page never posted spans the burst itself.
+ */
+function bracketFor(b: BurstView, endMs: number): Bracket {
+  const start = Date.parse(b.startedAt);
+  const lt = leadTime(b);
+  const target = b.incident ? Date.parse(b.incident.createdAt) : b.endedAt === null ? endMs : Date.parse(b.endedAt);
+  return {
+    key: b.clusterId,
+    from: Math.min(start, target),
+    to: Math.max(start, target),
+    open: !b.incident && b.endedAt === null,
+    hot: lt.tone === "hot",
+    label: lt.text,
+    summary: `${b.area} burst of ${b.threadsInWindow} threads from ${formatDayHour(b.startedAt)}: ${lt.text.toLowerCase()}.`,
+  };
+}
+
 /**
  * 48 hourly bars of new forum threads with status-page incidents drawn as bands behind them.
  * Keyboard: the bar group is one tab stop; arrow keys, Home and End move between bars, each with a tooltip.
@@ -22,12 +44,15 @@ function overlaps(bucketStart: number, i: IncidentRow, endMs: number): boolean {
 export function Timeline({
   volume,
   incidents,
+  bursts = [],
   className,
   height = 160,
   maxListed = 3,
 }: {
   volume: Bucket[];
   incidents: IncidentRow[];
+  /** Forum bursts, newest first. Each draws a lead-time bracket above the bars; only the newest carries its label. */
+  bursts?: BurstView[];
   className?: string;
   height?: number;
   /** Incidents named under the chart, newest first; the rest are summarized with a link to the status page. */
@@ -44,6 +69,11 @@ export function Timeline({
   const pct = (ms: number) => `${(Math.min(Math.max(ms - startMs, 0), span) / span) * 100}%`;
   const bands = incidents.filter((i) => (i.resolvedAt ? Date.parse(i.resolvedAt) : endMs) > startMs && Date.parse(i.createdAt) < endMs);
   const total = volume.reduce((n, b) => n + b.count, 0);
+  const brackets = bursts
+    .map((b) => bracketFor(b, endMs))
+    .filter((k) => k.to > startMs && k.from < endMs);
+  const labelled = brackets[0];
+  const left = (ms: number) => (Math.min(Math.max(ms - startMs, 0), span) / span) * 100;
 
   function move(ev: KeyboardEvent<HTMLDivElement>) {
     const next =
@@ -65,7 +95,35 @@ export function Timeline({
         <figcaption className="sr-only">
           New forum threads per hour over the last 48 hours, {total} in total, with {bands.length} status-page incident
           {bands.length === 1 ? "" : "s"} shown as bands.
+          {brackets.map((k) => ` ${k.summary}`).join("")}
         </figcaption>
+        {brackets.length > 0 && (
+          <div aria-hidden className="relative h-7">
+            {labelled && (
+              <span
+                className={cn(
+                  "absolute top-0 font-mono text-[0.6875rem] leading-none tracking-[0.08em] whitespace-nowrap uppercase tabular-nums",
+                  labelled.hot ? "text-heat-hot-fg" : "text-muted-foreground",
+                )}
+                style={left(labelled.from) < 55 ? { left: `${left(labelled.from)}%` } : { right: `${100 - left(labelled.to)}%` }}
+              >
+                {labelled.label}
+              </span>
+            )}
+            {brackets.map((k) => (
+              <span
+                key={k.key}
+                data-testid="lead-bracket"
+                className={cn(
+                  "absolute bottom-0 h-2 border-t border-l",
+                  !k.open && "border-r",
+                  k.hot ? "border-heat-hot" : "border-mark",
+                )}
+                style={{ left: `${left(k.from)}%`, width: `max(3px, ${left(k.to) - left(k.from)}%)` }}
+              />
+            ))}
+          </div>
+        )}
         <div className="relative" style={{ height }}>
           {bands.map((i) => {
             const s = Date.parse(i.createdAt);
@@ -79,6 +137,14 @@ export function Timeline({
               />
             );
           })}
+          {brackets.map((k) => (
+            <span
+              key={k.key}
+              aria-hidden
+              className={cn("absolute inset-y-0 w-px", k.hot ? "bg-heat-hot/50" : "bg-mark/60")}
+              style={{ left: `${left(k.from)}%` }}
+            />
+          ))}
           <div
             role="group"
             aria-label="Threads per hour"

@@ -6,7 +6,7 @@ import { DetailSheet } from "@/app/DetailSheet";
 import { usePageTitle } from "@/app/routes";
 import { isLive, type NowState, staleSources } from "@/lib/api";
 import { formatAgeLong } from "@/lib/format";
-import { EmptyState, LiveDot, Stat, StatSkeleton, StatStrip, ThreadRow, ThreadRowSkeleton, Timeline, TimelineSkeleton } from "@/ui";
+import { EmptyState, leadTime, LiveDot, Stat, StatSkeleton, StatStrip, ThreadRow, ThreadRowSkeleton, Timeline, TimelineSkeleton } from "@/ui";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const SOURCE_LABEL = { forum: "Forum", status: "Status page", docs: "Docs", enrich: "Analysis", cluster: "Clustering" } as const;
@@ -26,11 +26,21 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** An area leads the headline only when it is actually busy; one thread in 2 h is not news. */
 const BUSY_AREA_MIN = 3;
 
+/** A burst leads the headline while it's live or ended less than this long ago. */
+const BURST_HEADLINE_MS = 2 * 3_600_000;
+
 /**
- * The one data-written sentence at the top. Phase 1 names the busiest area of the last 2 h when it is busy,
- * otherwise the 24 h volume; the tail says the uncomfortable part (incidents, then people waiting).
+ * The one data-written sentence at the top. A live (or just-ended) burst leads, with its lead time on the status
+ * page as the tail. Otherwise the busiest area of the last 2 h when it is busy, else the 24 h volume; the tail says
+ * the uncomfortable part (incidents, then people waiting).
  */
-export function headline(d: NowView): { lead: string; tail: string | null; tone: "hot" | "warm" | null } {
+export function headline(d: NowView, now: Date = new Date()): { lead: string; tail: string | null; tone: "hot" | "warm" | "neutral" | null } {
+  const burst = d.bursts.find((b) => b.endedAt === null || now.getTime() - Date.parse(b.endedAt) < BURST_HEADLINE_MS);
+  if (burst) {
+    const lt = leadTime(burst);
+    // The area, not the thread title: titles are users' own words and run long.
+    return { lead: `${burst.area}: ${burst.threadsInWindow} similar threads in 2 h`, tail: lt.text, tone: lt.tone };
+  }
   const { activeIncidents, waiting4h, threads24h } = d.stats;
   const tail =
     activeIncidents > 0 ? { tail: plural(activeIncidents, "active incident"), tone: "hot" as const }
@@ -128,7 +138,7 @@ export function Now({ state }: { state: NowState }) {
   }
 
   const s = data.stats;
-  const head = headline(data);
+  const head = headline(data, now);
   const grokPct = Math.round(s.grokShare24h * 100);
   return (
     <div className="flex flex-col gap-12">
@@ -138,7 +148,11 @@ export function Now({ state }: { state: NowState }) {
           {head.tail && (
             <>
               <span className="sr-only"> · </span>
-              <span className={`block ${head.tone === "hot" ? "text-heat-hot-fg" : "text-heat-warm-fg"}`}>{head.tail}</span>
+              <span
+                className={`block ${head.tone === "hot" ? "text-heat-hot-fg" : head.tone === "warm" ? "text-heat-warm-fg" : "text-muted-foreground"}`}
+              >
+                {head.tail}
+              </span>
             </>
           )}
         </h1>
@@ -168,7 +182,7 @@ export function Now({ state }: { state: NowState }) {
         <h2 id="timeline-title" className="text-lg font-medium">
           Last 48 hours
         </h2>
-        <Timeline volume={data.volume} incidents={data.incidents} />
+        <Timeline volume={data.volume} incidents={data.incidents} bursts={data.bursts} />
       </section>
 
       <section id="waiting" aria-labelledby="waiting-title" className="flex scroll-mt-8 flex-col gap-3">
