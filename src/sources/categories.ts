@@ -28,3 +28,6 @@ export const CATEGORY_NAMES: Record<number, string> = {
 export function categoryName(id: number): string {
   return CATEGORY_NAMES[id] ?? "Other";
 }
+
+/** Categories where a user is waiting on Cursor staff: bug reports, help, account & billing, support. */
+export const SUPPORT_CATEGORY_IDS = [6, 8, 17, 21];

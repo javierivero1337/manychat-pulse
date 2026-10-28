@@ -133,12 +133,16 @@ export function recentThreads(db: Db, opts: { limit: number; sinceIso?: string }
  * Threads still waiting on staff: detail fetched, no staff post, no accepted answer, created at least
  * `minHours` before `nowIso`. Oldest first.
  */
-export function waitingThreads(db: Db, opts: { minHours: number; nowIso: string; limit?: number }): ThreadRecord[] {
+export function waitingThreads(
+  db: Db,
+  opts: { minHours: number; nowIso: string; limit?: number; categoryIds?: number[] },
+): ThreadRecord[] {
   const before = new Date(Date.parse(opts.nowIso) - opts.minHours * 3600_000).toISOString();
+  const cats = opts.categoryIds?.length ? `AND t.category_id IN (${opts.categoryIds.map(Number).join(",")})` : "";
   const rows = db
     .prepare(
       `${RECORD_SELECT} WHERE t.detail_posts_count IS NOT NULL AND t.has_staff_reply = 0 AND t.has_accepted_answer = 0
-       AND t.created_at <= @before ORDER BY t.created_at ASC LIMIT @limit`,
+       AND t.created_at <= @before ${cats} ORDER BY t.created_at ASC LIMIT @limit`,
     )
     .all({ before, limit: opts.limit ?? 1000 }) as RecordRow[];
   return rows.map(toRecord);

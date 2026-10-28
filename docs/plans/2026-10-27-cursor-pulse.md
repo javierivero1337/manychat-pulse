@@ -105,7 +105,7 @@ Worker
 - `src/jobs.ts`: `type Fetchers = { forum: Fetcher; status: Fetcher; docs: Fetcher }` · `sourceFetchers(config, make: (rpm) => Fetcher): Fetchers` (one rate-limit queue per source: forum `FORUM_RPM`, status and docs 60/min, so the ~6 min docs crawl never delays a forum poll) · `buildJobs(db, { config, fetchers, llm }): Job[]` · `ENRICH_LIMIT = 25`
 
 API (`src/api/`)
-- `buildServer(db: Db, opts: { webDist: string | null; now?: () => Date }): FastifyInstance`
+- `buildServer(db: Db, opts: { webDist: string | null; forumBase: string; now?: () => Date }): FastifyInstance` (`forumBase` builds thread URLs; static only when `webDist` exists)
 - `GET /api/health` → `{ ok: true, sources: SourceState[], counts: { threads, enriched, enrichFailed, docs, incidents } }`
 - `GET /api/now` → `NowView = { generatedAt, sources: SourceState[], stats: { threads24h, waiting4h, activeIncidents, grokShare24h }, topArea2h: { area: string; count: number } | null, volume: { hour: string; count: number }[] (48 buckets), incidents: IncidentRow[] (last 48h), waiting: ThreadView[] (top 5 by hours waiting) }`
 - `GET /api/threads?limit&since` → `{ threads: ThreadView[] }`
@@ -275,6 +275,8 @@ Changes this caused (amended): `area` is now `z.enum(AREAS)` (18 values incl. "O
 - Responses set `cache-control: public, max-age=30`.
 **Tests** (file `test/api.test.ts`, in-memory db seeded through store functions): `health counts`, `now stats with fixed clock`, `topArea2h picks busiest area`, `volume has 48 zero-filled buckets`, `threads limit clamp`, `bad since 400`, `spa fallback`.
 **Verify:** `npx vitest run test/api.test.ts` → 7 passed.
+
+**Amended after review:** "waiting on staff" only counts support categories (`SUPPORT_CATEGORY_IDS = [6, 8, 17, 21]` in `src/sources/categories.ts`: bug reports, help, account & billing, support), passed to `waitingThreads(..., { categoryIds })`. Real data showed showcase and event posts in the waiting list. `src/main.ts` written after this task; smoke: boots, `/api/health` and `/api/now` serve live data, SIGTERM shuts down cleanly.
 **Don't touch:** `src/store/**`, `src/sources/**`.
 
 ### Task 10: Web scaffold, theme and shadcn · `native`

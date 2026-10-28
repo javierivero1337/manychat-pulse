@@ -1,0 +1,63 @@
+import Fastify, { type FastifyInstance } from "fastify";
+import fastifyStatic from "@fastify/static";
+import { existsSync } from "node:fs";
+import { docCount } from "../store/docs.js";
+import { getSourceStates } from "../store/sourceState.js";
+import { recentThreads } from "../store/threads.js";
+import type { Db } from "../store/types.js";
+import { buildNow, toThreadView } from "./now.js";
+import type { HealthView } from "./types.js";
+
+export function buildServer(
+  db: Db,
+  opts: { webDist: string | null; forumBase: string; now?: () => Date },
+): FastifyInstance {
+  const app = Fastify({ logger: false });
+  const now = opts.now ?? (() => new Date());
+  const count = (sql: string) => (db.prepare(sql).get() as { n: number }).n;
+  const serveWeb = opts.webDist !== null && existsSync(opts.webDist);
+
+  if (serveWeb) {
+    app.register(fastifyStatic, { root: opts.webDist! });
+  }
+
+  app.addHook("onSend", async (req, reply, payload) => {
+    if (req.url.startsWith("/api")) reply.header("cache-control", "public, max-age=30");
+    return payload;
+  });
+
+  app.get("/api/health", async (): Promise<HealthView> => ({
+    ok: true,
+    sources: getSourceStates(db),
+    counts: {
+      threads: count("SELECT count(*) AS n FROM threads"),
+      enriched: count("SELECT count(*) AS n FROM enrichments WHERE status = 'ok'"),
+      enrichFailed: count("SELECT count(*) AS n FROM enrichments WHERE status = 'failed'"),
+      docs: docCount(db),
+      incidents: count("SELECT count(*) AS n FROM incidents"),
+    },
+  }));
+
+  app.get("/api/now", async () => buildNow(db, opts.forumBase, now()));
+
+  app.get("/api/threads", async (req, reply) => {
+    const q = req.query as { limit?: string; since?: string };
+    const parsed = Number.parseInt(q.limit ?? "", 10);
+    const limit = Number.isFinite(parsed) ? Math.min(200, Math.max(1, parsed)) : 50;
+    let sinceIso: string | undefined;
+    if (q.since !== undefined) {
+      const ms = Date.parse(q.since);
+      if (Number.isNaN(ms) || !q.since.includes("T")) return reply.code(400).send({ error: "since must be ISO-8601" });
+      sinceIso = new Date(ms).toISOString();
+    }
+    const at = now();
+    return { threads: recentThreads(db, { limit, sinceIso }).map((r) => toThreadView(r, opts.forumBase, at)) };
+  });
+
+  app.setNotFoundHandler(async (req, reply) => {
+    if (serveWeb && req.method === "GET" && !req.url.startsWith("/api")) return reply.code(200).sendFile("index.html");
+    return reply.code(404).send({ error: "not found" });
+  });
+
+  return app;
+}

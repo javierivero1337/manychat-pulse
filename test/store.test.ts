@@ -75,6 +75,13 @@ describe("store", () => {
     expect(waitingThreads(db, { minHours: 4, nowIso: NOW }).map((t) => t.id)).toEqual([4, 1]);
   });
 
+  it("waiting filters categories", () => {
+    const db = openDb(":memory:");
+    upsertThread(db, thread(1, { firstStaffReplyAt: null, categoryId: 6 }));
+    upsertThread(db, thread(2, { firstStaffReplyAt: null, categoryId: 18 }));
+    expect(waitingThreads(db, { minHours: 4, nowIso: NOW, categoryIds: [6, 8] }).map((t) => t.id)).toEqual([1]);
+  });
+
   it("embedding dim check", () => {
     const db = openDb(":memory:");
     upsertThread(db, thread(1));

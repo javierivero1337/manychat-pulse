@@ -1,0 +1,146 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { buildServer } from "../src/api/server.js";
+import type { FastifyInstance } from "fastify";
+import { openDb } from "../src/store/db.js";
+import { upsertDoc } from "../src/store/docs.js";
+import { markEnrichFailed, saveEnrichment } from "../src/store/enrichments.js";
+import { upsertIncident } from "../src/store/incidents.js";
+import { markOk } from "../src/store/sourceState.js";
+import { upsertThread } from "../src/store/threads.js";
+import type { Db, ThreadRow } from "../src/store/types.js";
+import type { Enrichment } from "../src/enrich/schema.js";
+
+const NOW = "2026-10-27T12:30:00.000Z";
+const FORUM = "https://forum.cursor.com";
+const hoursAgo = (h: number) => new Date(Date.parse(NOW) - h * 3600_000).toISOString();
+
+function thread(id: number, over: Partial<ThreadRow> = {}): ThreadRow {
+  return {
+    id, categoryId: 6, title: `Thread ${id}`, slug: `thread-${id}`, createdAt: hoursAgo(1), lastPostedAt: hoursAgo(1),
+    postsCount: 1, likeCount: 0, views: 10, hasAcceptedAnswer: false, fetchedAt: NOW, ...over,
+  };
+}
+
+function enrichment(area: Enrichment["area"]): Enrichment {
+  return {
+    kind: "bug", area, appVersion: null, os: null, model: null, hasRequestId: false,
+    ticketIds: [], sentiment: -1, summary: "Something broke.",
+  };
+}
+
+const apps: FastifyInstance[] = [];
+function make(db: Db, webDist: string | null = null): FastifyInstance {
+  const app = buildServer(db, { webDist, forumBase: FORUM, now: () => new Date(NOW) });
+  apps.push(app);
+  return app;
+}
+
+afterEach(async () => {
+  while (apps.length) await apps.pop()!.close();
+});
+
+describe("api", () => {
+  it("health counts", async () => {
+    const db = openDb(":memory:");
+    upsertThread(db, thread(1));
+    upsertThread(db, thread(2));
+    upsertThread(db, thread(3));
+    saveEnrichment(db, 1, enrichment("Agent"), "e1");
+    markEnrichFailed(db, 2, "e1", "bad json");
+    upsertDoc(db, { path: "/a.md", title: "A", section: "s", markdown: "a", hash: "h1", fetchedAt: NOW });
+    upsertDoc(db, { path: "/b.md", title: "B", section: "s", markdown: "b", hash: "h2", fetchedAt: NOW });
+    upsertIncident(db, { id: "i1", name: "Outage", impact: "major", status: "investigating", createdAt: hoursAgo(1), resolvedAt: null, updates: [], shortlink: "x" });
+    markOk(db, "forum", NOW);
+    const res = await make(db).inject({ method: "GET", url: "/api/health" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({
+      ok: true,
+      counts: { threads: 3, enriched: 1, enrichFailed: 1, docs: 2, incidents: 1 },
+      sources: [{ source: "forum", lastOkAt: NOW }, { source: "status", lastOkAt: null, lastError: null, lastErrorAt: null }, expect.anything(), expect.anything()],
+    });
+  });
+
+  it("now stats with fixed clock", async () => {
+    const db = openDb(":memory:");
+    upsertThread(db, thread(1, { title: "Grok frozen", createdAt: hoursAgo(1), firstStaffReplyAt: hoursAgo(0.5) }));
+    upsertThread(db, thread(2, { title: "Billing issue", createdAt: hoursAgo(5), firstStaffReplyAt: null }));
+    upsertThread(db, thread(3, { title: "Old grok", createdAt: hoursAgo(30), firstStaffReplyAt: null }));
+    upsertThread(db, thread(4, { title: "Agent crash", createdAt: hoursAgo(10), firstStaffReplyAt: hoursAgo(9) }));
+    saveEnrichment(db, 4, enrichment("Grok Bot"), "e1");
+    upsertThread(db, thread(5, { title: "Tab lag", createdAt: hoursAgo(20) })); // no detail fetch: not waiting
+    upsertIncident(db, { id: "open", name: "Open", impact: "minor", status: "investigating", createdAt: hoursAgo(3), resolvedAt: null, updates: [], shortlink: "a" });
+    upsertIncident(db, { id: "done", name: "Done", impact: "minor", status: "resolved", createdAt: hoursAgo(2), resolvedAt: hoursAgo(1), updates: [], shortlink: "b" });
+
+    const res = await make(db).inject({ method: "GET", url: "/api/now" });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.generatedAt).toBe(NOW);
+    expect(body.stats).toEqual({ threads24h: 4, waiting4h: 2, activeIncidents: 1, grokShare24h: 0.5 });
+    expect(body.waiting.map((t: { id: number }) => t.id)).toEqual([3, 2]);
+    expect(body.waiting[1]).toMatchObject({ url: `${FORUM}/t/thread-2/2`, hoursWithoutStaff: 5 });
+    expect(body.incidents.map((i: { id: string }) => i.id)).toEqual(["done", "open"]);
+  });
+
+  it("topArea2h picks busiest area", async () => {
+    const db = openDb(":memory:");
+    upsertThread(db, thread(1, { createdAt: hoursAgo(1) }));
+    upsertThread(db, thread(2, { createdAt: hoursAgo(1.5) }));
+    upsertThread(db, thread(3, { createdAt: hoursAgo(0.5) }));
+    upsertThread(db, thread(4, { createdAt: hoursAgo(5) }));
+    saveEnrichment(db, 1, enrichment("Grok Bot"), "e1");
+    saveEnrichment(db, 2, enrichment("Grok Bot"), "e1");
+    saveEnrichment(db, 3, enrichment("Agent"), "e1");
+    saveEnrichment(db, 4, enrichment("Agent"), "e1");
+    const res = await make(db).inject({ method: "GET", url: "/api/now" });
+    expect(res.json().topArea2h).toEqual({ area: "Grok Bot", count: 2 });
+  });
+
+  it("volume has 48 zero-filled buckets", async () => {
+    const db = openDb(":memory:");
+    upsertThread(db, thread(1, { createdAt: hoursAgo(0.5) }));
+    upsertThread(db, thread(2, { createdAt: hoursAgo(5) }));
+    upsertThread(db, thread(3, { createdAt: hoursAgo(47) }));
+    upsertThread(db, thread(4, { createdAt: hoursAgo(60) })); // outside the window
+    const { volume } = (await make(db).inject({ method: "GET", url: "/api/now" })).json();
+    expect(volume).toHaveLength(48);
+    expect(volume[47].hour).toBe("2026-10-27T12:00:00.000Z");
+    expect(volume[0].hour).toBe("2026-10-25T13:00:00.000Z");
+    expect(volume.reduce((sum: number, b: { count: number }) => sum + b.count, 0)).toBe(3);
+    expect(volume.filter((b: { count: number }) => b.count === 0)).toHaveLength(45);
+  });
+
+  it("threads limit clamp", async () => {
+    const db = openDb(":memory:");
+    for (const id of [1, 2, 3]) upsertThread(db, thread(id));
+    const app = make(db);
+    const all = await app.inject({ method: "GET", url: "/api/threads?limit=999" });
+    expect(all.statusCode).toBe(200);
+    expect(all.json().threads.length).toBeLessThanOrEqual(200);
+    expect(all.json().threads).toHaveLength(3);
+    const one = await app.inject({ method: "GET", url: "/api/threads?limit=1" });
+    expect(one.json().threads).toHaveLength(1);
+  });
+
+  it("bad since 400", async () => {
+    const db = openDb(":memory:");
+    const res = await make(db).inject({ method: "GET", url: "/api/threads?since=yesterday" });
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: "since must be ISO-8601" });
+  });
+
+  it("spa fallback", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "pulse-web-"));
+    writeFileSync(join(dir, "index.html"), "<html><body>PULSE</body></html>");
+    const db = openDb(":memory:");
+    const app = make(db, dir);
+    const page = await app.inject({ method: "GET", url: "/some/page" });
+    expect(page.statusCode).toBe(200);
+    expect(page.body).toContain("PULSE");
+    const missing = await app.inject({ method: "GET", url: "/api/nope" });
+    expect(missing.statusCode).toBe(404);
+    expect(missing.json()).toEqual({ error: "not found" });
+  });
+});
