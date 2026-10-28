@@ -20,15 +20,13 @@ import {
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useTheme } from "@/lib/theme";
+import { LiveDot } from "@/ui/LiveDot";
 import { DESIGN_NAV, NAV, type NavItem } from "./nav";
 
 function Wordmark({ live }: { live?: boolean }) {
   return (
     <span className="flex items-center gap-2 px-2 py-1.5">
-      <span
-        aria-hidden
-        className={`size-2 rounded-full ${live ? "bg-heat-warm" : "bg-mark"}`}
-      />
+      <LiveDot fresh={!!live} label={live ? "Data is fresh" : "Data is not fresh"} />
       <span className="text-[0.9375rem] font-medium tracking-[-0.01em] text-sidebar-foreground">Pulse</span>
       <span className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted-foreground">forum.cursor.com</span>
     </span>

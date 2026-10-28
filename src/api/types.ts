@@ -9,6 +9,7 @@ export type ThreadView = {
   title: string;
   url: string;
   categoryId: number;
+  category: string;
   createdAt: string;
   postsCount: number;
   hoursWithoutStaff: number | null;

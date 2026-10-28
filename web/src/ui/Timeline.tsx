@@ -1,0 +1,152 @@
+import type { IncidentRow } from "@api/types";
+import { type KeyboardEvent, useRef, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { formatDayHour, formatHour } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+const HOUR_MS = 3_600_000;
+
+type Bucket = { hour: string; count: number };
+
+function overlaps(bucketStart: number, i: IncidentRow, endMs: number): boolean {
+  const s = Date.parse(i.createdAt);
+  const e = i.resolvedAt ? Date.parse(i.resolvedAt) : endMs;
+  return s < bucketStart + HOUR_MS && e > bucketStart;
+}
+
+/**
+ * 48 hourly bars of new forum threads with status-page incidents drawn as bands behind them.
+ * Keyboard: the bar group is one tab stop; arrow keys, Home and End move between bars, each with a tooltip.
+ */
+export function Timeline({
+  volume,
+  incidents,
+  className,
+  height = 160,
+}: {
+  volume: Bucket[];
+  incidents: IncidentRow[];
+  className?: string;
+  height?: number;
+}) {
+  const [active, setActive] = useState(volume.length - 1);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  if (volume.length === 0) return null;
+
+  const startMs = Date.parse(volume[0].hour);
+  const endMs = Date.parse(volume[volume.length - 1].hour) + HOUR_MS;
+  const span = endMs - startMs;
+  const max = Math.max(...volume.map((b) => b.count), 1);
+  const pct = (ms: number) => `${(Math.min(Math.max(ms - startMs, 0), span) / span) * 100}%`;
+  const bands = incidents.filter((i) => (i.resolvedAt ? Date.parse(i.resolvedAt) : endMs) > startMs && Date.parse(i.createdAt) < endMs);
+  const total = volume.reduce((n, b) => n + b.count, 0);
+
+  function move(ev: KeyboardEvent<HTMLDivElement>) {
+    const next =
+      ev.key === "ArrowRight" ? active + 1
+      : ev.key === "ArrowLeft" ? active - 1
+      : ev.key === "Home" ? 0
+      : ev.key === "End" ? volume.length - 1
+      : null;
+    if (next === null) return;
+    ev.preventDefault();
+    const i = Math.min(Math.max(next, 0), volume.length - 1);
+    setActive(i);
+    refs.current[i]?.focus();
+  }
+
+  return (
+    <TooltipProvider delayDuration={0}>
+      <figure className={cn("flex flex-col gap-3", className)}>
+        <figcaption className="sr-only">
+          New forum threads per hour over the last 48 hours, {total} in total, with {bands.length} status-page incident
+          {bands.length === 1 ? "" : "s"} shown as bands.
+        </figcaption>
+        <div className="relative" style={{ height }}>
+          {bands.map((i) => {
+            const s = Date.parse(i.createdAt);
+            const e = i.resolvedAt ? Date.parse(i.resolvedAt) : endMs;
+            return (
+              <div
+                key={i.id}
+                aria-hidden
+                className="absolute inset-y-0 rounded-sm bg-band"
+                style={{ left: pct(s), width: `max(3px, calc(${pct(e)} - ${pct(s)}))` }}
+              />
+            );
+          })}
+          <div
+            role="group"
+            aria-label="Threads per hour"
+            onKeyDown={move}
+            className="absolute inset-0 flex items-end gap-[2px]"
+          >
+            {volume.map((b, idx) => {
+              const bucketMs = Date.parse(b.hour);
+              const hit = bands.some((i) => overlaps(bucketMs, i, endMs));
+              const label = `${formatDayHour(b.hour)}: ${b.count} thread${b.count === 1 ? "" : "s"}${hit ? ", during an incident" : ""}`;
+              return (
+                <Tooltip key={b.hour}>
+                  <TooltipTrigger asChild>
+                    <button
+                      ref={(el) => {
+                        refs.current[idx] = el;
+                      }}
+                      type="button"
+                      tabIndex={idx === active ? 0 : -1}
+                      aria-label={label}
+                      onFocus={() => setActive(idx)}
+                      className="group/bar flex h-full min-w-0 flex-1 items-end rounded-[2px] outline-offset-1"
+                    >
+                      <span
+                        className={cn(
+                          "w-full rounded-t-[2px] transition-[background-color] duration-150",
+                          hit ? "bg-heat-hot" : "bg-mark group-hover/bar:bg-mark-strong group-focus-visible/bar:bg-mark-strong",
+                        )}
+                        style={{ height: b.count === 0 ? 1 : `${Math.max((b.count / max) * 100, 3)}%` }}
+                      />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="font-mono text-xs tabular-nums">
+                    {label}
+                  </TooltipContent>
+                </Tooltip>
+              );
+            })}
+          </div>
+        </div>
+        <div aria-hidden className="flex justify-between font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase tabular-nums">
+          <span>{formatDayHour(volume[0].hour)}</span>
+          <span>{formatDayHour(volume[Math.floor(volume.length / 2)].hour)}</span>
+          <span>Now</span>
+        </div>
+        {bands.length > 0 && (
+          <ul className="flex flex-col gap-1.5 text-sm" aria-label="Status-page incidents in this window">
+            {bands.map((i) => (
+              <li key={i.id} className="flex items-baseline gap-2.5">
+                <span aria-hidden className="size-2 translate-y-[-1px] rounded-[2px] bg-heat-hot" />
+                <a href={i.shortlink} target="_blank" rel="noreferrer" className="min-w-0 truncate hover:underline">
+                  {i.name}
+                </a>
+                <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                  {formatDayHour(i.createdAt)}
+                  {i.resolvedAt ? ` – ${formatHour(i.resolvedAt)}` : " – ongoing"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </figure>
+    </TooltipProvider>
+  );
+}
+
+export function TimelineSkeleton({ height = 160 }: { height?: number }) {
+  return (
+    <div aria-hidden className="flex flex-col gap-3">
+      <Skeleton className="w-full rounded-md" style={{ height }} />
+      <Skeleton className="h-3 w-full" />
+    </div>
+  );
+}

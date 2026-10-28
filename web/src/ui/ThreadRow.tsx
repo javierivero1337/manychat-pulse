@@ -1,0 +1,97 @@
+import type { ThreadView } from "@api/types";
+import type { MouseEvent } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatAge, formatAgeLong, hoursSince } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { SignalChip, type Tone } from "./SignalChip";
+
+function waitTone(hours: number): Tone {
+  if (hours >= 24) return "hot";
+  if (hours >= 4) return "warm";
+  return "neutral";
+}
+
+/** The reasons a thread is worth a look, in the order a support person scans them. */
+export function threadSignals(t: ThreadView): { tone: Tone; text: string }[] {
+  const out: { tone: Tone; text: string }[] = [];
+  if (t.hoursWithoutStaff !== null) {
+    out.push({ tone: waitTone(t.hoursWithoutStaff), text: `No staff reply · ${formatAge(t.hoursWithoutStaff)}` });
+  }
+  const e = t.enrichment;
+  if (!e) return out;
+  for (const id of e.ticketIds) out.push({ tone: "warm", text: id });
+  if (e.kind === "bug" && !e.hasRequestId) out.push({ tone: "neutral", text: "No request ID" });
+  if (e.sentiment <= -2) out.push({ tone: "hot", text: "Frustrated" });
+  return out;
+}
+
+/**
+ * A thread as one link. Plain click opens the detail sheet (via `onOpen`); a modified click (new tab, cmd-click)
+ * goes to the forum thread like any link.
+ */
+export function ThreadRow({
+  thread,
+  onOpen,
+  now,
+  className,
+}: {
+  thread: ThreadView;
+  onOpen?: (t: ThreadView) => void;
+  now?: Date;
+  className?: string;
+}) {
+  const age = hoursSince(thread.createdAt, now);
+  const e = thread.enrichment;
+  const signals = threadSignals(thread);
+
+  function handleClick(ev: MouseEvent<HTMLAnchorElement>) {
+    if (!onOpen || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+    ev.preventDefault();
+    onOpen(thread);
+  }
+
+  return (
+    <a
+      href={thread.url}
+      onClick={handleClick}
+      aria-label={`${thread.title}, ${thread.category}, opened ${formatAgeLong(age)} ago`}
+      className={cn(
+        "group grid gap-x-6 gap-y-2 rounded-xl px-4 py-3.5 transition-colors hover:bg-accent/70 md:grid-cols-[1fr_auto]",
+        className,
+      )}
+    >
+      <div className="min-w-0">
+        <p className="truncate text-[0.9375rem] font-medium text-foreground">{thread.title}</p>
+        {e?.summary && <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{e.summary}</p>}
+      </div>
+      <p className="font-mono text-[0.6875rem] tracking-[0.08em] whitespace-nowrap text-muted-foreground uppercase md:pt-1 md:text-right">
+        {thread.category}
+        {e && ` · ${e.area}`}
+        <span aria-hidden> · </span>
+        <time dateTime={thread.createdAt}>{formatAge(age)}</time>
+      </p>
+      {signals.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 md:col-span-2">
+          {signals.map((s) => (
+            <SignalChip key={s.text} tone={s.tone} dot={s.tone !== "neutral"}>
+              {s.text}
+            </SignalChip>
+          ))}
+        </div>
+      )}
+    </a>
+  );
+}
+
+export function ThreadRowSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col gap-2 px-4 py-3.5">
+      <Skeleton className="h-4 w-3/5" />
+      <Skeleton className="h-3.5 w-4/5" />
+      <div className="flex gap-1.5 pt-1">
+        <Skeleton className="h-6 w-28 rounded-full" />
+        <Skeleton className="h-6 w-20 rounded-full" />
+      </div>
+    </div>
+  );
+}

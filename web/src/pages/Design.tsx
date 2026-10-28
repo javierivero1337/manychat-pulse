@@ -1,0 +1,262 @@
+import type { ReactNode } from "react";
+import { RotateCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { usePageTitle } from "@/app/routes";
+import { useTheme } from "@/lib/theme";
+import {
+  ClusterCard,
+  DraftPanel,
+  EmptyState,
+  LiveDot,
+  SignalChip,
+  Stat,
+  StatSkeleton,
+  StatStrip,
+  ThreadRow,
+  ThreadRowSkeleton,
+  Timeline,
+  TimelineSkeleton,
+} from "@/ui";
+import { SAMPLE_DRAFT, SAMPLE_INCIDENTS, SAMPLE_NOW, SAMPLE_THREADS, SAMPLE_UNENRICHED, SAMPLE_VOLUME } from "./design-samples";
+
+const SWATCHES: { name: string; token: string; use: string }[] = [
+  { name: "Ground", token: "--background", use: "Page" },
+  { name: "Panel", token: "--card", use: "Cards, drafts" },
+  { name: "Sidebar", token: "--sidebar", use: "Navigation" },
+  { name: "Hairline", token: "--border", use: "Dividers" },
+  { name: "Text", token: "--foreground", use: "Body, numbers" },
+  { name: "Quiet text", token: "--muted-foreground", use: "Meta, labels" },
+  { name: "Hot", token: "--heat-hot", use: "Outage, needs action" },
+  { name: "Warm", token: "--heat-warm", use: "Waiting, degraded, accent" },
+  { name: "Cool", token: "--heat-cool", use: "Resolved, covered, live" },
+];
+
+const TYPE: { name: string; className: string; sample: string; spec: string }[] = [
+  { name: "Headline", className: "text-[2.5rem] leading-[1.1] font-[450] tracking-[-0.02em]", sample: "12 threads waiting on staff", spec: "Figtree 40/44 · 450" },
+  { name: "Page title", className: "text-2xl font-medium tracking-[-0.01em]", sample: "Escalations", spec: "Figtree 24 · 500" },
+  { name: "Number", className: "text-[2rem] leading-none font-[450] tracking-[-0.02em] tabular-nums", sample: "118", spec: "Figtree 32 · 450 · tabular" },
+  { name: "Row title", className: "text-[0.9375rem] font-medium", sample: "Cursor completely broken after trying to update", spec: "Figtree 15 · 500" },
+  { name: "Body", className: "text-sm leading-relaxed", sample: "The app won't start after an update on Windows.", spec: "Figtree 14/23 · 400" },
+  { name: "Label", className: "font-mono text-[0.6875rem] tracking-[0.08em] uppercase", sample: "Bug reports · Grok Bot · 6h", spec: "Geist Mono 11 · +0.08em · caps" },
+];
+
+function Section({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-6 border-t pt-10">
+      <div className="flex max-w-[60ch] flex-col gap-1.5">
+        <h2 id={id} className="text-lg font-medium">
+          {title}
+        </h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** One labelled specimen of a component in a given state. */
+function Specimen({ state, children, className }: { state: string; children: ReactNode; className?: string }) {
+  return (
+    <div className={className}>
+      <p className="mb-3 font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">{state}</p>
+      {children}
+    </div>
+  );
+}
+
+function ThemeSwitch() {
+  const [theme, setTheme] = useTheme();
+  return (
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      value={theme}
+      onValueChange={(v) => v && setTheme(v as "light" | "dark")}
+      aria-label="Theme"
+    >
+      <ToggleGroupItem value="dark" className="px-3">Dark</ToggleGroupItem>
+      <ToggleGroupItem value="light" className="px-3">Light</ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
+
+export function Design() {
+  usePageTitle("Design system");
+  return (
+    <div className="flex flex-col gap-12">
+      <header className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex max-w-[60ch] flex-col gap-2">
+          <h1 className="text-2xl font-medium tracking-[-0.01em]">Design system</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Every Pulse component in every state it ships with. Data on this page is sample data; the live pages read the
+            forum.
+          </p>
+        </div>
+        <ThemeSwitch />
+      </header>
+
+      <Section id="color" title="Color" description="Neutral ground and panels; hue only for state. Each heat color has a text-safe and a wash variant for chips.">
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+          {SWATCHES.map((s) => (
+            <li key={s.token} className="flex items-center gap-3">
+              <span aria-hidden className="size-9 shrink-0 rounded-md border" style={{ background: `var(${s.token})` }} />
+              <span className="min-w-0">
+                <span className="block text-sm font-medium">{s.name}</span>
+                <span className="block text-xs text-muted-foreground">{s.use}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="type" title="Type" description="Figtree for words and numbers, Geist Mono in caps for labels, IDs and times. Headings stay in sentence case.">
+        <dl className="flex flex-col divide-y">
+          {TYPE.map((t) => (
+            <div key={t.name} className="flex flex-col gap-2 py-5">
+              <dt className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <span className="text-sm text-muted-foreground">{t.name}</span>
+                <span className="font-mono text-xs text-muted-foreground">{t.spec}</span>
+              </dt>
+              <dd className={t.className}>{t.sample}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section id="stat" title="Stat" description="A number in the Now strip. Counts up once on load; under reduced motion it shows the final value at once.">
+        <Specimen state="Normal">
+          <StatStrip label="Sample stats">
+            <Stat label="New · 24h" value={118} trend={SAMPLE_VOLUME.slice(24).map((b) => b.count)} />
+            <Stat label="Waiting 4h+" value={12} delta="+3 since 9:00" deltaTone="warm" />
+            <Stat label="Incidents" value={1} delta="Cloud agents" deltaTone="hot" />
+            <Stat label="Grok Bot share" value={38} suffix="%" delta="45 of 119 threads" />
+          </StatStrip>
+        </Specimen>
+        <Specimen state="Loading">
+          <StatStrip label="Loading stats">
+            <StatSkeleton />
+            <StatSkeleton />
+            <StatSkeleton />
+            <StatSkeleton />
+          </StatStrip>
+        </Specimen>
+      </Section>
+
+      <Section id="chips" title="Signal chip" description="Why something is shown. Color marks state; the words carry the meaning, so it reads in grayscale too.">
+        <div className="flex flex-wrap gap-2">
+          <SignalChip tone="hot" dot>No staff reply · 27h</SignalChip>
+          <SignalChip tone="warm" dot>No staff reply · 6h</SignalChip>
+          <SignalChip tone="warm" dot>T-I8096</SignalChip>
+          <SignalChip tone="cool" dot>Covered by docs</SignalChip>
+          <SignalChip>No request ID</SignalChip>
+        </div>
+      </Section>
+
+      <Section id="live" title="Live dot" description="Pulses only while the data is fresh. Stale data gets a still grey dot and an honest age.">
+        <div className="flex flex-wrap gap-8 text-sm">
+          <span className="flex items-center gap-2.5">
+            <LiveDot fresh /> Forum data 1 min old
+          </span>
+          <span className="flex items-center gap-2.5 text-muted-foreground">
+            <LiveDot fresh={false} /> Forum data 38 min old
+          </span>
+        </div>
+      </Section>
+
+      <Section id="timeline" title="Timeline" description="New threads per hour over 48 hours, with status-page incidents as bands. Tab in once, then use the arrow keys.">
+        <Specimen state="Normal">
+          <Timeline volume={SAMPLE_VOLUME} incidents={SAMPLE_INCIDENTS} />
+        </Specimen>
+        <div className="grid gap-10 md:grid-cols-2">
+          <Specimen state="Loading">
+            <TimelineSkeleton height={96} />
+          </Specimen>
+          <Specimen state="Quiet (no incidents)">
+            <Timeline volume={SAMPLE_VOLUME.map((b) => ({ ...b, count: Math.round(b.count / 2) }))} incidents={[]} height={96} />
+          </Specimen>
+        </div>
+      </Section>
+
+      <Section id="thread-row" title="Thread row" description="One link per thread. A click opens the detail sheet; cmd-click opens the forum thread.">
+        <Specimen state="Normal">
+          <div className="-mx-4 flex flex-col">
+            {SAMPLE_THREADS.map((t) => (
+              <ThreadRow key={t.id} thread={t} now={SAMPLE_NOW} />
+            ))}
+          </div>
+        </Specimen>
+        <div className="grid gap-10 md:grid-cols-2">
+          <Specimen state="Not analyzed yet">
+            <div className="-mx-4">
+              <ThreadRow thread={SAMPLE_UNENRICHED} now={SAMPLE_NOW} />
+            </div>
+          </Specimen>
+          <Specimen state="Loading">
+            <div className="-mx-4">
+              <ThreadRowSkeleton />
+            </div>
+          </Specimen>
+        </div>
+      </Section>
+
+      <Section id="cluster" title="Cluster card" description="A group of similar threads: a burst, a recurring issue or one merged feature request. The count leads.">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ClusterCard
+            title="Grok Bot computers frozen, commands time out"
+            area="Grok Bot"
+            count={14}
+            summary="Users report every bot on a computer timing out at once. Started 1:45 PM ET, 38 min before the status page posted."
+            signals={[
+              { tone: "hot", text: "Burst · 14 in 2h" },
+              { tone: "warm", text: "3 tickets" },
+            ]}
+            samples={SAMPLE_THREADS.slice(0, 1).map((t) => ({ title: t.title, url: t.url }))}
+          />
+          <ClusterCard
+            title="Publishing plugin updates"
+            area="Plugins"
+            count={4}
+            summary="Plugin authors can't find how to ship a new version. The help center has no page on it."
+            signals={[{ tone: "warm", text: "Missing from docs" }]}
+          />
+        </div>
+      </Section>
+
+      <Section id="draft" title="Draft panel" description="A drafted reply or doc fix. Copy-only: Pulse never posts to the forum.">
+        <DraftPanel
+          title="Suggested reply"
+          markdown={SAMPLE_DRAFT}
+          cited={[{ title: "Grok Bot troubleshooting", url: "https://cursor.com/docs" }]}
+          note="Drafted by Opus from the thread and the docs. Check it before you send it."
+          className="max-w-2xl"
+        />
+      </Section>
+
+      <Section id="empty" title="Empty and error" description="Empty states say what will be here. Errors name the problem and the way out.">
+        <div className="grid gap-8 md:grid-cols-2">
+          <Specimen state="Empty">
+            <EmptyState title="Nobody is waiting on staff" className="py-0">
+              <p>Every support thread from the last 48 hours has a staff reply. This list fills when one goes 4 hours without one.</p>
+            </EmptyState>
+          </Specimen>
+          <Specimen state="Error">
+            <EmptyState
+              tone="error"
+              className="py-0"
+              title="Can't reach the Pulse API"
+              action={
+                <Button variant="secondary" size="sm" className="rounded-full">
+                  <RotateCw aria-hidden strokeWidth={1.75} /> Try again
+                </Button>
+              }
+            >
+              <p>The last data loaded 12 minutes ago and is shown as is. Pulse retries every minute.</p>
+            </EmptyState>
+          </Specimen>
+        </div>
+      </Section>
+    </div>
+  );
+}

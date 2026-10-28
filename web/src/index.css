@@ -109,3 +109,19 @@
     }
   }
 }
+
+@keyframes pulse-ring {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(2.8); opacity: 0; }
+}
+
+/* Drafts are rendered markdown: keep them readable, not styled as UI. */
+@layer components {
+  .draft-prose > * + * { margin-top: 0.75em; }
+  .draft-prose ul { list-style: disc; padding-left: 1.25em; }
+  .draft-prose ol { list-style: decimal; padding-left: 1.25em; }
+  .draft-prose a { text-decoration: underline; }
+  .draft-prose code { font-family: var(--font-mono); font-size: 0.875em; background: var(--muted); padding: 0.1em 0.35em; border-radius: 0.3em; }
+  .draft-prose strong { font-weight: 600; }
+}
+

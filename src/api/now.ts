@@ -1,4 +1,4 @@
-import { SUPPORT_CATEGORY_IDS } from "../sources/categories.js";
+import { SUPPORT_CATEGORY_IDS, categoryName } from "../sources/categories.js";
 import { getSourceStates } from "../store/sourceState.js";
 import { recentThreads, waitingThreads } from "../store/threads.js";
 import { incidentsSince } from "../store/incidents.js";
@@ -15,6 +15,7 @@ export function toThreadView(r: ThreadRecord, forumBase: string, now: Date): Thr
     title: r.title,
     url: `${forumBase}/t/${r.slug}/${r.id}`,
     categoryId: r.categoryId,
+    category: categoryName(r.categoryId),
     createdAt: r.createdAt,
     postsCount: r.postsCount,
     hoursWithoutStaff: r.hasStaffReply ? null : round((now.getTime() - Date.parse(r.createdAt)) / HOUR_MS, 1),
