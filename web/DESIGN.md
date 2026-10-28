@@ -197,9 +197,9 @@ The palette is all neutral greys, and the only hue in it comes from three heat s
 - **Bar Grey** (`mark`): timeline bars at rest and the stale live dot. Hover and focus lift a bar to `text`.
 
 ### State (heat)
-- **Hot Rose** (`heat-hot`, `heat-hot-fg`, `heat-hot-wash`): outages and frustration. Timeline bars that overlap an incident, incident squares, the "Frustrated" chip, the headline tail when incidents are active, and the error icon. Incident bands behind the bars use the wash value (`--band`).
-- **Warm Ember** (`heat-warm`, `heat-warm-fg`, `heat-warm-wash`): waiting and degraded. Timeline bars inside a forum burst window (hot still wins where an incident overlaps), waits of 4 h or more, ticket IDs, the stale-source notices, a "Missing" request ID, and the headline tail when people are waiting.
-- **Cool Jade** (`heat-cool`, `heat-cool-fg`, `heat-cool-wash`): resolved, covered and live. The pulsing live dot and good-news deltas ("None active", "Everyone has a reply").
+- **Hot Rose** (`heat-hot`, `heat-hot-fg`, `heat-hot-wash`): outages, frustration, and docs that say something the reports contradict (the "Docs out of date" verdict). Timeline bars that overlap an incident, incident squares, the "Frustrated" chip, the headline tail when incidents are active, and the error icon. Incident bands behind the bars use the wash value (`--band`).
+- **Warm Ember** (`heat-warm`, `heat-warm-fg`, `heat-warm-wash`): waiting and degraded. Timeline bars inside a forum burst window (hot still wins where an incident overlaps), waits of 4 h or more, ticket IDs, the stale-source notices, a "Missing" request ID, a recurring issue with no help article (the "No help article" verdict, and the Docs gaps headline tail), and the headline tail when people are waiting.
+- **Cool Jade** (`heat-cool`, `heat-cool-fg`, `heat-cool-wash`): resolved, covered and live, including the "Covered by the docs" verdict. The pulsing live dot and good-news deltas ("None active", "Everyone has a reply").
 - **Ember Ring** (`focus-ring`): the 2px focus outline on every focusable element. `selection` is its dim cousin for text selection.
 
 ### Named Rules
@@ -275,7 +275,8 @@ Radii are generous and come from one 1rem base: 2px for timeline bars and incide
 - **Shadow Strategy:** none (see Elevation & Depth).
 - **Internal Padding:** 20px, with 16px between parts. A hairline top rule separates the sample list in cluster cards and the citations in draft panels.
 - **Cluster card:** the title sits top left with the area as a mono label under it. The count leads top right as a number with a mono "threads" unit under it.
-- **Draft panel:** a title with a secondary pill "Copy draft" button, markdown prose capped at 68ch, and a "Cites" list. It is copy-only.
+- **Draft panel:** a title with a secondary pill "Copy draft" button (the header wraps rather than squeezing the title), markdown prose capped at 68ch, and an optional "Cites" list. It is copy-only.
+- **Draft prose:** the panel title is an h3, so markdown headings render from h4 down and never add a second h1 to the page. h4 is 1.0625rem at 600, h5/h6 0.9375rem at 600, -0.01em tracking. A heading gets 1.5em above and 0.5em below, and a heading straight after another heading gets 1.25em so a title and its first section never read as one heading.
 
 ### Navigation
 - **Style:** sidebar menu items are 32px tall with 13px radius, 14px Figtree and a 16px icon. Hover and active states use `sidebar-active`, and active is set in medium weight. Modules that haven't shipped carry a mono uppercase "soon" badge. The sidebar collapses to icons with tooltips. On mobile it is a drawer.
@@ -315,6 +316,12 @@ It is a Signal chip carrying `leadTime(burst)`. It is hot with a dot when the fo
 - **Rows:** each row is a 3rem mono column (the rank in 14px foreground, the score under it in the label style) followed by a Thread row whose chips are the score reasons.
 - **Weak tail:** rows whose reasons are all neutral (tone or replies only) sit below a hairline with a quiet "Ranked on tone or replies only" heading.
 - **Tickets:** several ticket IDs fold into one chip ("T-I8096 +5") here and in every thread row.
+
+### Docs gaps (verdicts, gap row, breakdown)
+- **Verdict chip:** a Signal chip with a dot that always says the verdict in words. "No help article" is warm (it waits on a writer), "Docs out of date" is hot (the docs tell users something untrue), "Covered by the docs" is cool.
+- **Gap row:** the Thread row grammar for a recurring issue. The Opus label is the button, stretched over the row with an `::after` inset, and opens the cluster sheet. Under it sit one quiet reason line and the mono meta (area · N threads · age, right-aligned on desktop, under the reason on mobile). Last comes a row with the verdict chip, a neutral "Article drafted" chip, and the cited doc links, which stay their own targets at `z-10`. A missing verdict labels its links "Closest pages checked:", because they are what Opus compared, not proof. Stale and covered verdicts say "Cites:".
+- **Page:** the data-written h1 ("3 recurring issues" plus the warm tail "2 have no help article") with a freshness line under it. The line has a Live dot that is fresh while the synth job ran cleanly in the last 15 minutes, plus "Latest breakdown N ago". Missing and stale rows sit under "Missing or out of date". Covered rows go below a hairline headed "Covered by the docs". A quiet footnote counts issues still waiting for a breakdown.
+- **Breakdown:** the top of the cluster sheet, flat on the sheet ground under a hairline, with no card. It holds the summary in body text, the verdict chip with its reason and cited links, then a "Drafted help article" Draft panel (missing and stale only) and a "Suggested reply" Draft panel. Citations live once, in the verdict block, so the article panel carries no Cites list. Each panel ends with "Drafted by Opus from N threads and the docs. Check it before you use it." With no breakdown yet, one quiet line says when one will come.
 
 ### Live dot and empty states
 - **Live dot:** an 8px Cool Jade dot with a ring that expands in 2s cycles (`cubic-bezier(0.16,1,0.3,1)`) only while data is fresh. When data is stale it becomes a still Bar Grey dot next to the real data age.
