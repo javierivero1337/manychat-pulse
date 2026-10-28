@@ -269,7 +269,7 @@ export function Design() {
       </Section>
 
       <Section id="breakdown" title="Breakdown" description="Opus's write-up at the top of the cluster sheet: summary, verdict with its pages, then the copy-only drafts.">
-        <div className="-mx-6 max-w-lg bg-popover sm:mx-0">
+        <div className="-mx-5 max-w-lg bg-popover sm:mx-0">
           <Breakdown cluster={SAMPLE_CLUSTER} />
         </div>
       </Section>
