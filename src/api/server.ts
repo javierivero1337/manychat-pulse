@@ -16,6 +16,7 @@ import { buildDocsGaps } from "../synth/view.js";
 import { buildTriage } from "../triage/view.js";
 import { buildRegressions } from "../regressions/view.js";
 import { buildFeatureRequests } from "../features/view.js";
+import { buildTrends } from "../trends/view.js";
 import { parseListFilter } from "./filters.js";
 import { buildNow, toThreadView } from "./now.js";
 import type { HealthView, PostView, ThreadDetailView } from "./types.js";
@@ -105,6 +106,8 @@ export function buildServer(
   );
 
   app.get("/api/docs-gaps", async (req) => buildDocsGaps(db, now(), parseListFilter(req.query as Record<string, unknown>, "docs-gaps")));
+
+  app.get("/api/trends", async () => buildTrends(db, now()));
 
   app.get("/api/escalations", async (req) =>
     buildEscalations(db, opts.forumBase, now(), 50, parseListFilter(req.query as Record<string, unknown>, "escalations")),

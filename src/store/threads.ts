@@ -99,6 +99,18 @@ export function triageCandidates(db: Db, opts: { sinceIso: string; categoryIds: 
   return rows.map(toRecord);
 }
 
+/** Enriched support threads (not feature requests) in `categoryIds` created at or after `sinceIso`, oldest first. */
+export function supportThreadsSince(db: Db, opts: { sinceIso: string; categoryIds: number[] }): ThreadRecord[] {
+  const cats = opts.categoryIds.map(Number).join(",") || "NULL";
+  const rows = db
+    .prepare(
+      `${RECORD_SELECT} WHERE e.status = 'ok' AND e.kind <> 'feature' AND t.created_at >= ? AND t.category_id IN (${cats})
+       ORDER BY t.created_at ASC`,
+    )
+    .all(opts.sinceIso) as RecordRow[];
+  return rows.map(toRecord);
+}
+
 /** Enriched bug threads created at or after `sinceIso` that state an app version, oldest first. */
 export function bugsWithVersionSince(db: Db, sinceIso: string): ThreadRecord[] {
   const rows = db

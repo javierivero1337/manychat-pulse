@@ -184,3 +184,17 @@ export type FeatureRequestsView = {
   backfillDone: boolean;
   rows: FeatureRequestView[];
 } & FilterEcho;
+
+export type TrendStatus = "new" | "rising" | "steady" | "falling";
+export type TrendClusterView = { clusterId: number; label: string; thisWeek: number };
+export type TrendAreaView = {
+  area: string;
+  status: TrendStatus;
+  thisWeek: number;
+  lastWeek: number;
+  changePct: number | null;
+  daily: { day: string; count: number }[];
+  clusters: TrendClusterView[];
+  moreClusters: TrendClusterView[];
+};
+export type TrendsView = { generatedAt: string; historyFrom: string | null; rows: TrendAreaView[]; quiet: string[] };
