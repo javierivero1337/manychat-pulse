@@ -10,6 +10,8 @@ import { formatDayHour } from "@/lib/format";
 import { EmptyState, RatioMark, SignalChip, ThreadRowSkeleton } from "@/ui";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+/** Mirrors REGRESSION_MIN_PREVIOUS on the server: below it the earlier rate is too thin to compare against. */
+const MIN_PREVIOUS = 3;
 const HONESTY = "Rates are reported threads per day, not crash rates. Pulse can't see how many people run each version.";
 
 /** "1.4 a day", with two decimals under 0.1 so a slow line doesn't read as zero. */
@@ -55,6 +57,8 @@ export function RegressionRow({ row, onOpen }: { row: RegressionView; onOpen: (r
           <SignalChip tone="hot" dot>
             {row.ratio}× · flagged
           </SignalChip>
+        ) : row.previous && row.previousThreads < MIN_PREVIOUS ? (
+          <SignalChip>Too few reports on {row.previous} to compare</SignalChip>
         ) : row.ratio === null ? (
           <SignalChip>No earlier version to compare</SignalChip>
         ) : (
@@ -124,8 +128,8 @@ export function Regressions() {
         </h1>
         <p className="max-w-[68ch] text-sm text-muted-foreground">
           Bug reports from the last {data.windowDays} days that name an app version, grouped by area. Each newest
-          version is compared with the one before it; a version is flagged at 3 or more reports and twice the earlier
-          rate.
+          version is compared with the one before it; a version is flagged at 3 or more reports, against 3 or more
+          on the one before, and twice the earlier rate.
         </p>
         {error && (
           <p role="status" className="text-sm text-heat-warm-fg">

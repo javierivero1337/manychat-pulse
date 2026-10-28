@@ -2,7 +2,7 @@ import { toThreadView } from "../api/now.js";
 import type { RegressionsView, RegressionView } from "../api/types.js";
 import { bugsWithVersionSince } from "../store/threads.js";
 import type { Db, ThreadRecord } from "../store/types.js";
-import { REGRESSION_DAYS, REGRESSION_MIN_THREADS, REGRESSION_RATIO } from "./params.js";
+import { REGRESSION_DAYS, REGRESSION_MIN_PREVIOUS, REGRESSION_MIN_THREADS, REGRESSION_RATIO } from "./params.js";
 import { parseVersion } from "./version.js";
 
 const DAY_MS = 86_400_000;
@@ -57,7 +57,8 @@ export function buildRegressions(db: Db, forumBase: string, now: Date): Regressi
         rate: round(rate, 2),
         previousRate: previousRate === null ? null : round(previousRate, 2),
         ratio,
-        flagged: latest.length >= REGRESSION_MIN_THREADS && ratio !== null && ratio >= REGRESSION_RATIO,
+        flagged:
+          latest.length >= REGRESSION_MIN_THREADS && prev.length >= REGRESSION_MIN_PREVIOUS && ratio !== null && ratio >= REGRESSION_RATIO,
         firstSeenAt: latest[0]!.createdAt,
         samples: latest.slice(-SAMPLES).reverse().map((t) => toThreadView(t, forumBase, now)),
       });

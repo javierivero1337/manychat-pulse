@@ -491,3 +491,5 @@ All 11 tasks built on `phase-4`. Task 7 went to Haiku and passed review unchange
   - The feature cluster sheet header read "same problem" (now "same request").
   - The Regressions footer rule now spans the column.
 - The review was a self-review inside a worker fork, which can't spawn the separate finish-reviewer agent. The main session should decide whether to run the independent reviewer before merge.
+
+**As built (2026-10-28, Ricardo's call before merge):** `REGRESSION_MIN_PREVIOUS = 3`. A pair is only flagged when the previous line has 3+ reports before the newer one appeared; below that the row says "Too few reports on 3.26 to compare". On dev, Agent 3.27 had been flagged at 2.1× against a single 3.26 report. Prod moved to the Railway project `aibm` the same day; the public URL is https://pulse.javierivero.com (also cursor-pulse.up.railway.app).

@@ -32,14 +32,22 @@ describe("regressions", () => {
 
   it("flags a doubled rate with 3+ threads", () => {
     const db = openDb(":memory:");
-    // 3.26: 2 reports over the 10 days before 3.27 → 0.2/day. 3.27: 4 reports over its 2 days → 2/day.
+    // 3.26: 3 reports over the 10 days before 3.27 → 0.3/day. 3.27: 4 reports over its 2 days → 2/day.
     bug(db, "Agent", "3.26.1", 12);
+    bug(db, "Agent", "3.26.2", 8);
     bug(db, "Agent", "3.26.4", 4);
     for (const d of [2, 1.5, 1, 0.5]) bug(db, "Agent", "3.27.0", d);
     const v = buildRegressions(db, FORUM, NOW);
-    expect(v.rows[0]).toMatchObject({ area: "Agent", line: "3.27", previous: "3.26", threads: 4, previousThreads: 2, rate: 2, previousRate: 0.2, ratio: 10, flagged: true });
+    expect(v.rows[0]).toMatchObject({ area: "Agent", line: "3.27", previous: "3.26", threads: 4, previousThreads: 3, rate: 2, previousRate: 0.3, ratio: 6.7, flagged: true });
     expect(v.flagged).toBe(1);
     expect(v.rows[0]!.samples[0]!.title).toBe("Agent 3.27.0");
+  });
+
+  it("too few earlier reports → not flagged", () => {
+    const db = openDb(":memory:");
+    bug(db, "Agent", "3.26.1", 3);
+    for (const d of [2, 1.5, 1, 0.5]) bug(db, "Agent", "3.27.0", d);
+    expect(buildRegressions(db, FORUM, NOW).rows[0]).toMatchObject({ previous: "3.26", previousThreads: 1, flagged: false });
   });
 
   it("no previous line → never flagged, ratio null", () => {

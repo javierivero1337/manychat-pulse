@@ -109,9 +109,9 @@ upsertIncident(db, {
   const n = Math.hypot(1, i * 0.05);
   saveEmbedding(db, id, v.map((x) => x / n));
 });
-// Regressions: Agent 3.27 (4 reports over the last ~3.3 days) against 3.26 (2 in the ~6.7 days before), so 3.27 flags
-// at 4×. All older than 48 h and answered by staff, so Now, Escalations' outage row and Triage stay as they were.
-[["3.27.2", 50], ["3.27.4", 60], ["3.27.4", 70], ["3.27.1", 80], ["3.26.3", 120], ["3.26.0", 240]].forEach(([version, h], i) => {
+// Regressions: Agent 3.27 (4 reports over the last ~3.3 days) against 3.26 (3 in the ~6.7 days before), so 3.27 flags
+// at about 2.7×. All older than 48 h and answered by staff, so Now, Escalations' outage row and Triage stay as they were.
+[["3.27.2", 50], ["3.27.4", 60], ["3.27.4", 70], ["3.27.1", 80], ["3.26.3", 120], ["3.26.1", 180], ["3.26.0", 240]].forEach(([version, h], i) => {
   const id = 9301 + i;
   const hours = h as number;
   upsertThread(db, {
