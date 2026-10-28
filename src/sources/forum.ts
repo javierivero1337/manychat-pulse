@@ -1,9 +1,11 @@
 import { getSourceStates, markError, markOk } from "../store/sourceState.js";
-import { threadsNeedingDetail, upsertPosts, upsertThread } from "../store/threads.js";
+import { threadsMissingDetail, threadsNeedingDetail, upsertPosts, upsertThread } from "../store/threads.js";
 import type { Db, ListedTopic, PostRow, ThreadRow } from "../store/types.js";
 import type { Fetcher } from "./fetcher.js";
 
 const DETAIL_LIMIT = 40;
+/** How far back the detail backlog reaches; older never-detailed threads are left alone. */
+const BACKLOG_DAYS = 7;
 
 interface RawTopic {
   id: number;
@@ -166,6 +168,16 @@ export async function pollForum(
 
   const fetchedAt = new Date().toISOString();
   for (const t of listed) upsertThread(db, { ...t, fetchedAt });
+
+  // Spare detail budget goes to the backlog: threads stored by an earlier poll that never got their posts.
+  const spare = DETAIL_LIMIT - ids.length;
+  if (spare > 0) {
+    const since = new Date(nowMs - BACKLOG_DAYS * 86_400_000).toISOString();
+    for (const id of threadsMissingDetail(db, spare + ids.length, since)) {
+      if (ids.length >= DETAIL_LIMIT) break;
+      if (!ids.includes(id)) ids.push(id);
+    }
+  }
 
   let fetched = 0;
   for (const id of ids) {

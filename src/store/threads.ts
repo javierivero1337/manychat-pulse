@@ -61,6 +61,18 @@ export function threadsNeedingDetail(db: Db, list: ListedTopic[]): number[] {
 }
 
 /**
+ * Stored threads never detail-fetched, created at or after `sinceIso`, newest first. A cold start lists more threads
+ * than one poll's detail budget, and later polls only list what changed, so these would otherwise never get posts.
+ */
+export function threadsMissingDetail(db: Db, limit: number, sinceIso: string): number[] {
+  return (
+    db
+      .prepare("SELECT id FROM threads WHERE detail_posts_count IS NULL AND created_at >= ? ORDER BY created_at DESC LIMIT ?")
+      .all(sinceIso, limit) as { id: number }[]
+  ).map((r) => r.id);
+}
+
+/**
  * Detail-fetched threads with no enrichment for `promptVersion`, plus failed ones older than an hour, newest first.
  */
 export function threadsNeedingEnrichment(db: Db, promptVersion: string, limit: number, nowIso = new Date().toISOString()): ThreadForEnrich[] {

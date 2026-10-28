@@ -1,6 +1,7 @@
 import path from "node:path";
 import { config } from "./config.js";
 import { assignClusters } from "./cluster/assign.js";
+import { distanceReport } from "./cluster/calibrate.js";
 import { CLUSTER_BATCH, CLUSTER_MAX_DISTANCE, CLUSTER_OPEN_DAYS } from "./cluster/params.js";
 import { enrichBatch } from "./enrich/run.js";
 import { buildJobs, sourceFetchers } from "./jobs.js";
@@ -31,6 +32,12 @@ async function main(argv: string[]): Promise<number> {
       if (!Number.isInteger(limit) || limit <= 0) return (console.error("--limit must be a positive integer"), 2);
       if (!config.gatewayKey) return (console.error("GATEWAY_KEY is not set"), 2);
       console.log(JSON.stringify(await enrichBatch(db, llm, limit, config.embedDims)));
+      return 0;
+    }
+    if (cmd === "cluster-report") {
+      const sample = arg === "--sample" ? Number(rest[0]) : 150;
+      if (!Number.isInteger(sample) || sample <= 1) return (console.error("--sample must be an integer above 1"), 2);
+      console.log(JSON.stringify(distanceReport(db, { sample }), null, 2));
       return 0;
     }
     if (cmd === "cluster") {

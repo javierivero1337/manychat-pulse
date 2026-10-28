@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { openDb } from "../src/store/db.js";
 import { getSourceStates } from "../src/store/sourceState.js";
+import { threadsMissingDetail, upsertThread } from "../src/store/threads.js";
 import type { Fetcher } from "../src/sources/fetcher.js";
 import { parseTopicDetail, parseTopicList, pollForum } from "../src/sources/forum.js";
 
@@ -98,6 +99,25 @@ describe("forum source", () => {
     calls.length = 0;
     await pollForum(db, fakeFetch(routes, calls), BASE, { now: new Date(now.getTime() + 120_000) });
     expect(calls.filter((u) => u.includes("latest"))).toEqual([`${BASE}/latest.json`]);
+  });
+
+  it("spare detail budget fetches threads an earlier poll never detailed", async () => {
+    const db = openDb(":memory:");
+    const now = new Date("2026-10-28T02:00:00.000Z");
+    const at = new Date(now.getTime() - 3600_000).toISOString();
+    upsertThread(db, {
+      id: NO_STAFF_ID, categoryId: 6, title: "t", slug: "t", createdAt: at, lastPostedAt: at, postsCount: 1,
+      likeCount: 0, views: 0, hasAcceptedAnswer: false, fetchedAt: at,
+    });
+    const calls: string[] = [];
+    const routes = {
+      [`${BASE}/latest.json`]: { status: 200, text: JSON.stringify({ topic_list: { topics: [] } }) },
+      [`${BASE}/t/${NO_STAFF_ID}.json`]: { status: 200, text: load("topic.json") },
+    };
+    const r = await pollForum(db, fakeFetch(routes, calls), BASE, { now });
+    expect(r.fetched).toBe(1);
+    expect(calls).toContain(`${BASE}/t/${NO_STAFF_ID}.json`);
+    expect(threadsMissingDetail(db, 10, "")).toEqual([]);
   });
 
   it("post text keeps paragraph breaks", () => {
