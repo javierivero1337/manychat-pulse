@@ -9,6 +9,8 @@ export const AREAS = [
   "Extensions", "Plugins", "Integrations", "Editor", "Terminal", "Performance", "Install & update", "Other",
 ] as const;
 
+export type Area = (typeof AREAS)[number];
+
 export const EnrichmentSchema = z.object({
   kind: z.enum(["bug", "question", "feature", "billing", "other"]),
   area: z.enum(AREAS),

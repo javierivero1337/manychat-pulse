@@ -338,3 +338,24 @@ describe("phase 3 api", () => {
     expect(after.title).toBe("Grok Bot computer stops responding");
   });
 });
+
+describe("phase 4 api", () => {
+  it("triage ranks most missing first", async () => {
+    const db = openDb(":memory:");
+    const base = enrichment("Agent");
+    [
+      { id: 1, e: { ...base, appVersion: "3.27.1", os: "mac" as const }, h: 10 },
+      { id: 2, e: { ...base }, h: 3 },
+      { id: 3, e: { ...base, area: "Grok Bot" as const }, h: 6 },
+    ].forEach(({ id, e, h }) => {
+      upsertThread(db, thread(id, { createdAt: hoursAgo(h), firstStaffReplyAt: null }));
+      upsertPosts(db, [{ id: id * 10, threadId: id, postNumber: 1, author: "u", isStaff: false, createdAt: hoursAgo(h), text: "x" }]);
+      saveEnrichment(db, id, e, "e1");
+    });
+    const body = (await make(db).inject({ url: "/api/triage" })).json();
+    expect(body.threads.map((t: { id: number }) => t.id)).toEqual([2, 3, 1]);
+    expect(body).toMatchObject({ total: 3, missingAll: 2 });
+    expect(body.threads[0].missing).toEqual(["requestId", "version", "os"]);
+    expect(body.threads[0].reply.cited).toHaveLength(2);
+  });
+});

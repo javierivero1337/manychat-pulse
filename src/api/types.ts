@@ -1,8 +1,9 @@
 import type { Enrichment } from "../enrich/schema.js";
 import type { Reason } from "../escalations/score.js";
+import type { TriageField } from "../triage/rules.js";
 import type { IncidentRow, SourceState, Verdict } from "../store/types.js";
 
-export type { Enrichment, Reason, Verdict };
+export type { Enrichment, Reason, TriageField, Verdict };
 export type { SourceState, IncidentRow };
 
 export type ThreadView = {
@@ -130,3 +131,6 @@ export type HealthView = {
     backfilled: number;
   };
 };
+
+export type TriageThreadView = ThreadView & { missing: TriageField[]; reply: { markdown: string; cited: CitedDocView[] } };
+export type TriageView = { generatedAt: string; total: number; missingAll: number; threads: TriageThreadView[] };
