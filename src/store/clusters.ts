@@ -134,6 +134,14 @@ export function closeQuietClusters(db: Db, beforeIso: string): number {
     .changes;
 }
 
+/** The cluster's unit-length centroid, or null if it has none. */
+export function clusterCentroid(db: Db, clusterId: number): Float32Array | null {
+  const row = db.prepare("SELECT embedding FROM vec_clusters WHERE rowid = ?").get(BigInt(clusterId)) as
+    | { embedding: Buffer }
+    | undefined;
+  return row ? toVector(row.embedding) : null;
+}
+
 export function getCluster(db: Db, id: number): ClusterRow | null {
   const r = db.prepare("SELECT * FROM clusters WHERE id = ?").get(id) as Record<string, unknown> | undefined;
   return r ? toCluster(r) : null;
