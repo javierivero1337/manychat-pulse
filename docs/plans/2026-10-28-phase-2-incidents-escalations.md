@@ -218,6 +218,22 @@ Web (`web/src/`)
 **Verify:** `npm run pulse -- cluster-report --sample 150` prints JSON with `nearestNeighbor.p50`; `npm test` passes
 **Don't touch:** prod data.
 
+**As built (2026-10-27):**
+- The dev db had only 41 enriched threads out of 150, and prod had 39 of 149. Cause: a phase-1 bug. The cold start lists about 150 threads but fetches detail for only 40 (`DETAIL_LIMIT`), and later polls list only what changed, so the rest never got posts and never got enriched.
+- Fixed in `pollForum`: spare detail budget now goes to `threadsMissingDetail` (never-detailed threads from the last 7 days, newest first). Test: `spare detail budget fetches threads an earlier poll never detailed`.
+- After the fix, 109 threads had vectors. `cluster-report`: pairwise p10 0.96, p50 1.10; nearest-neighbor p10 0.45, p25 0.73, p50 0.82, p75 0.89.
+- Rebuild sweep (threads in clusters with 2 or more members):
+
+  | Threshold | Clusters | Multi-member sizes | What they were |
+  |---|---|---|---|
+  | 0.50 | 98 | 8, 4, 2 | splits the frozen-computer outage |
+  | 0.60 | 93 | 15, 2, 2 | the frozen-computer outage whole, Teams trigger, bot titles |
+  | 0.65 | 93 | 15, 2, 2 | same as 0.60 |
+  | 0.70 | 91 | 15, 2, 2, 2, 2 | adds loosely related billing pairs |
+  | 0.80 | 68 | 17, 7, 6, 4, … | topic buckets (feature requests, billing), not incidents |
+
+- Chose **0.65**.
+
 ### Task 4: Burst detection and incident matching · `native`
 
 **Files:** Create `src/incidents/bursts.ts`, `src/incidents/match.ts` · Create `test/bursts.test.ts`
