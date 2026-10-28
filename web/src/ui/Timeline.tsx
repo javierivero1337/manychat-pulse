@@ -16,7 +16,19 @@ function overlaps(bucketStart: number, i: IncidentRow, endMs: number): boolean {
   return s < bucketStart + HOUR_MS && e > bucketStart;
 }
 
-type Bracket = { key: number; from: number; to: number; open: boolean; hot: boolean; label: string; summary: string };
+type Bracket = {
+  key: number;
+  from: number;
+  to: number;
+  open: boolean;
+  hot: boolean;
+  label: string;
+  /** Leg times, forum then status page, when an incident matched. */
+  legs: string | null;
+  /** Where the incident sits, so the leg that lands on it gets the incident marker. */
+  incidentAt: number | null;
+  summary: string;
+};
 
 /**
  * The lead-time measurement for one burst: from the first forum thread to the status incident (or to now while the
@@ -33,6 +45,8 @@ function bracketFor(b: BurstView, endMs: number): Bracket {
     open: !b.incident && b.endedAt === null,
     hot: lt.tone === "hot",
     label: lt.text,
+    legs: b.incident ? `${formatHour(b.startedAt)} forum → ${formatHour(b.incident.createdAt)} status page` : null,
+    incidentAt: b.incident ? Date.parse(b.incident.createdAt) : null,
     summary: `${b.area} burst of ${b.threadsInWindow} threads from ${formatDayHour(b.startedAt)}: ${lt.text.toLowerCase()}.`,
   };
 }
@@ -114,6 +128,7 @@ export function Timeline({
                 style={left(labelled.from) < 55 ? { left: `${left(labelled.from)}%` } : { right: `${100 - left(labelled.to)}%` }}
               >
                 {labelled.label}
+                {labelled.legs && <span className="hidden text-muted-foreground sm:inline"> · {labelled.legs}</span>}
               </span>
             )}
             {brackets.map((k) => (
@@ -128,6 +143,15 @@ export function Timeline({
                 style={{ left: `${left(k.from)}%`, width: `max(3px, ${left(k.to) - left(k.from)}%)` }}
               />
             ))}
+            {brackets
+              .filter((k) => k.incidentAt !== null)
+              .map((k) => (
+                <span
+                  key={`m${k.key}`}
+                  className="absolute bottom-[3px] size-2 -translate-x-1/2 rounded-[2px] bg-heat-hot"
+                  style={{ left: `${left(k.incidentAt!)}%` }}
+                />
+              ))}
           </div>
         )}
         <div className="relative" style={{ height }}>
@@ -209,7 +233,7 @@ export function Timeline({
               .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
               .slice(0, maxListed)
               .map((i) => (
-              <li key={i.id} className="flex items-baseline gap-2.5">
+              <li key={i.id} className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                 <span aria-hidden className="size-2 shrink-0 translate-y-[-1px] rounded-[2px] bg-heat-hot" />
                 <a href={i.shortlink} target="_blank" rel="noreferrer" className="min-w-0 truncate hover:underline">
                   {i.name}
@@ -219,7 +243,7 @@ export function Timeline({
                   {i.resolvedAt ? ` – ${formatHour(i.resolvedAt)}` : " – ongoing"}
                 </span>
                 {matchedLead.has(i.id) && (
-                  <span className="shrink-0 text-xs text-heat-hot-fg">{matchedLead.get(i.id)}</span>
+                  <span className="basis-full pl-[1.125rem] text-xs text-heat-hot-fg sm:basis-auto sm:pl-0">{matchedLead.get(i.id)}</span>
                 )}
               </li>
             ))}
