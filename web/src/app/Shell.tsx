@@ -27,8 +27,9 @@ function Wordmark({ live }: { live?: boolean }) {
   return (
     <span className="flex items-center gap-2 px-2 py-1.5">
       <LiveDot fresh={!!live} label={live ? "Data is fresh" : "Data is not fresh"} />
-      <span className="text-[0.9375rem] font-medium tracking-[-0.01em] text-sidebar-foreground">Pulse</span>
-      <span className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted-foreground">forum.cursor.com</span>
+      <span className="text-[0.9375rem] tracking-[-0.01em] text-sidebar-foreground">
+        <span className="font-normal">Cursor Forum</span> <span className="font-bold">Pulse</span>
+      </span>
     </span>
   );
 }
@@ -100,14 +101,16 @@ export function Shell({ children, live }: { children: ReactNode; live?: boolean 
               <a className="underline hover:text-sidebar-foreground" href="https://forum.cursor.com" target="_blank" rel="noreferrer">
                 forum.cursor.com
               </a>
-              . Not affiliated with Cursor.
+              .
             </p>
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
           <header className="flex h-12 items-center gap-2 border-b px-4 md:hidden">
             <SidebarTrigger aria-label="Open navigation" />
-            <span className="text-sm font-semibold">Pulse</span>
+            <span className="text-sm tracking-[-0.01em]">
+              Cursor Forum <span className="font-bold">Pulse</span>
+            </span>
           </header>
           <main id="main" className="mx-auto w-full max-w-6xl px-5 py-8 md:px-10 md:py-12">
             {children}
@@ -118,7 +121,7 @@ export function Shell({ children, live }: { children: ReactNode; live?: boolean 
             <a className="underline hover:text-foreground" href="https://forum.cursor.com" target="_blank" rel="noreferrer">
               forum.cursor.com
             </a>
-            . Not affiliated with Cursor.
+            .
           </footer>
         </SidebarInset>
       </SidebarProvider>

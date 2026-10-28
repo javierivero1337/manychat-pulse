@@ -62,7 +62,11 @@ export function ThreadRow({
     >
       <div className="min-w-0">
         <p className="line-clamp-2 text-[0.9375rem] font-medium text-foreground md:line-clamp-1">{thread.title}</p>
-        {e?.summary && <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{e.summary}</p>}
+        {e?.summary ? (
+          <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{e.summary}</p>
+        ) : (
+          <p className="mt-0.5 text-sm text-muted-foreground italic">Not analyzed yet. Summary and signals appear within a few minutes.</p>
+        )}
       </div>
       <p className="font-mono text-[0.6875rem] tracking-[0.08em] whitespace-nowrap text-muted-foreground uppercase md:pt-1 md:text-right">
         {thread.category}

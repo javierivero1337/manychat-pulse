@@ -38,8 +38,8 @@ It joins three public sources nobody joins today: forum threads (enriched one by
 
 - Mission-control look after x.ai and spacex.com, clearly unofficial: neutral near-black ground `#0a0a0a`, panels `#141414`, a black sidebar, cool white text, no hue except state (heat colors `#e0406a` / `#f55a10` / `#23a077`, one orange accent). Dark by default; a light theme exists. Never the Cursor, X or SpaceX logos or marks.
 - Type: Figtree (open, OFL), the closest open match to X's proprietary xVf, at weight 400 for body and 450–500 for headings with -0.01em tracking. Geist Mono, set in uppercase with wide tracking, for eyebrows, counts and timestamps (the SpaceX label pattern). Headings stay in sentence case.
-- Own small wordmark: "Pulse".
-- A visible "Unofficial. Built on public forum data from forum.cursor.com." line.
+- Wordmark: "Cursor Forum **Pulse**" in Figtree, "Pulse" bold (set by Ricardo 2026-10-27).
+- A visible "Unofficial. Built on public forum data from forum.cursor.com." line (no "Not affiliated" sentence, per Ricardo).
 - Voice: plain, specific, numbers first, no hype.
 
 ## Evidence on Hand

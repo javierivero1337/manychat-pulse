@@ -5,7 +5,7 @@ import { DESIGN_NAV, NAV, type NavItem } from "./nav";
 
 function usePageTitle(title: string) {
   useEffect(() => {
-    document.title = `${title} · Pulse`;
+    document.title = `${title} · Cursor Forum Pulse`;
   }, [title]);
 }
 
