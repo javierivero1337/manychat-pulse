@@ -311,6 +311,8 @@ Changes this caused (amended): `area` is now `z.enum(AREAS)` (18 values incl. "O
 **Tests** (file `web/src/ui/ui.test.tsx`): `Stat shows final value under reduced motion`, `DraftPanel copies to clipboard`, `ThreadRow is a link with accessible name`, `Timeline bars are focusable`.
 **Verify:** `npm --prefix web test` → 6 passed (2 from Task 10 + 4).
 
+**As built (2026-10-27):** React Bits `CountUp` only; `AnimatedList` was skipped because it ships its own palette and Hugeicons, which are off-world. Count-up also skips hidden tabs (no animation frames there). The Timeline is one tab stop with arrow/Home/End roving focus instead of 48 tab stops. `ThreadView` gained `category` (the name, resolved server-side). `EmptyState` has `tone="error"`. DESIGN.md is written at the impeccable finish after Task 12, not before Task 11.
+
 ### Task 12: Now page and detail sheet · `native`
 
 **Files:** Create `web/src/lib/api.ts`, `web/src/pages/Now.tsx`, `web/src/app/DetailSheet.tsx`, `web/src/pages/Now.test.tsx`, `e2e/now.spec.ts`, `playwright.config.ts`, `test/fixtures/e2e/seed.ts`
