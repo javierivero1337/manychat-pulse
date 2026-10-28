@@ -34,12 +34,15 @@ function NotFound() {
   );
 }
 
-/** Route table. Now and Design are real pages (Tasks 11–12); modules show their phase until they ship. */
-export function AppRoutes({ now, design }: { now: React.ReactNode; design: React.ReactNode }) {
+/** Route table. `pages` maps a path to its shipped page; modules without one show their phase until they ship. */
+export function AppRoutes({ now, design, pages = {} }: { now: React.ReactNode; design: React.ReactNode; pages?: Record<string, React.ReactNode> }) {
   return (
     <Routes>
       <Route path="/" element={now} />
       <Route path={DESIGN_NAV.path} element={design} />
+      {Object.entries(pages).map(([path, el]) => (
+        <Route key={path} path={path} element={el} />
+      ))}
       {NAV.filter((n) => n.phase).map((n) => (
         <Route key={n.path} path={n.path} element={<Upcoming item={n} />} />
       ))}

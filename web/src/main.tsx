@@ -6,6 +6,8 @@ import { AppRoutes } from "./app/routes";
 import { Shell } from "./app/Shell";
 import { isLive, useNow } from "./lib/api";
 import { Design } from "./pages/Design";
+import { Escalations } from "./pages/Escalations";
+import { Incidents } from "./pages/Incidents";
 import { Now } from "./pages/Now";
 
 // One poll for the whole app: the sidebar's live dot and the Now page read the same /api/now.
@@ -14,7 +16,11 @@ function App() {
   const live = !!state.data && !state.error && isLive(state.data.sources);
   return (
     <Shell live={live}>
-      <AppRoutes now={<Now state={state} />} design={<Design />} />
+      <AppRoutes
+        now={<Now state={state} />}
+        design={<Design />}
+        pages={{ "/incidents": <Incidents />, "/escalations": <Escalations /> }}
+      />
     </Shell>
   );
 }

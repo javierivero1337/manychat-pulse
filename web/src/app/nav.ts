@@ -16,11 +16,11 @@ export type NavItem = { path: string; label: string; icon: LucideIcon; phase?: n
 export const NAV: NavItem[] = [
   { path: "/", label: "Now", icon: Activity },
   {
-    path: "/incidents", label: "Incidents", icon: Siren, phase: 2,
+    path: "/incidents", label: "Incidents", icon: Siren,
     blurb: "Bursts of similar threads matched to status.cursor.com, including the ones the status page hasn't posted yet.",
   },
   {
-    path: "/escalations", label: "Escalations", icon: Hourglass, phase: 2,
+    path: "/escalations", label: "Escalations", icon: Hourglass,
     blurb: "Threads ranked by time without a staff reply, ticket IDs, tone and live incidents, with the reasons shown.",
   },
   {
