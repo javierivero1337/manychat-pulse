@@ -213,8 +213,8 @@ Deploy
 - `embed` calls `openai` embeddings with `baseURL = gatewayUrl + "/v1"`, `model = embedModel`, in batches of at most 64 inputs, and returns `Float32Array`s. A dimension mismatch against `embedDims` throws `LlmError` kind `schema`.
 - An HTTP 4xx or 5xx becomes `LlmError` kind `http`, with the status in the message. Connection failures become `network`.
 - Live check (done 2026-10-27 with key 65 `cursor-pulse-dev-ricardo`, Keychain service `mavi-gateway`): forced tool use works on route `fast` (answered by claude-haiku-5-5) and `voyage-4` returns 1024 dims. **Gotcha:** the gateway returned the tool input wrapped as `{ "input": "<JSON string>" }`. `extract` must accept both shapes: when the block input is an object whose only key is `input` with a string value, JSON.parse that string and then validate; otherwise validate the object. Test `extract unwraps stringified input` covers it. Until Task 13 creates `cursor-pulse-fast`, dev uses `ROUTE_FAST=fast`.
-**Tests** (file `test/llm.test.ts`, against a local Fastify stub of the gateway): `extract returns parsed tool input`, `extract schema mismatch → LlmError schema`, `embed batches 130 into 3 calls`, `embed dim mismatch`, `500 → LlmError http`, `extract unwraps stringified input`.
-**Verify:** `npx vitest run test/llm.test.ts` → 6 passed.
+**Tests** (file `test/llm.test.ts`, against a local Fastify stub of the gateway): `extract returns parsed tool input`, `extract schema mismatch → LlmError schema`, `embed batches 130 into 3 calls`, `embed dim mismatch`, `500 → LlmError http`, `extract unwraps stringified input`, `extract coerces stringified values` (the route also stringified top-level values such as `"true"`, `"-1"` and `'["T-I8096"]'`; on a first validation failure, `coerceJsonStrings` parses JSON-literal strings and validates once more). Measured: ~8 s per extraction on `fast`.
+**Verify:** `npx vitest run test/llm.test.ts` → 7 passed.
 
 ### Task 7: Enrichment · `native`
 
