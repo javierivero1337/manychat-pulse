@@ -164,7 +164,7 @@ export const SAMPLE_GAPS: DocsGapView[] = [
 ];
 
 export const SAMPLE_CLUSTER: ClusterView = {
-  id: 1, title: SAMPLE_GAPS[0]!.label, area: "Grok Bot", threadCount: 15, createdAt: SAMPLE_INCIDENTS[0]!.createdAt,
+  id: 1, kind: "issue", title: SAMPLE_GAPS[0]!.label, area: "Grok Bot", threadCount: 15, createdAt: SAMPLE_INCIDENTS[0]!.createdAt,
   lastThreadAt: SAMPLE_GAPS[0]!.lastThreadAt, burst: null, threads: [],
   synth: {
     kind: "issue",
