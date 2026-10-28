@@ -1,17 +1,6 @@
 import type { ListFilter } from "@api/filters";
 import { apiQuery } from "./filters";
-import type {
-  ClusterView,
-  DocsGapsView,
-  EscalationsView,
-  FeatureRequestsView,
-  IncidentsView,
-  NowView,
-  SourceState,
-  RegressionsView,
-  ThreadDetailView,
-  TriageView,
-} from "@api/types";
+import type { ClusterView, DocsGapsView, EscalationsView, FeatureRequestsView, IncidentsView, NowView, RegressionsView, SourceState, ThreadDetailView, TrendsView, TriageView } from "@api/types";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export class ApiError extends Error {
@@ -43,6 +32,7 @@ export const getFeatureRequests = (signal?: AbortSignal, f?: ListFilter) =>
 export const getRegressions = (signal?: AbortSignal) => getJson<RegressionsView>("/api/regressions", signal);
 export const getTriage = (signal?: AbortSignal, f?: ListFilter) => getJson<TriageView>(`/api/triage${apiQuery(f)}`, signal);
 export const getDocsGaps = (signal?: AbortSignal, f?: ListFilter) => getJson<DocsGapsView>(`/api/docs-gaps${apiQuery(f)}`, signal);
+export const getTrends = (signal?: AbortSignal) => getJson<TrendsView>("/api/trends", signal);
 export const getCluster = (id: number, signal?: AbortSignal) => getJson<ClusterView>(`/api/clusters/${id}`, signal);
 
 export const POLL_MS = 60_000;
@@ -146,6 +136,7 @@ export const useIncidents = (f?: ListFilter, intervalMs = POLL_MS) => useFiltere
 export const useEscalations = (f?: ListFilter, intervalMs = POLL_MS) => useFiltered(getEscalations, f, intervalMs);
 export const useFeatureRequests = (f?: ListFilter, intervalMs = POLL_MS) => useFiltered(getFeatureRequests, f, intervalMs);
 export const useRegressions = (intervalMs = POLL_MS) => usePoll(getRegressions, intervalMs);
+export const useTrends = (intervalMs = POLL_MS) => usePoll(getTrends, intervalMs);
 export const useTriage = (f?: ListFilter, intervalMs = POLL_MS) => useFiltered(getTriage, f, intervalMs);
 export const useDocsGaps = (f?: ListFilter, intervalMs = POLL_MS) => useFiltered(getDocsGaps, f, intervalMs);
 

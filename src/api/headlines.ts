@@ -1,3 +1,4 @@
+import { TREND_MIN } from "../trends/params.js";
 import { isDefaultFilter, PAGE_WINDOWS, WINDOW_LABEL, type FilterPage, type ListFilter } from "./filters.js";
 import type {
   BurstView,
@@ -7,6 +8,7 @@ import type {
   IncidentsView,
   RegressionsView,
   Tone,
+  TrendsView,
   TriageView,
 } from "./types.js";
 
@@ -117,6 +119,24 @@ export function featureHeadline(d: FeatureRequestsView): Headline {
     lead: `${plural(d.repeated, `${s.area}request`)} asked more than once${s.window}`,
     tail: `the most asked ${most} times`,
     tone: "warm",
+  };
+}
+
+export function trendsHeadline(d: TrendsView): Headline {
+  // Rows arrive new and rising first, busiest first, so the first one is the one to name.
+  const rising = d.rows.filter((r) => r.status === "new" || r.status === "rising");
+  const top = rising[0];
+  if (!top) return { lead: "No area is rising this week", tail: null, tone: "neutral" };
+  return {
+    lead: `${rising.length} ${rising.length === 1 ? "area" : "areas"} rising this week`,
+    // A percentage off a thin week the reader can't see is noise; below TREND_MIN say the counts instead.
+    tail:
+      top.status === "new"
+        ? `${top.area}, new this week`
+        : top.lastWeek < TREND_MIN
+          ? `${top.area} up from ${top.lastWeek} to ${top.thisWeek}`
+          : `${top.area} up ${top.changePct}%`,
+    tone: "hot",
   };
 }
 

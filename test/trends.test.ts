@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Enrichment } from "../src/enrich/schema.js";
 import { saveEmbedding, saveEnrichment } from "../src/store/enrichments.js";
 import { createCluster, joinCluster } from "../src/store/clusters.js";
+import { BACKFILL_TARGETS } from "../src/features/params.js";
+import { setBackfill } from "../src/store/backfill.js";
 import { openDb } from "../src/store/db.js";
 import { upsertThread } from "../src/store/threads.js";
 import type { Db, ThreadRow } from "../src/store/types.js";
@@ -119,5 +121,14 @@ describe("trends", () => {
     expect(row.clusters.map((c) => [c.clusterId, c.thisWeek])).toEqual([[a, 3], [b, 1]]);
     expect(row.moreClusters).toEqual([]);
     expect(row.clusters[0]!.label).toMatch(/^Agent ticket \d+$/);
+  });
+
+  it("history starts at the window until the support backfill is done", () => {
+    const db = openDb(":memory:");
+    ticket(db, "Agent", 400); // an old pinned thread the poller happened to see
+    ticket(db, "Agent", 3);
+    expect(buildTrends(db, NOW).historyFrom).toBe(daysAgo(3));
+    for (const t of BACKFILL_TARGETS) setBackfill(db, t.categoryId, 9, NOW.toISOString());
+    expect(buildTrends(db, NOW).historyFrom).toBe(daysAgo(400));
   });
 });

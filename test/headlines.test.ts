@@ -8,6 +8,7 @@ import {
   incidentsHeadline,
   regressionsHeadline,
   triageHeadline,
+  trendsHeadline,
 } from "../src/api/headlines.js";
 import { buildModules, MODULES } from "../src/api/modules.js";
 import { buildNow } from "../src/api/now.js";
@@ -18,6 +19,8 @@ import type {
   FeatureRequestsView,
   IncidentsView,
   RegressionsView,
+  TrendAreaView,
+  TrendsView,
   TriageView,
 } from "../src/api/types.js";
 import { openDb } from "../src/store/db.js";
@@ -112,6 +115,22 @@ describe("headlines", () => {
     expect(featureHeadline(features(0, 1)).tone).toBe("neutral");
   });
 
+  it("trends names the top rising area", () => {
+    const row = (area: string, status: TrendAreaView["status"], changePct: number | null, lastWeek = 8, thisWeek = 14) =>
+      ({ area, status, changePct, lastWeek, thisWeek }) as TrendAreaView;
+    const trends = (rows: TrendAreaView[]): TrendsView => ({ generatedAt: GEN, historyFrom: null, rows, quiet: [] });
+    expect(headlineText(trendsHeadline(trends([row("Grok Bot", "rising", 75), row("Agent", "steady", 10)])))).toBe(
+      "1 area rising this week · Grok Bot up 75%",
+    );
+    expect(headlineText(trendsHeadline(trends([row("Bugbot", "new", null), row("Tab", "rising", 60)])))).toBe(
+      "2 areas rising this week · Bugbot, new this week",
+    );
+    expect(trendsHeadline(trends([row("Grok Bot", "rising", 2500, 1, 26)])).tail).toBe("Grok Bot up from 1 to 26");
+    const none = trendsHeadline(trends([row("Agent", "falling", -60)]));
+    expect(none).toEqual({ lead: "No area is rising this week", tail: null, tone: "neutral" });
+    expect(trendsHeadline(trends([row("Tab", "rising", 60)])).tone).toBe("hot");
+  });
+
   it("module error does not break now", () => {
     const db = openDb(":memory:");
     const now = new Date(GEN);
@@ -122,7 +141,7 @@ describe("headlines", () => {
 
     const view = buildNow(db, "https://forum.cursor.com", now);
     expect(view.modules.map((m) => m.label)).toEqual([
-      "Incidents", "Escalations", "Docs gaps", "Triage", "Regressions", "Feature requests",
+      "Incidents", "Escalations", "Docs gaps", "Triage", "Regressions", "Feature requests", "Trends",
     ]);
     expect(view.modules[1]).toMatchObject({ path: "/escalations", headline: "Nobody needs escalating right now", tone: "neutral" });
   });

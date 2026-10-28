@@ -7,6 +7,7 @@ import { usePageTitle } from "@/app/routes";
 import { useTheme } from "@/lib/theme";
 import {
   ClusterCard,
+  DailyBars,
   DraftPanel,
   EmptyState,
   FilterBar,
@@ -27,8 +28,10 @@ import {
 } from "@/ui";
 import { Breakdown } from "@/app/ClusterSheet";
 import { RegressionRow } from "./Regressions";
+import { TrendRow } from "./Trends";
 import {
   SAMPLE_BURST_AHEAD,
+  SAMPLE_TRENDS,
   SAMPLE_BURST_MATCHED,
   SAMPLE_BURST_NEVER,
   SAMPLE_CLUSTER,
@@ -325,6 +328,21 @@ export function Design() {
         <ul className="-mx-4 mt-4 flex flex-col">
           {SAMPLE_REGRESSIONS.map((r) => (
             <RegressionRow key={r.area} row={r} onOpen={() => {}} />
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="trends" title="Daily bars and trend row" description="Fourteen days per area: the week before in Bar Grey, a gap, then this week in the state's hue. Hot when rising or new, cool when falling, grey when steady. The counts are always written out beside it.">
+        <div className="flex flex-wrap gap-10">
+          {SAMPLE_TRENDS.map((r) => (
+            <Specimen key={r.area} state={`${r.status[0]!.toUpperCase()}${r.status.slice(1)}`}>
+              <DailyBars daily={r.daily} status={r.status} />
+            </Specimen>
+          ))}
+        </div>
+        <ul className="-mx-4 mt-4 flex flex-col">
+          {SAMPLE_TRENDS.map((r) => (
+            <TrendRow key={r.area} row={r} onOpen={() => {}} onCluster={() => {}} />
           ))}
         </ul>
       </Section>

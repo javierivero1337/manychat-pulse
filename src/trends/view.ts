@@ -1,5 +1,7 @@
 import type { TrendAreaView, TrendClusterView, TrendStatus, TrendsView } from "../api/types.js";
+import { BACKFILL_TARGETS, FEATURE_CATEGORY_ID } from "../features/params.js";
 import { SUPPORT_CATEGORY_IDS } from "../sources/categories.js";
+import { getBackfill } from "../store/backfill.js";
 import { clusterThreadsSince, clustersOfKindActiveSince } from "../store/clusters.js";
 import { supportThreadsSince, threadById } from "../store/threads.js";
 import type { Db, ThreadRecord } from "../store/types.js";
@@ -90,10 +92,14 @@ export function buildTrends(db: Db, now: Date): TrendsView {
   );
   quiet.sort();
 
+  // Until the support backfill has reached two weeks back, last week is partial: say from when the comparison runs.
+  const backfilled = BACKFILL_TARGETS.filter((t) => t.categoryId !== FEATURE_CATEGORY_ID).every(
+    (t) => getBackfill(db, t.categoryId).doneAt !== null,
+  );
   const cats = SUPPORT_CATEGORY_IDS.map(() => "?").join(",");
   const oldest = db
-    .prepare(`SELECT min(created_at) AS at FROM threads WHERE category_id IN (${cats})`)
-    .get(...SUPPORT_CATEGORY_IDS) as { at: string | null };
+    .prepare(`SELECT min(created_at) AS at FROM threads WHERE category_id IN (${cats}) AND created_at >= ?`)
+    .get(...SUPPORT_CATEGORY_IDS, backfilled ? "" : isoDaysAgo(2 * TREND_DAYS)) as { at: string | null };
 
   return { generatedAt: now.toISOString(), historyFrom: oldest.at, rows, quiet };
 }
