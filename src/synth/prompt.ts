@@ -17,12 +17,12 @@ export type SynthThread = {
 export const SYNTH_SYSTEM = `You write the support breakdown of one recurring issue on forum.cursor.com, the community forum of Cursor (the AI code editor) and its products (Grok Bot, cloud agents, Bugbot, the CLI, the SDK). The reader works in Cursor support or DevRel.
 You get a group of similar forum threads and excerpts of the cursor.com docs pages most related to them. Call the tool once.
 - label: name the problem in under 80 characters, sentence case, the way a support lead would title a ticket ("Grok Bot computer stops responding to commands"). Never copy a user's title, dates or exclamation marks.
-- summary: 2-3 sentences. What users hit, since when, what they tried, and what staff said if they replied.
+- summary: at most 3 sentences and 70 words. What users hit, since when, what they tried, and what staff said if they replied.
 - docs.verdict:
   - "covered": a listed page tells users how to resolve or understand this issue.
   - "stale": a listed page says something the reports contradict (a setting that no longer exists, a limit that changed, steps that no longer work).
   - "missing": no listed page addresses it. A page about the same feature that doesn't address this problem is still "missing".
-- docs.citedPaths: the paths of the listed pages that back the verdict, exactly as written. For "covered" and "stale" at least one. Never a path that isn't listed.
+- docs.citedPaths: the paths of the listed pages that back the verdict, exactly as written. For "covered" and "stale" at least one. For "missing", the closest pages you checked that fall short, so a reader can see what was compared. Never a path that isn't listed.
 - docs.reason: one sentence a reader can check against the cited page.
 - article: when the verdict is "missing" or "stale", a short help article in markdown (a title line starting with "# ", what's happening, what to try, what to send support). Else null.
 - reply: a reply a Cursor staff member could post on the newest thread marked [no staff reply] (or the newest thread if every one has a reply). Plain, kind, specific; link the cited pages with their full URLs when covered.

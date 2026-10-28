@@ -370,3 +370,26 @@ Web (`web/src/`)
 - `docs gaps: open issue, copy draft, escape back`.
 **Verify:** `npm test` passes; `npm run e2e` → 5 passed; the prod checks above
 **Don't touch:** the Railway config, gateway routes.
+
+## As built
+
+**Deviations**
+- **Hourly cap:** it counts rows in a `synth_calls` table (added to migration 3, one row per Opus call, schema retries included), not `cluster_synth.attempted_at`. `cluster_synth` keeps one row per cluster, so it would undercount re-synths and retries.
+- **`resetClusters`:** it now deletes `cluster_synth` too. The foreign key requires it, and cluster ids change on a rebuild.
+- **`clustersNeedingSynth`:** it takes the params (`minThreads`, `activeDays`, `debounceMin`, `retryFailedMin`) and an optional `clusterId`. `synthBatch` takes an optional `clusterId` for `pulse synth --cluster N`, which also accepts a single-thread cluster.
+- **Staleness:** the web staleness check already skips sources missing from `STALE_AFTER_MS`, so `docindex` and `synth` needed no change there.
+
+**Task 6 calibration (dev db, 2026-10-27)**
+- **Docs index:** 328 docs → 4,422 chunks. It took 7 `pulse docindex` runs at 640 chunks each.
+- **Retrieval:** checked by hand before any Opus call. For all three clusters (14 Grok Bot computer frozen, 15 threads; 10 Teams trigger, 2; 47 bot titles merged, 2), the top candidates were the pages a support person would open.
+- **Prompt s1 (3 calls):**
+  - 14 → missing. The recovery pages cover only Reconnecting and Retry/Reset, not the stuck host service or the "saved credential" error.
+  - 10 → missing.
+  - 47 → stale, citing edit-bot and settings, which still describe titles that staff say are retired.
+  - Every label named the problem, and nothing was invented: fixes were attributed to staff, and unknowns were stated.
+  - Two misses: summaries ran 4–5 sentences, and "missing" cited nothing, so a reader couldn't see what had been compared.
+- **Prompt s2:**
+  - Summary capped at 3 sentences and 70 words.
+  - "missing" now cites the closest pages it checked.
+  - Re-ran cluster 14 (1 call): it cited computer-recovery, how-to and faqs, and the summary came out at 3 sentences.
+- **URLs:** every cited and candidate URL returned HTTP 200 (`https://cursor.com/help/...` and `/docs/...`).

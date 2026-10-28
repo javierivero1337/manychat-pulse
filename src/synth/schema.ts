@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 /** Bump when the prompt or schema changes: clusters synthesized under an older version get a new breakdown. */
-export const SYNTH_PROMPT_VERSION = "s1";
+export const SYNTH_PROMPT_VERSION = "s2";
 
 export const SynthSchema = z.object({
   label: z.string().min(1).describe("Under 80 characters, sentence case, names the problem; never a quote of a user's title"),
-  summary: z.string().min(1).describe("2-3 sentences: what users hit, since when, what they tried, what staff said if they replied"),
+  summary: z.string().min(1).describe("At most 3 sentences, 70 words: what users hit, since when, what they tried, what staff said if they replied"),
   docs: z.object({
     verdict: z.enum(["covered", "stale", "missing"]),
     citedPaths: z.array(z.string()).describe("Paths of the listed docs that support the verdict; only listed paths"),
