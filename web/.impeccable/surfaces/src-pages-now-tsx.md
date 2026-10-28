@@ -21,6 +21,6 @@ STORY: The visitor reads one data-written sentence, sees the 48h shape of forum 
 
 FIRST VIEWPORT: Left sidebar (wordmark, Now plus six modules, Design, theme toggle, unofficial line). Main column: headline sentence (h1-sized, sentence case) with a freshness line under it; one inline strip of four numbers separated by hairlines (not cards); full-width 48h timeline; "Waiting on staff" rows below.
 
-FORM: Brief-pinned world (x.ai/SpaceX mission control, unofficial; re-pinned by Ricardo 2026-10-27); no direction roll. The signature move is the lead-time bracket on the timeline ("38 min ahead of status page"), with incident bands in phase 1 and the bracket in phase 2. seed: none (skipped: no composition roll was run; the FIRST VIEWPORT above was approved by Ricardo directly on 2026-10-27, so composition is pinned like the world)
+FORM: Brief-pinned world (x.ai/SpaceX mission control, unofficial; re-pinned by Ricardo 2026-10-27); no direction roll. The signature move is the lead-time bracket on the timeline ("38 min ahead of status page"), with incident bands in phase 1 and the bracket in phase 2. seed: none (skipped: no composition roll was run. Ricardo, 2026-10-27: "the Now layout is fine as is, no layout options needed")
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
