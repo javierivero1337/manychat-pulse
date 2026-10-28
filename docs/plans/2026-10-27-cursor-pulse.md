@@ -15,7 +15,7 @@
 - `status`: every 2 min, `status.cursor.com/api/v2/incidents.json`. Upserts incidents and their updates.
 - `docs`: daily, `cursor.com/llms.txt` → fetch each `.md` and upsert by content hash.
 
-*LLM:* only through the Mavi gateway (`https://gw.mavi.to`). `extract` uses route `cursor-pulse-fast` on `/v1/messages`, with one forced tool whose input schema is the Zod enrichment schema. `synthesize` uses route `cursor-pulse-best`. `embed` uses `/v1/embeddings` with a named model (`voyage-4`, 1024 dims), and the model name is stored next to each vector. One project key, `cursor-pulse-prod`, in Railway; developers get their own `cursor-pulse-dev-*` keys.
+*LLM:* only through the Mavi gateway (`https://gw.mavi.to`). `extract` uses route `cursor-pulse-fast` (Haiku 5.5: quick per-thread analysis) on `/v1/messages`, with one forced tool whose input schema is the Zod enrichment schema. `synthesize` uses route `cursor-pulse-best` (Opus 5.5: the final breakdown). `embed` uses `/v1/embeddings` with a named model (`voyage-4`, 1024 dims), and the model name is stored next to each vector. One project key, `cursor-pulse-prod`, in Railway; developers get their own `cursor-pulse-dev-*` keys.
 
 *Pipeline:* thread in → enrich (fast extraction + embedding) → cluster (nearest open cluster above a threshold, otherwise a new one) → module read models (SQL/vector queries) → synth per cluster on material change (debounced to 30 min per cluster, global `SYNTH_MAX_PER_HOUR`). Every step is idempotent and keyed by thread id plus `prompt_version`.
 
@@ -212,9 +212,9 @@ Deploy
 - `extract` calls `@anthropic-ai/sdk` with `baseURL = gatewayUrl`, `apiKey = gatewayKey`, `model = routeFast`, one tool named `toolName` whose `input_schema` is the JSON Schema of `schema` (`z.toJSONSchema`), `tool_choice` forced to that tool, `max_tokens` 1024. The tool input is parsed with `schema`, and a parse failure throws `LlmError` kind `schema`.
 - `embed` calls `openai` embeddings with `baseURL = gatewayUrl + "/v1"`, `model = embedModel`, in batches of at most 64 inputs, and returns `Float32Array`s. A dimension mismatch against `embedDims` throws `LlmError` kind `schema`.
 - An HTTP 4xx or 5xx becomes `LlmError` kind `http`, with the status in the message. Connection failures become `network`.
-- Live check: before writing tests, call the real gateway once with a dev key to confirm forced tool use works on `cursor-pulse-fast` (route created in Task 13; until then use `cheap`) and that `voyage-4` is listed in prod. If forced tool use is refused, switch `extract` to `/v1/chat/completions` with `response_format: json_schema` and note it in this doc.
-**Tests** (file `test/llm.test.ts`, against a local Fastify stub of the gateway): `extract returns parsed tool input`, `extract schema mismatch → LlmError schema`, `embed batches 130 into 3 calls`, `embed dim mismatch`, `500 → LlmError http`.
-**Verify:** `npx vitest run test/llm.test.ts` → 5 passed.
+- Live check (done 2026-10-27 with key 65 `cursor-pulse-dev-ricardo`, Keychain service `mavi-gateway`): forced tool use works on route `fast` (answered by claude-haiku-5-5) and `voyage-4` returns 1024 dims. **Gotcha:** the gateway returned the tool input wrapped as `{ "input": "<JSON string>" }`. `extract` must accept both shapes: when the block input is an object whose only key is `input` with a string value, JSON.parse that string and then validate; otherwise validate the object. Test `extract unwraps stringified input` covers it. Until Task 13 creates `cursor-pulse-fast`, dev uses `ROUTE_FAST=fast`.
+**Tests** (file `test/llm.test.ts`, against a local Fastify stub of the gateway): `extract returns parsed tool input`, `extract schema mismatch → LlmError schema`, `embed batches 130 into 3 calls`, `embed dim mismatch`, `500 → LlmError http`, `extract unwraps stringified input`.
+**Verify:** `npx vitest run test/llm.test.ts` → 6 passed.
 
 ### Task 7: Enrichment · `native`
 
@@ -308,14 +308,14 @@ Deploy
 
 ### Task 13: Docker, CI, gateway routes, repo, Railway · `native`
 
-**Files:** Create `Dockerfile`, `.dockerignore`, `railway.json`, `.github/workflows/ci.yml` · Modify `README.md` (deploy and dev-key sections) · Modify `Sites/mavi/mavi-gateway/config/routes.yaml` (add `cursor-pulse-fast` with the same candidates as `cheap`, and `cursor-pulse-best` with the same candidates as `mavichat-pro`, in the apps section)
+**Files:** Create `Dockerfile`, `.dockerignore`, `railway.json`, `.github/workflows/ci.yml` · Modify `README.md` (deploy and dev-key sections) · Modify the live gateway's `routes.yaml` (host `mavi-ai`, `~/gw.mavi.to/current/config/routes.yaml`, which is NOT the copy on host `mavi`): in the apps section, add `cursor-pulse-fast` with the same candidates as tier `fast` (Haiku 5.5, per-thread analysis) and `cursor-pulse-best` with the same candidates as tier `best` (Opus 5.5, final breakdown and synthesis). Ricardo's rule: Haiku for quick analysis, Opus for the final breakdown
 **Uses:** everything above.
 **Provides:** a live deploy.
 **Behavior:**
 - `docker build .` then `docker run -e WORKER=off -p 3000:3000` serves `/api/health` 200 and the SPA.
 - CI runs `npm ci`, `npm --prefix web ci`, `npm run typecheck`, `npm test`, `npm run build` on PRs and on pushes to `main`.
 - Outward steps, each asked for first with the question tool:
-  1. Gateway: commit and push the route change to mavi-gateway (fetch first), deploy, create key `cursor-pulse-prod` (project `cursor-pulse`) and one dev key per developer.
+  1. Gateway on `mavi-ai`: add the two routes (back up routes.yaml first, as the existing `.bak-*` files do), reload, and create key `cursor-pulse-prod` (`pnpm -s cli keys create cursor-pulse-prod --project cursor-pulse` in `~/gw.mavi.to/current`) plus `cursor-pulse-dev-javier`. Ricardo's dev key already exists (id 65).
   2. `gh repo create aibuildersmx/cursor-pulse --private`, push `main`, protect `main` (PR required, `ci` check required, no force push).
   3. Railway: create project `cursor-pulse` in the aibuildersmx workspace, connect the GitHub repo with auto-deploy on `main`, add a volume at `/data`, set env vars, generate a domain, invite Javier.
 - After the first deploy: `/api/health` shows forum and status `last_ok_at` within 5 min, and `/usage/summary?project=cursor-pulse` on the gateway shows spend.
