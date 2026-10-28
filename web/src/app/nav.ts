@@ -28,7 +28,7 @@ export const NAV: NavItem[] = [
     blurb: "Each recurring issue checked against the help center: covered, stale, or missing, with a drafted fix.",
   },
   {
-    path: "/triage", label: "Triage", icon: ListChecks, phase: 4,
+    path: "/triage", label: "Triage", icon: ListChecks,
     blurb: "Bug reports missing a request ID, version or OS, with a reply asking for exactly what's missing.",
   },
   {
