@@ -379,6 +379,8 @@ Web (`web/src/`)
 - **`clustersNeedingSynth`:** it takes the params (`minThreads`, `activeDays`, `debounceMin`, `retryFailedMin`) and an optional `clusterId`. `synthBatch` takes an optional `clusterId` for `pulse synth --cluster N`, which also accepts a single-thread cluster.
 - **Staleness:** the web staleness check already skips sources missing from `STALE_AFTER_MS`, so `docindex` and `synth` needed no change there.
 
+- **Docs-index gate:** `synthBatch` does nothing until the docs index is complete (`docIndexReady`: chunks exist, no doc needs re-chunking, every chunk has a vector). On a fresh volume, synth would otherwise run on partial retrieval and mark covered issues as missing.
+
 **Task 6 calibration (dev db, 2026-10-27)**
 - **Docs index:** 328 docs → 4,422 chunks. It took 7 `pulse docindex` runs at 640 chunks each.
 - **Retrieval:** checked by hand before any Opus call. For all three clusters (14 Grok Bot computer frozen, 15 threads; 10 Teams trigger, 2; 47 bot titles merged, 2), the top candidates were the pages a support person would open.

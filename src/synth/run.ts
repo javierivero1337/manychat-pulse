@@ -1,6 +1,7 @@
 import { LlmError, type Llm } from "../llm/gateway.js";
 import { log } from "../logger.js";
 import { clusterThreads } from "../store/clusters.js";
+import { chunksWithoutEmbedding, docChunkCount, docsNeedingIndex } from "../store/docChunks.js";
 import { markError, markOk } from "../store/sourceState.js";
 import { clustersNeedingSynth, recordSynthCall, saveSynth, synthAttemptsSince } from "../store/synth.js";
 import { threadPosts } from "../store/threads.js";
@@ -53,6 +54,11 @@ function synthInput(db: Db, c: ClusterRow, nowMs: number): { user: string; candi
   return { user: renderClusterForSynth({ area: c.area, threadCount: c.threadCount, threads: rendered, docs: candidates }), candidates };
 }
 
+/** True once every doc is chunked and every chunk has a vector: a verdict on a half-built index would call covered issues missing. */
+export function docIndexReady(db: Db): boolean {
+  return docChunkCount(db) > 0 && docsNeedingIndex(db, 1).length === 0 && chunksWithoutEmbedding(db, 1).length === 0;
+}
+
 /**
  * Writes Opus breakdowns for the clusters that are due, within the hourly call budget. A schema failure is retried
  * once, then saved as failed. A gateway http/network error stops the batch, records no attempt for that cluster
@@ -63,6 +69,10 @@ export async function synthBatch(
   llm: Llm,
   opts: { maxPerHour: number; nowIso: string; clusterId?: number },
 ): Promise<{ ok: number; failed: number; skippedBudget: number }> {
+  if (!docIndexReady(db)) {
+    log("info", "synth waiting for the docs index");
+    return { ok: 0, failed: 0, skippedBudget: 0 };
+  }
   const nowMs = Date.parse(opts.nowIso);
   let budget = opts.maxPerHour - synthAttemptsSince(db, new Date(nowMs - HOUR_MS).toISOString());
   const due = clustersNeedingSynth(db, {

@@ -106,6 +106,17 @@ describe("synth", () => {
     expect(await synthBatch(db, llm, { maxPerHour: 1, nowIso: NOW })).toEqual({ ok: 1, failed: 0, skippedBudget: 1 });
   });
 
+  it("waits for a complete docs index", async () => {
+    const db = openDb(":memory:", DIMS);
+    cluster(db, [1, 2]);
+    const llm = fakeLlm({ dims: DIMS, synthesize: () => good });
+    expect((await synthBatch(db, llm, { maxPerHour: 20, nowIso: NOW })).ok).toBe(0);
+    upsertDoc(db, { path: "/docs/bot.md", title: "Grok Bot", section: "docs", markdown: `## Reset\n\n${"r".repeat(300)}.`, hash: "h", fetchedAt: NOW });
+    expect((await synthBatch(db, llm, { maxPerHour: 20, nowIso: NOW })).ok).toBe(0);
+    await indexDocs(db, llm, DIMS, NOW);
+    expect((await synthBatch(db, llm, { maxPerHour: 20, nowIso: NOW })).ok).toBe(1);
+  });
+
   it("gateway error stops and records nothing", async () => {
     const db = await setup();
     const id = cluster(db, [1, 2]);
