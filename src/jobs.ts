@@ -1,0 +1,29 @@
+import type { Config } from "./config.js";
+import { enrichBatch } from "./enrich/run.js";
+import type { Llm } from "./llm/gateway.js";
+import { pollDocs } from "./sources/docs.js";
+import type { Fetcher } from "./sources/fetcher.js";
+import { pollForum } from "./sources/forum.js";
+import { pollStatus } from "./sources/status.js";
+import type { Db } from "./store/types.js";
+import type { Job } from "./worker.js";
+
+export const ENRICH_LIMIT = 25;
+
+/** One fetcher (one rate-limit queue) per source, so a long docs crawl never delays a forum poll. */
+export type Fetchers = { forum: Fetcher; status: Fetcher; docs: Fetcher };
+
+export function sourceFetchers(config: Config, make: (rpm: number) => Fetcher): Fetchers {
+  return { forum: make(config.forumRpm), status: make(60), docs: make(60) };
+}
+
+/** The phase-1 jobs, in start order. Shared by the in-process worker and the `pulse` CLI. */
+export function buildJobs(db: Db, deps: { config: Config; fetchers: Fetchers; llm: Llm }): Job[] {
+  const { config, fetchers, llm } = deps;
+  return [
+    { name: "forum", everyMs: 120_000, run: () => pollForum(db, fetchers.forum, config.forumBase) },
+    { name: "status", everyMs: 120_000, run: () => pollStatus(db, fetchers.status, config.statusUrl) },
+    { name: "enrich", everyMs: 60_000, run: () => enrichBatch(db, llm, ENRICH_LIMIT, config.embedDims) },
+    { name: "docs", everyMs: 24 * 3_600_000, run: () => pollDocs(db, fetchers.docs, config.docsIndexUrl) },
+  ];
+}

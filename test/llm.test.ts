@@ -94,6 +94,13 @@ describe("gateway llm", () => {
     expect(err.message).toBe("embedding has 2 dims, expected 4");
   });
 
+  it("missing key fails only on use", async () => {
+    const llm = gatewayLlm({ gatewayUrl: "http://127.0.0.1:1", gatewayKey: "", routeFast: "fast", embedModel: "voyage-4", embedDims: DIMS });
+    const err = await llm.embed(["x"]).catch((e) => e);
+    expect(err).toBeInstanceOf(LlmError);
+    expect(err.message).toBe("GATEWAY_KEY is not set");
+  });
+
   it("500 → LlmError http", async () => {
     const s = await stub({ messages: () => ({ status: 500, body: { type: "error", error: { type: "api_error", message: "boom" } } }) });
     app = s.app;

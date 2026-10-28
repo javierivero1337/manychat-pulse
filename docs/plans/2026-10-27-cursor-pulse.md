@@ -4,7 +4,7 @@
 
 **Goal:** a public, polished support co-pilot for Cursor's forum that shows what's on fire, what the docs say about it, and who's waiting, updated every two minutes.
 
-**Why:** forum.cursor.com gets about 120 bug threads every 48 hours, and 45 of the last 119 were about Grok Bot. Staff reply fast (median first staff reply around 1h), but 6 of 30 sampled threads got no staff reply, only 11 of 119 have an accepted answer, 10 titles carry support ticket IDs (users escalating in public), and outages land as 5–15 duplicate threads that nobody links to the status page. The docs (cursor.com/llms.txt, 453 `.md` pages) are never compared against what users actually report. This is a fresh rewrite that merges `cursor-forum-insights`, `askcursordocs` and `cursor-helpcenter` (all in `aibuildersmx`, cloned in `Sites/aibuilders/_cursor-src/`) into one product, aimed at Cursor support and DevRel people.
+**Why:** forum.cursor.com gets about 120 bug threads every 48 hours, and 45 of the last 119 were about Grok Bot. Staff reply fast (median first staff reply around 1h), but 6 of 30 sampled threads got no staff reply, only 11 of 119 have an accepted answer, 10 titles carry support ticket IDs (users escalating in public), and outages land as 5–15 duplicate threads that nobody links to the status page. The docs (cursor.com/llms.txt, 328 English `.md` pages; 331 unique URLs counting 3 translated examples) are never compared against what users actually report. This is a fresh rewrite that merges `cursor-forum-insights`, `askcursordocs` and `cursor-helpcenter` (all in `aibuildersmx`, cloned in `Sites/aibuilders/_cursor-src/`) into one product, aimed at Cursor support and DevRel people.
 
 **Design:**
 
@@ -101,7 +101,8 @@ Enrich (`src/enrich/`)
 - `src/enrich/run.ts`: `enrichBatch(db, llm: Llm, limit: number, embedDims = 1024): Promise<{ ok: number; failed: number }>` · `postProcess(e: Enrichment, t: ThreadForEnrich): Enrichment`
 
 Worker
-- `src/worker.ts`: `type Job = { name: SourceName; everyMs: number; run: () => Promise<unknown> }` · `startWorker(db, jobs: Job[], clock?: { now(): number; setTimeout: typeof setTimeout }): { stop(): void }`
+- `src/worker.ts`: `type Job = { name: SourceName; everyMs: number; run: () => Promise<unknown> }` · `type Clock = { now(); setTimeout(fn, ms); clearTimeout(h) }` · `startWorker(jobs: Job[], clock?: Clock): { stop(): Promise<void> }` (stop waits for in-flight runs; amended in Task 8)
+- `src/jobs.ts`: `type Fetchers = { forum: Fetcher; status: Fetcher; docs: Fetcher }` · `sourceFetchers(config, make: (rpm) => Fetcher): Fetchers` (one rate-limit queue per source: forum `FORUM_RPM`, status and docs 60/min, so the ~6 min docs crawl never delays a forum poll) · `buildJobs(db, { config, fetchers, llm }): Job[]` · `ENRICH_LIMIT = 25`
 
 API (`src/api/`)
 - `buildServer(db: Db, opts: { webDist: string | null; now?: () => Date }): FastifyInstance`
@@ -112,7 +113,7 @@ API (`src/api/`)
 - Shared types for the web: `src/api/types.ts` (imported by `web` through the `@api/types` path alias)
 
 Entry points
-- `src/main.ts`: opens the db, builds the server, starts the worker when `config.worker === "on"`, listens on `config.port`
+- `src/main.ts` (written right after Task 9, because it needs `buildServer`): opens the db, builds the server, starts the worker when `config.worker === "on"`, listens on `config.port`
 - `src/cli.ts`: `pulse poll <forum|status|docs>` · `pulse enrich [--limit N]` (dev and ops)
 
 Web (`web/src/`)
@@ -257,6 +258,8 @@ Changes this caused (amended): `area` is now `z.enum(AREAS)` (18 values incl. "O
 - `pulse poll forum|status|docs` and `pulse enrich --limit N` run one job against `DATA_DIR` and print the result as JSON.
 **Tests** (file `test/worker.test.ts`, fake clock): `runs each job on start staggered`, `no overlap`, `backoff doubles and caps`, `backoff resets on success`, `stop clears timers`.
 **Verify:** `npx vitest run test/worker.test.ts` → 5 passed.
+
+**Result (2026-10-27):** CLI smoke against live sources from an empty `DATA_DIR`: status 50 incidents, forum 29 threads (all detail-fetched, 18 with a staff reply), docs 328 pages in 28 sections. Two bugs found and fixed: the OpenAI client threw at construction with no `GATEWAY_KEY` (now lazy, so sources run without a key, test `missing key fails only on use`), and one shared fetcher queue let the docs crawl block forum polls (now `sourceFetchers`).
 
 ### Task 9: API · `haiku`
 

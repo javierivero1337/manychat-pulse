@@ -84,14 +84,26 @@ function toLlmError(err: unknown): LlmError {
 export function gatewayLlm(
   cfg: Pick<Config, "gatewayUrl" | "gatewayKey" | "routeFast" | "embedModel" | "embedDims">,
 ): Llm {
-  const anthropic = new Anthropic({ baseURL: cfg.gatewayUrl, apiKey: cfg.gatewayKey, maxRetries: 2, timeout: 120_000 });
-  const openai = new OpenAI({ baseURL: `${cfg.gatewayUrl}/v1`, apiKey: cfg.gatewayKey, maxRetries: 2, timeout: 60_000 });
+  // Clients are created on first use, so a process without GATEWAY_KEY can still poll sources and serve the API.
+  let anthropicClient: Anthropic | undefined;
+  let openaiClient: OpenAI | undefined;
+  const requireKey = () => {
+    if (!cfg.gatewayKey) throw new LlmError("http", "GATEWAY_KEY is not set");
+  };
+  const anthropic = () => {
+    requireKey();
+    return (anthropicClient ??= new Anthropic({ baseURL: cfg.gatewayUrl, apiKey: cfg.gatewayKey, maxRetries: 2, timeout: 120_000 }));
+  };
+  const openai = () => {
+    requireKey();
+    return (openaiClient ??= new OpenAI({ baseURL: `${cfg.gatewayUrl}/v1`, apiKey: cfg.gatewayKey, maxRetries: 2, timeout: 60_000 }));
+  };
 
   return {
     async extract({ system, user, schema, toolName }) {
       let res: Anthropic.Message;
       try {
-        res = await anthropic.messages.create({
+        res = await anthropic().messages.create({
           model: cfg.routeFast,
           max_tokens: 1024,
           system,
@@ -117,7 +129,7 @@ export function gatewayLlm(
       for (let i = 0; i < texts.length; i += EMBED_BATCH) {
         let res: OpenAI.CreateEmbeddingResponse;
         try {
-          res = await openai.embeddings.create({ model: cfg.embedModel, input: texts.slice(i, i + EMBED_BATCH) });
+          res = await openai().embeddings.create({ model: cfg.embedModel, input: texts.slice(i, i + EMBED_BATCH) });
         } catch (err) {
           throw toLlmError(err);
         }
