@@ -1,6 +1,6 @@
 import type { PostView, ThreadView } from "@api/types";
 import { ArrowUpRight } from "lucide-react";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,7 +42,16 @@ function Post({ post, heading, url }: { post: PostView; heading: string; url: st
  * The thread side sheet. It opens on the row data right away and fills in the posts when they load.
  * Escape or the close button dismisses it and focus goes back to the row that opened it.
  */
-export function DetailSheet({ thread, onClose }: { thread: ThreadView | null; onClose: () => void }) {
+export function DetailSheet({
+  thread,
+  onClose,
+  extra,
+}: {
+  thread: ThreadView | null;
+  onClose: () => void;
+  /** Page-specific content under the facts, such as Triage's suggested reply. */
+  extra?: ReactNode;
+}) {
   const opener = useRef<HTMLElement | null>(null);
   if (thread && !opener.current && typeof document !== "undefined") opener.current = document.activeElement as HTMLElement | null;
   const { data, error } = useThread(thread?.id ?? null);
@@ -108,6 +117,8 @@ export function DetailSheet({ thread, onClose }: { thread: ThreadView | null; on
                   ))}
                 </dl>
               )}
+
+              {extra}
 
               {error && (
                 <p role="alert" className="text-sm text-muted-foreground">

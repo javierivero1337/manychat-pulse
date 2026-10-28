@@ -1,9 +1,10 @@
 import type { Enrichment } from "../enrich/schema.js";
 import type { Reason } from "../escalations/score.js";
-import type { IncidentRow, SourceState, Verdict } from "../store/types.js";
+import type { TriageField } from "../triage/rules.js";
+import type { ClusterKind, IncidentRow, SourceState, Verdict } from "../store/types.js";
 
-export type { Enrichment, Reason, Verdict };
-export type { SourceState, IncidentRow };
+export type { Enrichment, Reason, TriageField, Verdict };
+export type { ClusterKind, SourceState, IncidentRow };
 
 export type ThreadView = {
   id: number;
@@ -57,6 +58,7 @@ export type EscalationsView = { generatedAt: string; total: number; inOutage: nu
 
 export type ClusterView = {
   id: number;
+  kind: ClusterKind;
   title: string;
   area: string;
   threadCount: number;
@@ -71,6 +73,8 @@ export type CitedDocView = { title: string; url: string };
 
 /** A cluster's Opus breakdown. `cited` for a missing verdict lists the closest pages that fall short. */
 export type SynthView = {
+  /** Which prompt wrote it: features get "Already possible" / "Not in the docs" wording. */
+  kind: ClusterKind;
   label: string;
   summary: string;
   verdict: Verdict;
@@ -127,5 +131,46 @@ export type HealthView = {
     synthesized: number;
     synthFailed: number;
     synthLastHour: number;
+    backfilled: number;
   };
+};
+
+export type TriageThreadView = ThreadView & { missing: TriageField[]; reply: { markdown: string; cited: CitedDocView[] } };
+export type TriageView = { generatedAt: string; total: number; missingAll: number; threads: TriageThreadView[] };
+
+export type RegressionView = {
+  area: string;
+  major: number;
+  line: string;
+  previous: string | null;
+  threads: number;
+  previousThreads: number;
+  rate: number;
+  previousRate: number | null;
+  ratio: number | null;
+  flagged: boolean;
+  firstSeenAt: string;
+  samples: ThreadView[];
+};
+export type RegressionsView = { generatedAt: string; windowDays: number; flagged: number; unparsed: number; rows: RegressionView[] };
+
+export type FeatureRequestView = {
+  clusterId: number;
+  label: string;
+  labeled: boolean;
+  area: string;
+  threadCount: number;
+  likes: number;
+  recentThreads: number;
+  lastThreadAt: string;
+  verdict: "covered" | "missing" | null;
+  score: number;
+};
+export type FeatureRequestsView = {
+  generatedAt: string;
+  total: number;
+  repeated: number;
+  historyFrom: string | null;
+  backfillDone: boolean;
+  rows: FeatureRequestView[];
 };

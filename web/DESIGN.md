@@ -279,7 +279,7 @@ Radii are generous and come from one 1rem base: 2px for timeline bars and incide
 - **Draft prose:** the panel title is an h3, so markdown headings render from h4 down and never add a second h1 to the page. h4 is 1.0625rem at 600, h5/h6 0.9375rem at 600, -0.01em tracking. A heading gets 1.5em above and 0.5em below, and a heading straight after another heading gets 1.25em so a title and its first section never read as one heading.
 
 ### Navigation
-- **Style:** sidebar menu items are 32px tall with 13px radius, 14px Figtree and a 16px icon. Hover and active states use `sidebar-active`, and active is set in medium weight. Modules that haven't shipped carry a mono uppercase "soon" badge. The sidebar collapses to icons with tooltips. On mobile it is a drawer.
+- **Style:** sidebar menu items are 32px tall with 13px radius, 14px Figtree and a 16px icon. Hover and active states use `sidebar-active`, and active is set in medium weight. Modules that haven't shipped carry a mono uppercase "soon" badge (none since phase 4; the pattern stays for later modules). The sidebar collapses to icons with tooltips. On mobile it is a drawer.
 - **Wordmark:** "Cursor Forum **Pulse**" at 15px with -0.01em tracking. "Pulse" is bold, and the live dot sits beside it. No Cursor, X or SpaceX marks.
 
 ### Stat strip (signature)
@@ -300,7 +300,7 @@ It shows 48 hourly bars of new threads. Bars are Bar Grey, or Hot Rose where the
 One link per thread, with no border at rest. Hover adds a raised wash with a 22px radius. The row title sits over a one-line quiet summary, with mono meta right-aligned on desktop and a row of chips under both. A thread that hasn't been analyzed yet shows an italic quiet note in place of the summary. A plain click opens the detail sheet. A modified click opens the forum.
 
 ### Detail sheet
-It slides in from the right and is full width on phones, capped at 32rem from 640px. The ground is Popover Grey. It has a 24px-padded header (title, mono meta line, summary, chips) and a hairline under it. Below that comes a facts grid (8rem keys in quiet text). Posts are capped at 20rem with a fade mask. A pill primary button ends the sheet. Escape returns focus to the row that opened it.
+It slides in from the right and is full width on phones, capped at 32rem from 640px. The ground is Popover Grey. It has a 24px-padded header (title, mono meta line, summary, chips) and a hairline under it. Below that comes a facts grid (8rem keys in quiet text). Posts are capped at 20rem with a fade mask. A pill primary button ends the sheet. Escape returns focus to the row that opened it. A page can pass `extra` content, which sits under the facts grid and above the posts. Triage uses it for its suggested reply.
 
 ### Lead time chip
 It is a Signal chip carrying `leadTime(burst)`. It is hot with a dot when the forum was first ("40 min ahead of status page", "Ahead of status page · 1 h 12 min and counting"), and neutral when it wasn't ("On status page first · 12 min", "Never on status page").
@@ -322,6 +322,23 @@ It is a Signal chip carrying `leadTime(burst)`. It is hot with a dot when the fo
 - **Gap row:** the Thread row grammar for a recurring issue. The Opus label is the button, stretched over the row with an `::after` inset, and opens the cluster sheet. Under it sit one quiet reason line and the mono meta (area · N threads · age, right-aligned on desktop, under the reason on mobile). Last comes a row with the verdict chip, a neutral "Article drafted" chip, and the cited doc links, which stay their own targets at `z-10`. A missing verdict labels its links "Closest pages checked:", because they are what Opus compared, not proof. Stale and covered verdicts say "Cites:".
 - **Page:** the data-written h1 ("3 recurring issues" plus the warm tail "2 have no help article") with a freshness line under it. The line has a Live dot that is fresh while the synth job ran cleanly in the last 15 minutes, plus "Latest breakdown N ago". Missing and stale rows sit under "Missing or out of date". Covered rows go below a hairline headed "Covered by the docs". A quiet footnote counts issues still waiting for a breakdown.
 - **Breakdown:** the top of the cluster sheet, flat on the sheet ground under a hairline, with no card. It holds the summary in body text, the verdict chip with its reason and cited links, then a "Drafted help article" Draft panel (missing and stale only) and a "Suggested reply" Draft panel. Citations live once, in the verdict block, so the article panel carries no Cites list. Each panel ends with "Drafted by Opus from N threads and the docs. Check it before you use it." With no breakdown yet, one quiet line says when one will come.
+
+### Triage
+- **Page:** the h1 reads "N bug reports are missing details", with the warm tail "M have none of them". With none it reads "Every recent bug report has what support needs". An explanation line follows: last 7 days, no staff reply, checked for what each area needs.
+- **Rows:** plain Thread rows whose chips are only the missing fields, all warm: "Needs request ID", "Needs version", "Needs OS". The most missing come first.
+- **Sheet:** the detail sheet with a "Suggested reply" Draft panel as `extra`. The reply is a deterministic template, it cites cursor.com's bug-reporting help, and its note says "A template built from cursor.com's bug-reporting help. Copy it, check it, post it yourself."
+
+### Regressions (ratio mark, regression row, thread list sheet)
+- **Ratio mark:** two 6px bars, 8rem wide, with 2px radius, scaled to the larger rate. The newest version is on top, hot when flagged and Bar Grey otherwise. The earlier version is underneath in Bar Grey. With no earlier version, the lower bar is a dashed Bar Grey outline. It is decorative (`aria-hidden`), because the rates are always written out. It hides below 768px.
+- **Regression row:** the GapRow grammar. The area is the stretched button. Under it sits the mono line "3.27 vs 3.26", then the rates as text ("2.1 a day vs 1.0 a day", with two decimals only under 0.1), then the ratio mark on desktop. The chips are "N× · flagged" (hot), "No earlier version to compare" (neutral) or "N× the earlier rate" (neutral), plus a neutral "N reports".
+- **Page:** the h1 reads "N versions doubled their bug rate", with a hot tail naming the first flagged row ("Agent 3.27 at 2.1×"). With none flagged it reads "No version stands out". Flagged rows sort first, then by reports. A footer under a hairline carries the honesty line ("Rates are reported threads per day, not crash rates…") and, when present, the count of versions Pulse couldn't read.
+- **Thread list sheet:** the cluster sheet's shell (width, header, stacking, Escape order) for a set of threads that isn't a cluster. Here it holds the newest line's sample reports.
+
+### Feature requests
+- **Page:** the h1 reads "N requests asked more than once", with the warm tail "the most asked N times" (the largest thread count, which isn't always rank 1). With none it reads "No request asked twice yet". While the 90-day backfill is still loading, a quiet line says how far back history reaches.
+- **Rows:** the Escalations ranked list grammar: a 3rem mono column (rank, score), then the label as a stretched button that opens the cluster sheet, the mono meta (area · threads · likes · age), and chips. The chips are the feature verdict, "Asked N times in 14 days" (warm, from 2), and "Not labeled yet" (neutral, for repeated asks without a write-up).
+- **Feature verdict words:** "Already possible" (cool, a listed page shows it) and "Not in the docs" (neutral, no dot), because a missing feature isn't a docs failure. They come from `FEATURE_VERDICT`, and `VerdictChip` takes `kind="feature"`.
+- **Cluster sheet for a feature:** the same breakdown with the feature words, no "Drafted help article" panel, and the "Suggested reply" panel kept. Feature clusters never appear on Docs gaps.
 
 ### Live dot and empty states
 - **Live dot:** an 8px Cool Jade dot with a ring that expands in 2s cycles (`cubic-bezier(0.16,1,0.3,1)`) only while data is fresh. When data is stale it becomes a still Bar Grey dot next to the real data age.

@@ -28,15 +28,15 @@ export const NAV: NavItem[] = [
     blurb: "Each recurring issue checked against the help center: covered, stale, or missing, with a drafted fix.",
   },
   {
-    path: "/triage", label: "Triage", icon: ListChecks, phase: 4,
+    path: "/triage", label: "Triage", icon: ListChecks,
     blurb: "Bug reports missing a request ID, version or OS, with a reply asking for exactly what's missing.",
   },
   {
-    path: "/regressions", label: "Regressions", icon: GitCompareArrows, phase: 4,
+    path: "/regressions", label: "Regressions", icon: GitCompareArrows,
     blurb: "Issue rates per app version against the one before, so a bad release shows up by area.",
   },
   {
-    path: "/feature-requests", label: "Feature requests", icon: Lightbulb, phase: 4,
+    path: "/feature-requests", label: "Feature requests", icon: Lightbulb,
     blurb: "Duplicate requests merged into one ask, ranked by threads, likes and recent activity.",
   },
 ];

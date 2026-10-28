@@ -87,6 +87,29 @@ export function escalationCandidates(db: Db, opts: { sinceIso: string; categoryI
   return rows.map(toRecord);
 }
 
+/** Triage candidates: enriched bug threads in `categoryIds` created at or after `sinceIso` with no staff reply, oldest first. */
+export function triageCandidates(db: Db, opts: { sinceIso: string; categoryIds: number[] }): ThreadRecord[] {
+  const cats = opts.categoryIds.map(Number).join(",") || "NULL";
+  const rows = db
+    .prepare(
+      `${RECORD_SELECT} WHERE e.status = 'ok' AND e.kind = 'bug' AND t.detail_posts_count IS NOT NULL AND t.has_staff_reply = 0
+       AND t.created_at >= ? AND t.category_id IN (${cats}) ORDER BY t.created_at ASC`,
+    )
+    .all(opts.sinceIso) as RecordRow[];
+  return rows.map(toRecord);
+}
+
+/** Enriched bug threads created at or after `sinceIso` that state an app version, oldest first. */
+export function bugsWithVersionSince(db: Db, sinceIso: string): ThreadRecord[] {
+  const rows = db
+    .prepare(
+      `${RECORD_SELECT} WHERE e.status = 'ok' AND e.kind = 'bug' AND e.app_version IS NOT NULL AND t.created_at >= ?
+       ORDER BY t.created_at ASC`,
+    )
+    .all(sinceIso) as RecordRow[];
+  return rows.map(toRecord);
+}
+
 /**
  * Detail-fetched threads with no enrichment for `promptVersion`, plus failed ones older than an hour, newest first.
  */

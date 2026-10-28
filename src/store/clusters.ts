@@ -1,5 +1,5 @@
 import { RECORD_SELECT, type RecordRow, toRecord } from "./threads.js";
-import type { ClusterRow, Db, ThreadRecord, Unclustered } from "./types.js";
+import type { ClusterKind, ClusterRow, Db, ThreadRecord, Unclustered } from "./types.js";
 
 /** vec0 returns vectors as raw float32 bytes; copy them out so the Buffer can be reused. */
 function toVector(b: Buffer): Float32Array {
@@ -19,9 +19,10 @@ function l2(a: Float32Array, b: Float32Array): number {
   return Math.sqrt(sum);
 }
 
-function toCluster(r: Record<string, unknown>): ClusterRow {
+export function toCluster(r: Record<string, unknown>): ClusterRow {
   return {
     id: r.id as number,
+    kind: r.kind as ClusterKind,
     area: r.area as string,
     createdAt: r.created_at as string,
     lastThreadAt: r.last_thread_at as string,
@@ -41,28 +42,39 @@ function writeCentroid(db: Db, clusterId: number, v: Float32Array): void {
 export function unclusteredThreads(db: Db, limit: number): Unclustered[] {
   const rows = db
     .prepare(
-      `SELECT t.id AS threadId, t.created_at AS createdAt, e.area, v.embedding
+      `SELECT t.id AS threadId, t.created_at AS createdAt, e.area, CASE WHEN e.kind = 'feature' THEN 'feature' ELSE 'issue' END AS kind, v.embedding
        FROM enrichments e JOIN threads t ON t.id = e.thread_id JOIN vec_threads v ON v.rowid = e.thread_id
        WHERE e.status = 'ok' AND NOT EXISTS (SELECT 1 FROM cluster_members m WHERE m.thread_id = e.thread_id)
        ORDER BY t.created_at ASC LIMIT ?`,
     )
-    .all(limit) as { threadId: number; createdAt: string; area: string; embedding: Buffer }[];
+    .all(limit) as { threadId: number; createdAt: string; area: string; kind: ClusterKind; embedding: Buffer }[];
   return rows.map((r) => ({ ...r, embedding: toVector(r.embedding) }));
 }
 
-/** Up to `k` open clusters nearest to `v`. Oversamples so closed clusters nearer than open ones don't crowd them out. */
-export function nearestOpenClusters(db: Db, v: Float32Array, k: number): { clusterId: number; distance: number }[] {
+/**
+ * Up to `k` joinable clusters of `kind` nearest to `v`: open issue clusters, or any feature cluster (they never
+ * close). Oversamples so nearer clusters of the other kind, or closed ones, don't crowd them out.
+ */
+export function nearestOpenClusters(
+  db: Db,
+  v: Float32Array,
+  k: number,
+  kind: ClusterKind = "issue",
+): { clusterId: number; distance: number }[] {
   const rows = db
     .prepare(
       `SELECT rowid AS clusterId, distance FROM vec_clusters WHERE embedding MATCH ? AND k = ? ORDER BY distance`,
     )
-    .all(v, k * 4) as { clusterId: number; distance: number }[];
+    .all(v, k * 8) as { clusterId: number; distance: number }[];
   if (rows.length === 0) return [];
   const open = new Set(
     (
       db
-        .prepare(`SELECT id FROM clusters WHERE status = 'open' AND id IN (${rows.map((r) => Number(r.clusterId)).join(",")})`)
-        .all() as { id: number }[]
+        .prepare(
+          `SELECT id FROM clusters WHERE kind = ? AND (status = 'open' OR kind = 'feature')
+           AND id IN (${rows.map((r) => Number(r.clusterId)).join(",")})`,
+        )
+        .all(kind) as { id: number }[]
     ).map((r) => r.id),
   );
   return rows
@@ -76,10 +88,10 @@ export function createCluster(db: Db, t: Unclustered, nowIso: string): number {
     const id = Number(
       db
         .prepare(
-          `INSERT INTO clusters (area, created_at, last_thread_at, thread_count, representative_thread_id, status)
-           VALUES (?, ?, ?, 1, ?, 'open')`,
+          `INSERT INTO clusters (kind, area, created_at, last_thread_at, thread_count, representative_thread_id, status)
+           VALUES (?, ?, ?, ?, 1, ?, 'open')`,
         )
-        .run(t.area, t.createdAt, t.createdAt, t.threadId).lastInsertRowid,
+        .run(t.kind ?? "issue", t.area, t.createdAt, t.createdAt, t.threadId).lastInsertRowid,
     );
     writeCentroid(db, id, t.embedding);
     db.prepare("INSERT INTO cluster_members (thread_id, cluster_id, distance, assigned_at) VALUES (?, ?, 0, ?)").run(
@@ -128,10 +140,39 @@ export function joinCluster(db: Db, clusterId: number, t: Unclustered, distance:
   })();
 }
 
-/** Closes open clusters whose newest thread is older than `beforeIso`. Returns how many it closed. */
+/** Closes open issue clusters whose newest thread is older than `beforeIso`; feature clusters stay open. */
 export function closeQuietClusters(db: Db, beforeIso: string): number {
-  return db.prepare("UPDATE clusters SET status = 'closed' WHERE status = 'open' AND last_thread_at < ?").run(beforeIso)
-    .changes;
+  return db
+    .prepare("UPDATE clusters SET status = 'closed' WHERE status = 'open' AND kind = 'issue' AND last_thread_at < ?")
+    .run(beforeIso).changes;
+}
+
+/** Clusters of `kind` with a thread at or after `sinceIso`, newest activity first. */
+export function clustersOfKindActiveSince(db: Db, kind: ClusterKind, sinceIso: string): ClusterRow[] {
+  return (
+    db.prepare("SELECT * FROM clusters WHERE kind = ? AND last_thread_at >= ? ORDER BY last_thread_at DESC").all(kind, sinceIso) as Record<
+      string,
+      unknown
+    >[]
+  ).map(toCluster);
+}
+
+/** Likes summed over a cluster's threads. */
+export function clusterLikes(db: Db, clusterId: number): number {
+  return (
+    db
+      .prepare("SELECT coalesce(sum(t.like_count), 0) AS n FROM cluster_members m JOIN threads t ON t.id = m.thread_id WHERE m.cluster_id = ?")
+      .get(clusterId) as { n: number }
+  ).n;
+}
+
+/** Members of a cluster created at or after `sinceIso`. */
+export function clusterThreadsSince(db: Db, clusterId: number, sinceIso: string): number {
+  return (
+    db
+      .prepare("SELECT count(*) AS n FROM cluster_members m JOIN threads t ON t.id = m.thread_id WHERE m.cluster_id = ? AND t.created_at >= ?")
+      .get(clusterId, sinceIso) as { n: number }
+  ).n;
 }
 
 /** The cluster's unit-length centroid, or null if it has none. */

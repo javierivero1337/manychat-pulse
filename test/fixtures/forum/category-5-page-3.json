@@ -1,0 +1,46 @@
+{
+ "topic_list": {
+  "more_topics_url": "/c/ideas/feature-requests/5?order=created&page=4",
+  "topics": [
+   {
+    "id": 174722,
+    "title": "Better to open grok bot cursor links in cursor app if available",
+    "slug": "better-to-open-grok-bot-cursor-links-in-cursor-app-if-available",
+    "category_id": 5,
+    "created_at": "2026-10-14T11:35:50.075Z",
+    "last_posted_at": "2026-10-14T12:34:00.872Z",
+    "posts_count": 4,
+    "like_count": 1,
+    "views": 48,
+    "has_accepted_answer": false,
+    "pinned": false
+   },
+   {
+    "id": 174716,
+    "title": "Grok Bot: let me rotate a bot's webhook URL/key after exposure",
+    "slug": "grok-bot-let-me-rotate-a-bots-webhook-url-key-after-exposure",
+    "category_id": 5,
+    "created_at": "2026-10-14T10:38:59.392Z",
+    "last_posted_at": "2026-10-14T13:19:55.034Z",
+    "posts_count": 3,
+    "like_count": 0,
+    "views": 75,
+    "has_accepted_answer": false,
+    "pinned": false
+   },
+   {
+    "id": 174709,
+    "title": "Archiving Chats",
+    "slug": "archiving-chats",
+    "category_id": 5,
+    "created_at": "2026-10-14T09:28:25.821Z",
+    "last_posted_at": "2026-10-14T11:54:53.445Z",
+    "posts_count": 2,
+    "like_count": 0,
+    "views": 41,
+    "has_accepted_answer": false,
+    "pinned": false
+   }
+  ]
+ }
+}

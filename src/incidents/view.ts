@@ -1,7 +1,7 @@
 import { toThreadView } from "../api/now.js";
 import type { BurstView, ClusterView, IncidentsView } from "../api/types.js";
 import { BURST_MIN_THREADS, BURST_WINDOW_MIN, INCIDENT_MATCH_SLACK_MIN } from "../cluster/params.js";
-import { clusterThreads, clustersActiveSince, getCluster } from "../store/clusters.js";
+import { clusterThreads, clustersOfKindActiveSince, getCluster } from "../store/clusters.js";
 import { incidentsSince } from "../store/incidents.js";
 import { threadById } from "../store/threads.js";
 import type { ClusterRow, Db, IncidentRow } from "../store/types.js";
@@ -63,7 +63,8 @@ function burstFor(
 /** Bursts of every cluster active since `sinceIso`, newest start first. */
 export function burstsWithMembers(db: Db, forumBase: string, now: Date, sinceIso: string): BurstWithMembers[] {
   const incidents = incidentsSince(db, new Date(Date.parse(sinceIso) - INCIDENT_MATCH_SLACK_MIN * MIN_MS).toISOString());
-  return clustersActiveSince(db, sinceIso)
+  // Only issue clusters burst: a run of similar feature requests is not an outage.
+  return clustersOfKindActiveSince(db, "issue", sinceIso)
     .map((c) => burstFor(db, c, sinceIso, incidents, forumBase, now))
     .filter((b): b is BurstWithMembers => b !== null)
     .sort((a, b) => b.view.startedAt.localeCompare(a.view.startedAt));
@@ -91,6 +92,7 @@ export function buildCluster(db: Db, forumBase: string, now: Date, id: number): 
   const threads = clusterThreads(db, id);
   return {
     id: c.id,
+    kind: c.kind,
     title: clusterLabel(db, c.id, threadById(db, c.representativeThreadId)?.title ?? threads[0]?.title ?? ""),
     area: c.area,
     threadCount: c.threadCount,

@@ -68,7 +68,7 @@ export type DocRow = {
   fetchedAt: string;
 };
 
-export type SourceName = "forum" | "status" | "docs" | "enrich" | "cluster" | "docindex" | "synth";
+export type SourceName = "forum" | "status" | "docs" | "enrich" | "cluster" | "docindex" | "synth" | "backfill";
 
 export type SourceState = {
   source: SourceName;
@@ -77,8 +77,11 @@ export type SourceState = {
   lastErrorAt: string | null;
 };
 
+export type ClusterKind = "issue" | "feature";
+
 export type ClusterRow = {
   id: number;
+  kind: ClusterKind;
   area: string;
   createdAt: string;
   lastThreadAt: string;
@@ -88,7 +91,14 @@ export type ClusterRow = {
 };
 
 /** An enriched thread with a vector that no cluster has claimed yet. */
-export type Unclustered = { threadId: number; createdAt: string; area: string; embedding: Float32Array };
+export type Unclustered = {
+  threadId: number;
+  createdAt: string;
+  area: string;
+  embedding: Float32Array;
+  /** From the enrichment: feature threads only cluster with feature threads. Defaults to "issue". */
+  kind?: ClusterKind;
+};
 
 export type DocChunk = { id: number; path: string; ord: number; heading: string; text: string; docHash: string };
 

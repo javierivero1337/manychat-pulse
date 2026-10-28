@@ -4,6 +4,8 @@ import { existsSync } from "node:fs";
 import { clusterCounts } from "../store/clusters.js";
 import { docChunkCount } from "../store/docChunks.js";
 import { docCount } from "../store/docs.js";
+import { backfilledCount } from "../store/backfill.js";
+import { FEATURE_CATEGORY_ID } from "../features/params.js";
 import { synthAttemptsSince, synthCounts } from "../store/synth.js";
 import { getSourceStates } from "../store/sourceState.js";
 import { recentThreads, threadById, threadPosts } from "../store/threads.js";
@@ -11,6 +13,9 @@ import type { Db } from "../store/types.js";
 import { buildEscalations } from "../escalations/view.js";
 import { buildCluster, buildIncidents } from "../incidents/view.js";
 import { buildDocsGaps } from "../synth/view.js";
+import { buildTriage } from "../triage/view.js";
+import { buildRegressions } from "../regressions/view.js";
+import { buildFeatureRequests } from "../features/view.js";
 import { buildNow, toThreadView } from "./now.js";
 import type { HealthView, PostView, ThreadDetailView } from "./types.js";
 
@@ -44,6 +49,7 @@ export function buildServer(
       incidents: count("SELECT count(*) AS n FROM incidents"),
       ...clusterCounts(db),
       ...synthCounts(db),
+      backfilled: backfilledCount(db, FEATURE_CATEGORY_ID, new Date(now().getTime() - 7 * 86_400_000).toISOString()),
       synthLastHour: synthAttemptsSince(db, new Date(now().getTime() - 3_600_000).toISOString()),
     },
   }));
@@ -84,6 +90,12 @@ export function buildServer(
   });
 
   app.get("/api/incidents", async () => buildIncidents(db, opts.forumBase, now()));
+
+  app.get("/api/triage", async () => buildTriage(db, opts.forumBase, now()));
+
+  app.get("/api/regressions", async () => buildRegressions(db, opts.forumBase, now()));
+
+  app.get("/api/feature-requests", async () => buildFeatureRequests(db, opts.forumBase, now()));
 
   app.get("/api/docs-gaps", async () => buildDocsGaps(db, now()));
 

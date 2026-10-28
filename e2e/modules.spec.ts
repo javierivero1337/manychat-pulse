@@ -68,3 +68,56 @@ test("docs gaps: open issue, copy draft, escape back", async ({ page, context })
   await expect(sheet).toBeHidden();
   await expect(row).toBeFocused();
 });
+
+test("triage: open, copy reply, escape back", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/triage");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("missing details");
+  const row = page.getByRole("link", { name: /Grok Bot computer frozen for 26\+ hours/ });
+  await expect(page.getByRole("listitem").filter({ has: row }).getByText("Needs version")).toBeVisible();
+  await tabTo(page, row);
+  await page.keyboard.press("Enter");
+
+  const sheet = page.getByRole("dialog", { name: /Grok Bot computer frozen/ });
+  const reply = sheet.getByRole("region", { name: "Suggested reply" });
+  await expect(reply).toContainText("App version");
+  await tabTo(page, reply.getByRole("button", { name: "Copy draft" }));
+  await page.keyboard.press("Enter");
+  await expect(reply.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("Thanks for the report");
+
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(row).toBeFocused();
+});
+
+test("regressions: flagged row opens its threads", async ({ page }) => {
+  await page.goto("/regressions");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("1 version doubled its bug rate");
+  const row = page.getByRole("listitem").filter({ hasText: "3.27 vs 3.26" });
+  await expect(row.getByText(/× · flagged/)).toBeVisible();
+  const open = row.getByRole("button", { name: "Agent" });
+  await tabTo(page, open);
+  await page.keyboard.press("Enter");
+
+  const sheet = page.getByRole("dialog", { name: "Agent 3.27" });
+  await expect(sheet.getByRole("link", { name: /Agent stops mid-edit on 3\.27/ })).toHaveCount(4);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(open).toBeFocused();
+});
+
+test("feature requests: open ask shows feature breakdown", async ({ page }) => {
+  await page.goto("/feature-requests");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("1 request asked more than once");
+  const ask = page.getByRole("button", { name: "Beta release channels for plugins" });
+  await tabTo(page, ask);
+  await page.keyboard.press("Enter");
+
+  const sheet = page.getByRole("dialog", { name: "Beta release channels for plugins" });
+  await expect(sheet.getByText("Already possible")).toBeVisible();
+  await expect(sheet.getByRole("region", { name: "Suggested reply" })).toBeVisible();
+  await expect(sheet.getByRole("region", { name: "Drafted help article" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(ask).toBeFocused();
+});

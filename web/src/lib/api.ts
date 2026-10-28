@@ -1,4 +1,15 @@
-import type { ClusterView, DocsGapsView, EscalationsView, IncidentsView, NowView, SourceState, ThreadDetailView } from "@api/types";
+import type {
+  ClusterView,
+  DocsGapsView,
+  EscalationsView,
+  FeatureRequestsView,
+  IncidentsView,
+  NowView,
+  SourceState,
+  RegressionsView,
+  ThreadDetailView,
+  TriageView,
+} from "@api/types";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export class ApiError extends Error {
@@ -25,6 +36,9 @@ export const getNow = (signal?: AbortSignal) => getJson<NowView>("/api/now", sig
 export const getThread = (id: number, signal?: AbortSignal) => getJson<ThreadDetailView>(`/api/threads/${id}`, signal);
 export const getIncidents = (signal?: AbortSignal) => getJson<IncidentsView>("/api/incidents", signal);
 export const getEscalations = (signal?: AbortSignal) => getJson<EscalationsView>("/api/escalations", signal);
+export const getFeatureRequests = (signal?: AbortSignal) => getJson<FeatureRequestsView>("/api/feature-requests", signal);
+export const getRegressions = (signal?: AbortSignal) => getJson<RegressionsView>("/api/regressions", signal);
+export const getTriage = (signal?: AbortSignal) => getJson<TriageView>("/api/triage", signal);
 export const getDocsGaps = (signal?: AbortSignal) => getJson<DocsGapsView>("/api/docs-gaps", signal);
 export const getCluster = (id: number, signal?: AbortSignal) => getJson<ClusterView>(`/api/clusters/${id}`, signal);
 
@@ -119,6 +133,9 @@ function usePoll<T>(get: (signal: AbortSignal) => Promise<T>, intervalMs: number
 export const useNow = (intervalMs = POLL_MS): NowState => usePoll(getNow, intervalMs);
 export const useIncidents = (intervalMs = POLL_MS) => usePoll(getIncidents, intervalMs);
 export const useEscalations = (intervalMs = POLL_MS) => usePoll(getEscalations, intervalMs);
+export const useFeatureRequests = (intervalMs = POLL_MS) => usePoll(getFeatureRequests, intervalMs);
+export const useRegressions = (intervalMs = POLL_MS) => usePoll(getRegressions, intervalMs);
+export const useTriage = (intervalMs = POLL_MS) => usePoll(getTriage, intervalMs);
 export const useDocsGaps = (intervalMs = POLL_MS) => usePoll(getDocsGaps, intervalMs);
 
 /** One cluster for the cluster sheet; `id` null means closed. */

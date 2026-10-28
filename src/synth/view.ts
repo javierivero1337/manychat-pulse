@@ -1,8 +1,8 @@
 import type { CitedDocView, DocsGapsView, DocsGapView, SynthView } from "../api/types.js";
-import { clustersActiveSince } from "../store/clusters.js";
+import { clustersOfKindActiveSince } from "../store/clusters.js";
 import { getSourceStates } from "../store/sourceState.js";
 import { getSynth } from "../store/synth.js";
-import type { ClusterRow, Db, Verdict } from "../store/types.js";
+import type { ClusterKind, ClusterRow, Db, Verdict } from "../store/types.js";
 import { SYNTH_ACTIVE_DAYS, SYNTH_MIN_THREADS } from "./params.js";
 import { docUrl } from "./retrieve.js";
 
@@ -17,11 +17,17 @@ function cited(db: Db, paths: string[]): CitedDocView[] {
   });
 }
 
+function kindOf(db: Db, clusterId: number): ClusterKind {
+  const r = db.prepare("SELECT kind FROM clusters WHERE id = ?").get(clusterId) as { kind: ClusterKind } | undefined;
+  return r?.kind ?? "issue";
+}
+
 /** The cluster's Opus breakdown, or null unless one succeeded. Cited docs no longer in the docs table are skipped. */
 export function synthView(db: Db, clusterId: number): SynthView | null {
   const s = getSynth(db, clusterId);
   if (!s || s.status !== "ok" || !s.label || !s.verdict) return null;
   return {
+    kind: kindOf(db, clusterId),
     label: s.label,
     summary: s.summary ?? "",
     verdict: s.verdict,
@@ -46,10 +52,10 @@ function gapScore(c: ClusterRow, nowMs: number): number {
   return Math.round(c.threadCount * 0.5 ** (days / 7) * 100) / 100;
 }
 
-/** The /docs-gaps page: every recently active cluster with a breakdown, missing first, then stale, then covered. */
+/** The /docs-gaps page: every recently active issue cluster (a missing feature is not a docs gap) with a breakdown, missing first, then stale, then covered. */
 export function buildDocsGaps(db: Db, now: Date): DocsGapsView {
   const nowMs = now.getTime();
-  const active = clustersActiveSince(db, new Date(nowMs - SYNTH_ACTIVE_DAYS * DAY_MS).toISOString());
+  const active = clustersOfKindActiveSince(db, "issue", new Date(nowMs - SYNTH_ACTIVE_DAYS * DAY_MS).toISOString());
   const counts = { missing: 0, stale: 0, covered: 0, pending: 0 };
   const gaps: DocsGapView[] = [];
   for (const c of active) {

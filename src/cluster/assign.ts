@@ -4,8 +4,8 @@ import { markError, markOk } from "../store/sourceState.js";
 import type { Db } from "../store/types.js";
 
 /**
- * One clustering pass: close clusters that went quiet, then give each unclustered thread (oldest first) to the
- * nearest open cluster within `maxDistance`, or found a new cluster with it. Threads later in the batch see clusters
+ * One clustering pass: close issue clusters that went quiet, then give each unclustered thread (oldest first) to the
+ * nearest joinable cluster of its own kind within `maxDistance`, or found a new cluster with it. Threads later in the batch see clusters
  * founded earlier in it. No LLM: it only reads the vectors enrichment already stored.
  */
 export function assignClusters(
@@ -17,7 +17,7 @@ export function assignClusters(
     let assigned = 0;
     let created = 0;
     for (const t of unclusteredThreads(db, opts.limit)) {
-      const [near] = nearestOpenClusters(db, t.embedding, 1);
+      const [near] = nearestOpenClusters(db, t.embedding, 1, t.kind ?? "issue");
       if (near && near.distance <= opts.maxDistance) joinCluster(db, near.clusterId, t, near.distance, opts.nowIso);
       else {
         createCluster(db, t, opts.nowIso);

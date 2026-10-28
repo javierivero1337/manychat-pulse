@@ -1,4 +1,4 @@
-import type { BurstView, ClusterView, DocsGapView, IncidentRow, ThreadView } from "@api/types";
+import type { BurstView, ClusterView, DocsGapView, IncidentRow, RegressionView, ThreadView } from "@api/types";
 
 // Sample data for /design only. Titles echo the kind of threads the forum gets; numbers are illustrative.
 const HOUR_MS = 3_600_000;
@@ -164,9 +164,10 @@ export const SAMPLE_GAPS: DocsGapView[] = [
 ];
 
 export const SAMPLE_CLUSTER: ClusterView = {
-  id: 1, title: SAMPLE_GAPS[0]!.label, area: "Grok Bot", threadCount: 15, createdAt: SAMPLE_INCIDENTS[0]!.createdAt,
+  id: 1, kind: "issue", title: SAMPLE_GAPS[0]!.label, area: "Grok Bot", threadCount: 15, createdAt: SAMPLE_INCIDENTS[0]!.createdAt,
   lastThreadAt: SAMPLE_GAPS[0]!.lastThreadAt, burst: null, threads: [],
   synth: {
+    kind: "issue",
     label: SAMPLE_GAPS[0]!.label,
     summary: "Since Oct 23, shared Grok Bot computers stay unusable for days: commands hang about 14 minutes or browser tools fail with a saved-credential error. Update and Reset didn't help. Staff fixed several accounts by moving them to a working computer.",
     verdict: "missing", reason: SAMPLE_GAPS[0]!.reason, cited: [RECOVERY],
@@ -174,3 +175,19 @@ export const SAMPLE_CLUSTER: ClusterView = {
     reply: SAMPLE_DRAFT, createdAt: SAMPLE_GAPS[0]!.lastThreadAt, threadCountAt: 15,
   },
 };
+
+/** Regression pairs as the Regressions page shows them: flagged, calm, and a line with nothing to compare. */
+export const SAMPLE_REGRESSIONS: RegressionView[] = [
+  {
+    area: "Agent", major: 3, line: "3.27", previous: "3.26", threads: 14, previousThreads: 9, rate: 1.4, previousRate: 0.4,
+    ratio: 3.5, flagged: true, firstSeenAt: SAMPLE_THREADS[0]!.createdAt, samples: SAMPLE_THREADS.slice(0, 2),
+  },
+  {
+    area: "Tab", major: 3, line: "3.27", previous: "3.26", threads: 4, previousThreads: 6, rate: 0.4, previousRate: 0.3,
+    ratio: 1.3, flagged: false, firstSeenAt: SAMPLE_THREADS[1]!.createdAt, samples: SAMPLE_THREADS.slice(1, 2),
+  },
+  {
+    area: "Grok Bot", major: 1, line: "1.18", previous: null, threads: 5, previousThreads: 0, rate: 0.5, previousRate: null,
+    ratio: null, flagged: false, firstSeenAt: SAMPLE_THREADS[2]!.createdAt, samples: SAMPLE_THREADS.slice(2, 3),
+  },
+];

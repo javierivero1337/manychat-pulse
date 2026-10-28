@@ -24,7 +24,7 @@ It joins three public sources nobody joins today: forum threads (enriched one by
 
 - Data: public Discourse JSON from forum.cursor.com, status.cursor.com incidents, and 328 English docs pages.
 - Updates: forum and status every 2 min, docs daily. Each thread is analyzed by Haiku; Opus writes the per-cluster breakdowns (later phases).
-- Modules: Now, Incidents, Docs gaps, Escalations, Triage, Regressions, Feature requests. Phase 1 ships Now; the others arrive phase by phase.
+- Modules: Now, Incidents, Docs gaps, Escalations, Triage, Regressions, Feature requests. All seven ship as of phase 4.
 - Drafts (replies, articles) are copy-only. The app never posts to the forum and has no login.
 
 ## Capabilities and Constraints

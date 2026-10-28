@@ -10,7 +10,7 @@ import { markEnrichFailed, saveEmbedding, saveEnrichment } from "../src/store/en
 import { assignClusters } from "../src/cluster/assign.js";
 import { createCluster, joinCluster } from "../src/store/clusters.js";
 import { saveSynth } from "../src/store/synth.js";
-import type { SynthRow, Verdict } from "../src/store/types.js";
+import type { ClusterKind, SynthRow, Verdict } from "../src/store/types.js";
 import { upsertIncident } from "../src/store/incidents.js";
 import { markOk } from "../src/store/sourceState.js";
 import { upsertPosts, upsertThread } from "../src/store/threads.js";
@@ -63,7 +63,7 @@ describe("api", () => {
     expect(res.json()).toMatchObject({
       ok: true,
       counts: { threads: 3, enriched: 1, enrichFailed: 1, docs: 2, incidents: 1 },
-      sources: [{ source: "forum", lastOkAt: NOW }, { source: "status", lastOkAt: null, lastError: null, lastErrorAt: null }, expect.anything(), expect.anything(), expect.anything(), expect.anything(), expect.anything()],
+      sources: [{ source: "forum", lastOkAt: NOW }, { source: "status", lastOkAt: null, lastError: null, lastErrorAt: null }, expect.anything(), expect.anything(), expect.anything(), expect.anything(), expect.anything(), expect.anything()],
     });
   });
 
@@ -262,7 +262,7 @@ describe("phase 2 api", () => {
 });
 
 /** A Grok Bot cluster of `n` threads (ids from `firstId`), its newest thread `ageH` hours old. */
-function seedCluster(db: Db, firstId: number, n: number, ageH = 1): number {
+function seedCluster(db: Db, firstId: number, n: number, ageH = 1, kind: ClusterKind = "issue"): number {
   let id = 0;
   for (let i = 0; i < n; i++) {
     const tid = firstId + i;
@@ -271,7 +271,7 @@ function seedCluster(db: Db, firstId: number, n: number, ageH = 1): number {
     saveEnrichment(db, tid, enrichment("Grok Bot"), "e1");
     const v = vec(0, 0);
     saveEmbedding(db, tid, v);
-    const u = { threadId: tid, createdAt: at, area: "Grok Bot", embedding: v };
+    const u = { threadId: tid, createdAt: at, area: "Grok Bot", embedding: v, kind };
     if (i === 0) id = createCluster(db, u, NOW);
     else joinCluster(db, id, u, 0, NOW);
   }
@@ -306,6 +306,19 @@ describe("phase 3 api", () => {
     expect(body.gaps[1].score).toBeCloseTo(1, 1);
   });
 
+  it("docs gaps excludes feature clusters", async () => {
+    const db = openDb(":memory:");
+    const issue = seedCluster(db, 10, 2);
+    const feature = seedCluster(db, 20, 3, 1, "feature");
+    saveSynth(db, synth(issue, "missing"));
+    saveSynth(db, synth(feature, "missing", { promptVersion: "f1", article: null }));
+    const body = (await make(db).inject({ url: "/api/docs-gaps" })).json();
+    expect(body.gaps.map((g: { clusterId: number }) => g.clusterId)).toEqual([issue]);
+    expect(body.counts).toEqual({ missing: 1, stale: 0, covered: 0, pending: 0 });
+    const detail = (await make(db).inject({ url: `/api/clusters/${feature}` })).json();
+    expect(detail).toMatchObject({ kind: "feature", synth: { kind: "feature", verdict: "missing", article: null } });
+  });
+
   it("docs gaps counts pending", async () => {
     const db = openDb(":memory:");
     const a = seedCluster(db, 10, 2);
@@ -336,5 +349,64 @@ describe("phase 3 api", () => {
     saveSynth(db, synth(b.clusterId, "missing", { label: "Grok Bot computer stops responding" }));
     const [after] = (await make(db).inject({ url: "/api/incidents" })).json().bursts;
     expect(after.title).toBe("Grok Bot computer stops responding");
+  });
+});
+
+describe("phase 4 api", () => {
+  it("triage ranks most missing first", async () => {
+    const db = openDb(":memory:");
+    const base = enrichment("Agent");
+    [
+      { id: 1, e: { ...base, appVersion: "3.27.1", os: "mac" as const }, h: 10 },
+      { id: 2, e: { ...base }, h: 3 },
+      { id: 3, e: { ...base, area: "Grok Bot" as const }, h: 6 },
+    ].forEach(({ id, e, h }) => {
+      upsertThread(db, thread(id, { createdAt: hoursAgo(h), firstStaffReplyAt: null }));
+      upsertPosts(db, [{ id: id * 10, threadId: id, postNumber: 1, author: "u", isStaff: false, createdAt: hoursAgo(h), text: "x" }]);
+      saveEnrichment(db, id, e, "e1");
+    });
+    const body = (await make(db).inject({ url: "/api/triage" })).json();
+    expect(body.threads.map((t: { id: number }) => t.id)).toEqual([2, 3, 1]);
+    expect(body).toMatchObject({ total: 3, missingAll: 2 });
+    expect(body.threads[0].missing).toEqual(["requestId", "version", "os"]);
+    expect(body.threads[0].reply.cited).toHaveLength(2);
+  });
+
+  it("regressions route", async () => {
+    const db = openDb(":memory:");
+    [5, 4, 3].forEach((h, i) => {
+      upsertThread(db, thread(500 + i, { createdAt: hoursAgo(h * 24) }));
+      saveEnrichment(db, 500 + i, { ...enrichment("Agent"), appVersion: "3.27.1" }, "e1");
+    });
+    const body = (await make(db).inject({ url: "/api/regressions" })).json();
+    expect(body).toMatchObject({ windowDays: 21, flagged: 0, unparsed: 0 });
+    expect(body.rows[0]).toMatchObject({ area: "Agent", line: "3.27", threads: 3 });
+  });
+
+  it("feature requests rank by score", async () => {
+    const db = openDb(":memory:");
+    const repeated = seedCluster(db, 10, 3, 1, "feature");
+    const old = seedCluster(db, 20, 1, 24 * 60, "feature");
+    db.prepare("UPDATE threads SET like_count = 50 WHERE id = ?").run(20);
+    const body = (await make(db).inject({ url: "/api/feature-requests" })).json();
+    expect(body.rows.map((r: { clusterId: number }) => r.clusterId)).toEqual([old, repeated]);
+    expect(body.rows.map((r: { score: number }) => r.score)).toEqual([11, 9]);
+    expect(body).toMatchObject({ total: 2, repeated: 1 });
+  });
+
+  it("unlabeled cluster uses thread title", async () => {
+    const db = openDb(":memory:");
+    const id = seedCluster(db, 10, 1, 1, "feature");
+    const body = (await make(db).inject({ url: "/api/feature-requests" })).json();
+    expect(body.rows[0]).toMatchObject({ clusterId: id, labeled: false, label: "Raw title 10!!", verdict: null });
+  });
+
+  it("issue clusters are not listed", async () => {
+    const db = openDb(":memory:");
+    seedCluster(db, 10, 2);
+    const feature = seedCluster(db, 20, 1, 1, "feature");
+    const body = (await make(db).inject({ url: "/api/feature-requests" })).json();
+    expect(body.rows.map((r: { clusterId: number }) => r.clusterId)).toEqual([feature]);
+    expect(body.total).toBe(1);
   });
 });
