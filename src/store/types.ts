@@ -1,0 +1,78 @@
+import type Database from "better-sqlite3";
+import type { Enrichment } from "../enrich/schema.js";
+
+export type Db = Database.Database;
+
+export type ThreadRow = {
+  id: number;
+  categoryId: number;
+  title: string;
+  slug: string;
+  createdAt: string;
+  lastPostedAt: string;
+  postsCount: number;
+  likeCount: number;
+  views: number;
+  hasAcceptedAnswer: boolean;
+  /** Only known after a detail fetch; list polls leave the stored value alone. */
+  firstStaffReplyAt?: string | null;
+  fetchedAt: string;
+};
+
+/** What a Discourse topic list tells us, before any detail fetch. */
+export type ListedTopic = Omit<ThreadRow, "firstStaffReplyAt" | "fetchedAt">;
+
+export type PostRow = {
+  id: number;
+  threadId: number;
+  postNumber: number;
+  author: string;
+  isStaff: boolean;
+  createdAt: string;
+  text: string;
+};
+
+export type ThreadForEnrich = {
+  id: number;
+  title: string;
+  categoryId: number;
+  posts: PostRow[];
+};
+
+/** A thread plus its enrichment, as read models consume it. The API maps it to ThreadView. */
+export type ThreadRecord = ThreadRow & {
+  firstStaffReplyAt: string | null;
+  hasStaffReply: boolean;
+  enrichment: Enrichment | null;
+};
+
+export type IncidentUpdate = { status: string; body: string; createdAt: string };
+
+export type IncidentRow = {
+  id: string;
+  name: string;
+  impact: string;
+  status: string;
+  createdAt: string;
+  resolvedAt: string | null;
+  updates: IncidentUpdate[];
+  shortlink: string;
+};
+
+export type DocRow = {
+  path: string;
+  title: string;
+  section: string;
+  markdown: string;
+  hash: string;
+  fetchedAt: string;
+};
+
+export type SourceName = "forum" | "status" | "docs" | "enrich";
+
+export type SourceState = {
+  source: SourceName;
+  lastOkAt: string | null;
+  lastError: string | null;
+  lastErrorAt: string | null;
+};

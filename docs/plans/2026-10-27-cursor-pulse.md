@@ -75,12 +75,13 @@ Config and logging
 - `src/logger.ts`: `log(level: "info"|"warn"|"error", msg: string, data?: unknown): void` (one JSON line to stdout)
 
 Store (`src/store/`)
-- `openDb(path: string): Db` (loads sqlite-vec, runs migrations) · `type Db = Database` from better-sqlite3
-- `migrate(db: Db): void` · migrations in `src/store/migrations/NNN_name.sql`
+- `openDb(path: string, embedDims = 1024): Db` (loads sqlite-vec, runs migrations) · `type Db = Database.Database` from better-sqlite3 (in `src/store/types.ts`, re-exported by `src/store/db.ts`)
+- `migrate(db: Db, embedDims = 1024): void` · migrations in `src/store/migrations.ts` (a TS array, because tsc doesn't ship .sql; amended in Task 2)
+- Row types in `src/store/types.ts`: `ThreadRow` (camelCase; `firstStaffReplyAt?: string|null` is set only by a detail fetch), `ListedTopic = Omit<ThreadRow,"firstStaffReplyAt"|"fetchedAt">`, `PostRow`, `ThreadForEnrich`, `ThreadRecord = ThreadRow & { firstStaffReplyAt: string|null; hasStaffReply: boolean; enrichment: Enrichment|null }`, `IncidentRow` (`updates: {status, body, createdAt}[]`), `DocRow`, `SourceName`, `SourceState`
 - Tables: `threads(id INTEGER PK, category_id, title, slug, created_at, last_posted_at, posts_count, like_count, views, has_accepted_answer, first_staff_reply_at NULL, fetched_at)` · `posts(id INTEGER PK, thread_id, post_number, author, is_staff, created_at, text)` · `enrichments(thread_id PK, prompt_version, kind, area, app_version NULL, os NULL, model NULL, has_request_id, ticket_ids JSON, sentiment, summary, status 'ok'|'failed', error NULL, created_at)` · `vec_threads` (vec0, `embedding float[1024]`, rowid = thread id) · `incidents(id TEXT PK, name, impact, status, created_at, resolved_at NULL, updates JSON, shortlink)` · `docs(path TEXT PK, title, section, markdown, hash, fetched_at)` · `source_state(source TEXT PK, last_ok_at NULL, last_error NULL, last_error_at NULL)`
-- `src/store/threads.ts`: `upsertThread(db, t: ThreadRow): void` · `upsertPosts(db, posts: PostRow[]): void` · `threadsNeedingDetail(db, list: ListedTopic[]): number[]` · `threadsNeedingEnrichment(db, promptVersion: string, limit: number): ThreadForEnrich[]` · `recentThreads(db, opts: { limit: number; sinceIso?: string }): ThreadView[]` · `waitingThreads(db, opts: { minHours: number; nowIso: string }): ThreadView[]`
-- `src/store/enrichments.ts`: `saveEnrichment(db, threadId: number, e: Enrichment, promptVersion: string): void` · `markEnrichFailed(db, threadId: number, promptVersion: string, error: string): void` · `saveEmbedding(db, threadId: number, v: Float32Array): void`
-- `src/store/incidents.ts`: `upsertIncident(db, i: IncidentRow): void` · `incidentsSince(db, sinceIso: string): IncidentRow[]`
+- `src/store/threads.ts`: `upsertThread(db, t: ThreadRow): void` · `upsertPosts(db, posts: PostRow[]): void` · `threadsNeedingDetail(db, list: ListedTopic[]): number[]` · `threadsNeedingEnrichment(db, promptVersion: string, limit: number, nowIso?: string): ThreadForEnrich[]` · `recentThreads(db, opts: { limit: number; sinceIso?: string }): ThreadRecord[]` · `waitingThreads(db, opts: { minHours: number; nowIso: string; limit?: number }): ThreadRecord[]` (also excludes threads with an accepted answer)
+- `src/store/enrichments.ts`: `saveEnrichment(db, threadId: number, e: Enrichment, promptVersion: string): void` · `markEnrichFailed(db, threadId: number, promptVersion: string, error: string): void` · `saveEmbedding(db, threadId: number, v: Float32Array, dims = 1024): void`
+- `src/store/incidents.ts`: `upsertIncident(db, i: IncidentRow): void` · `incidentsSince(db, sinceIso: string): IncidentRow[]` (also includes any unresolved incident)
 - `src/store/docs.ts`: `upsertDoc(db, d: DocRow): "inserted"|"updated"|"unchanged"` · `docCount(db): number`
 - `src/store/sourceState.ts`: `markOk(db, source: SourceName, atIso: string): void` · `markError(db, source: SourceName, err: string, atIso: string): void` · `getSourceStates(db): SourceState[]` · `type SourceName = "forum"|"status"|"docs"|"enrich"`
 
@@ -95,7 +96,7 @@ LLM (`src/llm/`)
 - `src/llm/fake.ts`: `fakeLlm(opts: { extract?: (user: string) => unknown; dims: number }): Llm`
 
 Enrich (`src/enrich/`)
-- `src/enrich/schema.ts`: `EnrichmentSchema` (Zod) · `type Enrichment = { kind: "bug"|"question"|"feature"|"billing"|"other"; area: string; appVersion: string|null; os: "mac"|"windows"|"linux"|"web"|"ios"|"android"|null; model: string|null; hasRequestId: boolean; ticketIds: string[]; sentiment: -2|-1|0|1|2; summary: string }` · `PROMPT_VERSION = "e1"`
+- `src/enrich/schema.ts` (created in Task 2, because the store needs the type): `EnrichmentSchema` (Zod) · `type Enrichment = { kind: "bug"|"question"|"feature"|"billing"|"other"; area: string; appVersion: string|null; os: "mac"|"windows"|"linux"|"web"|"ios"|"android"|null; model: string|null; hasRequestId: boolean; ticketIds: string[]; sentiment: -2|-1|0|1|2; summary: string }` · `PROMPT_VERSION = "e1"`
 - `src/enrich/prompt.ts`: `ENRICH_SYSTEM: string` · `renderThreadForEnrich(t: ThreadForEnrich): string`
 - `src/enrich/run.ts`: `enrichBatch(db, llm: Llm, limit: number): Promise<{ ok: number; failed: number }>`
 
