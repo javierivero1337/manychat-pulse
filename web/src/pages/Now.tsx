@@ -9,7 +9,7 @@ import { formatAgeLong } from "@/lib/format";
 import { EmptyState, leadTime, LiveDot, Stat, StatSkeleton, StatStrip, ThreadRow, ThreadRowSkeleton, Timeline, TimelineSkeleton } from "@/ui";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const SOURCE_LABEL = { forum: "Forum", status: "Status page", docs: "Docs", enrich: "Analysis", cluster: "Clustering", docindex: "Docs index", synth: "Breakdowns" } as const;
+const SOURCE_LABEL = { forum: "Forum", status: "Status page", docs: "Docs", enrich: "Analysis", cluster: "Clustering", docindex: "Docs index", synth: "Breakdowns", backfill: "History" } as const;
 
 /** Re-render on an interval so "3 min old" keeps telling the truth between polls. */
 function useClock(ms = 30_000): Date {
