@@ -21,7 +21,9 @@ export function Breakdown({ cluster }: { cluster: ClusterView }) {
       <p className="border-b px-6 py-5 text-sm text-muted-foreground">
         {cluster.threadCount < 2
           ? "No breakdown yet. Pulse writes one once a second similar thread arrives."
-          : "Breakdown pending. Pulse writes one for each recurring issue; new ones can take up to an hour."}
+          : cluster.kind === "feature"
+            ? "Write-up pending. Pulse writes one for each repeated request; new ones can take up to an hour."
+            : "Breakdown pending. Pulse writes one for each recurring issue; new ones can take up to an hour."}
       </p>
     );
   }
@@ -34,12 +36,12 @@ export function Breakdown({ cluster }: { cluster: ClusterView }) {
       <p className="max-w-[68ch] text-sm leading-relaxed">{s.summary}</p>
       <div className="flex flex-col gap-2">
         <div>
-          <VerdictChip verdict={s.verdict} />
+          <VerdictChip verdict={s.verdict} kind={s.kind} />
         </div>
         <p className="text-sm text-muted-foreground">{s.reason}</p>
         <CitedLinks cited={s.cited} verdict={s.verdict} />
       </div>
-      {s.article && <DraftPanel title="Drafted help article" markdown={s.article} note={note} />}
+      {s.kind === "issue" && s.article && <DraftPanel title="Drafted help article" markdown={s.article} note={note} />}
       <DraftPanel title="Suggested reply" markdown={s.reply} cited={s.verdict === "missing" ? [] : s.cited} note={note} />
     </section>
   );

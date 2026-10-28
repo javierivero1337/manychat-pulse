@@ -8,6 +8,7 @@ import { isLive, useNow } from "./lib/api";
 import { Design } from "./pages/Design";
 import { DocsGaps } from "./pages/DocsGaps";
 import { Escalations } from "./pages/Escalations";
+import { FeatureRequests } from "./pages/FeatureRequests";
 import { Regressions } from "./pages/Regressions";
 import { Triage } from "./pages/Triage";
 import { Incidents } from "./pages/Incidents";
@@ -22,7 +23,7 @@ function App() {
       <AppRoutes
         now={<Now state={state} />}
         design={<Design />}
-        pages={{ "/incidents": <Incidents />, "/escalations": <Escalations />, "/docs-gaps": <DocsGaps />, "/triage": <Triage />, "/regressions": <Regressions /> }}
+        pages={{ "/incidents": <Incidents />, "/escalations": <Escalations />, "/docs-gaps": <DocsGaps />, "/triage": <Triage />, "/regressions": <Regressions />, "/feature-requests": <FeatureRequests /> }}
       />
     </Shell>
   );

@@ -36,7 +36,7 @@ export const NAV: NavItem[] = [
     blurb: "Issue rates per app version against the one before, so a bad release shows up by area.",
   },
   {
-    path: "/feature-requests", label: "Feature requests", icon: Lightbulb, phase: 4,
+    path: "/feature-requests", label: "Feature requests", icon: Lightbulb,
     blurb: "Duplicate requests merged into one ask, ranked by threads, likes and recent activity.",
   },
 ];

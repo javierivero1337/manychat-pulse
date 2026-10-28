@@ -7,7 +7,7 @@ export { Stat, StatSkeleton, StatStrip } from "./Stat";
 export { ThreadRow, ThreadRowSkeleton, threadSignals } from "./ThreadRow";
 export { Timeline, TimelineSkeleton } from "./Timeline";
 export { LeadTime, leadTime } from "./LeadTime";
-export { VerdictChip, VERDICT } from "./VerdictChip";
+export { FEATURE_VERDICT, VerdictChip, VERDICT } from "./VerdictChip";
 export { GapRow } from "./GapRow";
 export { CitedLinks } from "./CitedLinks";
 export { RatioMark } from "./RatioMark";

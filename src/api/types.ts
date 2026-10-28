@@ -4,7 +4,7 @@ import type { TriageField } from "../triage/rules.js";
 import type { ClusterKind, IncidentRow, SourceState, Verdict } from "../store/types.js";
 
 export type { Enrichment, Reason, TriageField, Verdict };
-export type { SourceState, IncidentRow };
+export type { ClusterKind, SourceState, IncidentRow };
 
 export type ThreadView = {
   id: number;

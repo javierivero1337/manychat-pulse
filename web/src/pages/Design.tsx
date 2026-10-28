@@ -263,6 +263,12 @@ export function Design() {
           <VerdictChip verdict="stale" />
           <VerdictChip verdict="covered" />
         </div>
+        <Specimen state="Feature requests use their own words: already possible, or simply not in the docs.">
+          <div className="flex flex-wrap gap-1.5">
+            <VerdictChip verdict="covered" kind="feature" />
+            <VerdictChip verdict="missing" kind="feature" />
+          </div>
+        </Specimen>
         <ul className="-mx-4 mt-4 flex flex-col">
           {SAMPLE_GAPS.map((g) => (
             <GapRow key={g.clusterId} gap={g} onOpen={() => {}} now={SAMPLE_NOW} />
