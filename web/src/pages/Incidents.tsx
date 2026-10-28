@@ -1,9 +1,8 @@
-import type { BurstView, IncidentsView, ThreadView } from "@api/types";
+import type { BurstView, IncidentsView } from "@api/types";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ClusterSheet } from "@/app/ClusterSheet";
-import { DetailSheet } from "@/app/DetailSheet";
 import { usePageTitle } from "@/app/routes";
 import { useIncidents } from "@/lib/api";
 import { formatDayHour, formatHour } from "@/lib/format";
@@ -76,7 +75,6 @@ export function Incidents() {
   usePageTitle("Incidents");
   const { data, error, loading, refresh } = useIncidents();
   const [cluster, setCluster] = useState<number | null>(null);
-  const [thread, setThread] = useState<ThreadView | null>(null);
 
   if (!data && loading) return <IncidentsSkeleton />;
   if (!data) {
@@ -161,8 +159,7 @@ export function Incidents() {
         </section>
       )}
 
-      <ClusterSheet clusterId={cluster} onClose={() => setCluster(null)} onOpenThread={setThread} />
-      <DetailSheet thread={thread} onClose={() => setThread(null)} />
+      <ClusterSheet clusterId={cluster} onClose={() => setCluster(null)} />
     </div>
   );
 }
