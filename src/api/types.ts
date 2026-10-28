@@ -83,6 +83,7 @@ export type HealthView = {
     enriched: number;
     enrichFailed: number;
     docs: number;
+    docChunks: number;
     incidents: number;
     clusters: number;
     clustered: number;

@@ -9,9 +9,10 @@ import { gatewayLlm } from "./llm/gateway.js";
 import { httpFetcher, USER_AGENT } from "./sources/fetcher.js";
 import { resetClusters } from "./store/clusters.js";
 import { openDb } from "./store/db.js";
+import { indexDocs } from "./synth/docindex.js";
 
 const USAGE =
-  "usage: pulse poll <forum|status|docs> | pulse enrich [--limit N] | pulse cluster [--rebuild] | pulse cluster-report [--sample N]";
+  "usage: pulse poll <forum|status|docs> | pulse enrich [--limit N] | pulse cluster [--rebuild] | pulse cluster-report [--sample N] | pulse docindex";
 
 async function main(argv: string[]): Promise<number> {
   const [cmd, arg, ...rest] = argv;
@@ -32,6 +33,11 @@ async function main(argv: string[]): Promise<number> {
       if (!Number.isInteger(limit) || limit <= 0) return (console.error("--limit must be a positive integer"), 2);
       if (!config.gatewayKey) return (console.error("GATEWAY_KEY is not set"), 2);
       console.log(JSON.stringify(await enrichBatch(db, llm, limit, config.embedDims)));
+      return 0;
+    }
+    if (cmd === "docindex") {
+      if (!config.gatewayKey) return (console.error("GATEWAY_KEY is not set"), 2);
+      console.log(JSON.stringify(await indexDocs(db, llm, config.embedDims, new Date().toISOString())));
       return 0;
     }
     if (cmd === "cluster-report") {

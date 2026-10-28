@@ -24,7 +24,7 @@ The full spec and the phased plans live in `docs/plans/`. Phase 1 (platform + No
 - `npm test`: Vitest for the root, then the web tests.
 - `npm run typecheck`: `tsc --noEmit` for the root, then for the web.
 - `npm run e2e`: Playwright smoke tests against `npm run start` with fixtures.
-- `npm run pulse -- <command>`: CLI (`pulse poll forum|status|docs`, `pulse enrich --limit N`, `pulse cluster [--rebuild]`, `pulse cluster-report [--sample N]`).
+- `npm run pulse -- <command>`: CLI (`pulse poll forum|status|docs`, `pulse enrich --limit N`, `pulse cluster [--rebuild]`, `pulse cluster-report [--sample N]`, `pulse docindex`).
 
 ## Env
 
