@@ -28,7 +28,7 @@ test("now loads, opens and closes a thread sheet, keyboard only", async ({ page 
 
 test("375px has no horizontal scroll", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const path of ["/", "/design", "/incidents", "/escalations", "/docs-gaps"]) {
+  for (const path of ["/", "/design", "/incidents", "/escalations", "/docs-gaps", "/triage", "/regressions", "/feature-requests"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
