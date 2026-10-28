@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import type { ListFilter } from "@api/filters";
+import { useState, type ReactNode } from "react";
 import { RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -8,9 +9,11 @@ import {
   ClusterCard,
   DraftPanel,
   EmptyState,
+  FilterBar,
   GapRow,
   LeadTime,
   LiveDot,
+  NoMatches,
   RatioMark,
   SignalChip,
   Stat,
@@ -92,6 +95,17 @@ function ThemeSwitch() {
       <ToggleGroupItem value="dark" className="px-3">Dark</ToggleGroupItem>
       <ToggleGroupItem value="light" className="px-3">Light</ToggleGroupItem>
     </ToggleGroup>
+  );
+}
+
+/** A live filter bar with sample counts; changes stay on this page. */
+function FilterBarSpecimen() {
+  const [filter, setFilter] = useState<ListFilter>({ area: null, window: "7d", q: "" });
+  return (
+    <FilterBar
+      echo={{ filter, windows: ["7d", "24h"], areaCounts: { "Grok Bot": 45, Agent: 18, Tab: 9, Billing: 6, CLI: 3 } }}
+      onChange={(next) => setFilter((f) => ({ ...f, ...next }))}
+    />
   );
 }
 
@@ -209,6 +223,20 @@ export function Design() {
           <LeadTime burst={SAMPLE_BURST_AHEAD} />
           <LeadTime burst={SAMPLE_BURST_NEVER} />
           <LeadTime burst={{ ...SAMPLE_BURST_MATCHED, leadMinutes: -12 }} />
+        </div>
+      </Section>
+
+      <Section id="filter-bar" title="Filter bar" description="One filter for every list: window, search, then areas busiest first. Counts come from the server before the area filter, so each chip says what it would give.">
+        <Specimen state="Normal">
+          <FilterBarSpecimen />
+        </Specimen>
+        <div className="grid gap-10 md:grid-cols-2">
+          <Specimen state="A page with one window: no toggle">
+            <FilterBar echo={{ filter: { area: "Agent", window: "7d", q: "" }, windows: ["7d"], areaCounts: { Agent: 4, Tab: 2 } }} onChange={() => {}} />
+          </Specimen>
+          <Specimen state="Filtered to nothing">
+            <NoMatches onClear={() => {}} />
+          </Specimen>
         </div>
       </Section>
 

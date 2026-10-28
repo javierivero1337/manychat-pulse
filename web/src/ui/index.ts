@@ -11,3 +11,4 @@ export { FEATURE_VERDICT, VerdictChip, VERDICT } from "./VerdictChip";
 export { GapRow } from "./GapRow";
 export { CitedLinks } from "./CitedLinks";
 export { RatioMark } from "./RatioMark";
+export { FilterBar, NoMatches } from "./FilterBar";

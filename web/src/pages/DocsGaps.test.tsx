@@ -51,4 +51,10 @@ describe("DocsGaps", () => {
     show();
     expect(await screen.findByText("3 more issues are waiting for a breakdown.")).toBeInTheDocument();
   });
+
+  it("filtered to nothing offers to clear filters", async () => {
+    show({ ...body, filter: { area: "Agent", window: "7d", q: "mcp" }, gaps: [] });
+    expect(await screen.findByText("Nothing matches these filters")).toBeInTheDocument();
+    expect(screen.getByText(/from the last 7 days\. Opus/)).toBeInTheDocument();
+  });
 });

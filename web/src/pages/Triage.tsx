@@ -1,12 +1,14 @@
 import type { TriageField, TriageThreadView, TriageView } from "@api/types";
+import { isDefaultFilter, WINDOW_LABEL } from "@api/filters";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DetailSheet } from "@/app/DetailSheet";
 import { usePageTitle } from "@/app/routes";
+import { useListFilter } from "@/lib/filters";
 import { useTriage } from "@/lib/api";
-import { DraftPanel, EmptyState, ThreadRow, ThreadRowSkeleton } from "@/ui";
+import { DraftPanel, EmptyState, FilterBar, NoMatches, ThreadRow, ThreadRowSkeleton } from "@/ui";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -29,7 +31,8 @@ export function triageHeadline(d: TriageView): { lead: string; tail: string | nu
 
 export function Triage() {
   usePageTitle("Triage");
-  const { data, error, loading, refresh } = useTriage();
+  const [filter, setFilter, clearFilter] = useListFilter("triage");
+  const { data, error, loading, refresh } = useTriage(filter);
   const [open, setOpen] = useState<TriageThreadView | null>(null);
 
   if (!data && loading) {
@@ -74,9 +77,10 @@ export function Triage() {
           )}
         </h1>
         <p className="max-w-[68ch] text-sm text-muted-foreground">
-          Bug reports from the last 7 days with no staff reply, checked for the request ID, version and OS their area
+          Bug reports from the last {WINDOW_LABEL[data.filter.window]} with no staff reply, checked for the request ID, version and OS their area
           needs.
         </p>
+        <FilterBar echo={data} onChange={setFilter} className="pt-2" />
         {error && (
           <p role="status" className="text-sm text-heat-warm-fg">
             Couldn't refresh ({error.message}). Showing the last data that loaded.
@@ -93,9 +97,11 @@ export function Triage() {
             {data.total > data.threads.length ? `Top ${data.threads.length} of ${data.total}` : "Most missing first"}
           </p>
         </div>
-        {data.threads.length === 0 ? (
+        {data.threads.length === 0 && !isDefaultFilter(data.filter, "triage") ? (
+          <NoMatches onClear={clearFilter} />
+        ) : data.threads.length === 0 ? (
           <EmptyState title="Nothing to ask for" className="py-4">
-            <p>Every bug report from the last week without a staff reply already has the details its area needs.</p>
+            <p>Every bug report from the last {WINDOW_LABEL[data.filter.window]} without a staff reply already has the details its area needs.</p>
           </EmptyState>
         ) : (
           <ul className="-mx-4 flex flex-col">

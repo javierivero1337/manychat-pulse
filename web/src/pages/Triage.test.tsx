@@ -50,4 +50,10 @@ describe("Triage", () => {
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Every recent bug report has what support needs");
     expect(screen.getByText("Nothing to ask for")).toBeInTheDocument();
   });
+
+  it("filtered to nothing offers to clear filters", async () => {
+    show({ ...body, filter: { area: "Agent", window: "24h", q: "mcp" }, total: 0, missingAll: 0, threads: [] });
+    expect(await screen.findByText("Nothing matches these filters")).toBeInTheDocument();
+    expect(screen.queryByText("Nothing to ask for")).toBeNull();
+  });
 });

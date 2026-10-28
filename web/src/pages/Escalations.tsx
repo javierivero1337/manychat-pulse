@@ -1,12 +1,14 @@
 import type { EscalationView, EscalationsView, ThreadView } from "@api/types";
+import { isDefaultFilter, WINDOW_LABEL } from "@api/filters";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DetailSheet } from "@/app/DetailSheet";
 import { usePageTitle } from "@/app/routes";
+import { useListFilter } from "@/lib/filters";
 import { useEscalations } from "@/lib/api";
-import { EmptyState, ThreadRow, ThreadRowSkeleton } from "@/ui";
+import { EmptyState, FilterBar, NoMatches, ThreadRow, ThreadRowSkeleton } from "@/ui";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -38,7 +40,8 @@ function RankedList({ threads, start, onOpen }: { threads: EscalationView[]; sta
 
 export function Escalations() {
   usePageTitle("Escalations");
-  const { data, error, loading, refresh } = useEscalations();
+  const [filter, setFilter, clearFilter] = useListFilter("escalations");
+  const { data, error, loading, refresh } = useEscalations(filter);
   const [open, setOpen] = useState<ThreadView | null>(null);
 
   if (!data && loading) {
@@ -87,9 +90,10 @@ export function Escalations() {
           )}
         </h1>
         <p className="max-w-[68ch] text-sm text-muted-foreground">
-          Support threads from the last 7 days without an accepted answer, ranked by time without a staff reply, ticket
+          Support threads from the last {WINDOW_LABEL[data.filter.window]} without an accepted answer, ranked by time without a staff reply, ticket
           IDs, tone, replies and live outages. Each row shows the reasons it ranks where it does.
         </p>
+        <FilterBar echo={data} onChange={setFilter} className="pt-2" />
         {error && (
           <p role="status" className="text-sm text-heat-warm-fg">
             Couldn't refresh ({error.message}). Showing the last data that loaded.
@@ -106,7 +110,9 @@ export function Escalations() {
             {data.total > data.threads.length ? `Top ${data.threads.length} of ${data.total}` : "Highest first"}
           </p>
         </div>
-        {data.threads.length === 0 ? (
+        {data.threads.length === 0 && !isDefaultFilter(data.filter, "escalations") ? (
+          <NoMatches onClear={clearFilter} />
+        ) : data.threads.length === 0 ? (
           <EmptyState title="Nobody needs escalating right now" className="py-4">
             <p>Every recent support thread has a staff reply or an answer, and none is part of an outage.</p>
           </EmptyState>

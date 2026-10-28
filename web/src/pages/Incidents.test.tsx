@@ -47,4 +47,16 @@ describe("Incidents", () => {
     expect(await screen.findByRole("heading", { name: "Quiet in the forum" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: SAMPLE_INCIDENTS[1].name })).toBeInTheDocument();
   });
+
+  it("filtered to nothing offers to clear filters", async () => {
+    serve(view({ filter: { area: "Agent", window: "24h", q: "mcp" } }));
+    renderPage();
+    expect(await screen.findByText("Nothing matches these filters")).toBeInTheDocument();
+  });
+
+  it("empty default names the window", async () => {
+    serve(view({}));
+    renderPage();
+    expect(await screen.findByText("No bursts in the last 7 days")).toBeInTheDocument();
+  });
 });

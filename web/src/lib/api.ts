@@ -1,3 +1,5 @@
+import type { ListFilter } from "@api/filters";
+import { apiQuery } from "./filters";
 import type {
   ClusterView,
   DocsGapsView,
@@ -34,12 +36,13 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 export const getNow = (signal?: AbortSignal) => getJson<NowView>("/api/now", signal);
 export const getThread = (id: number, signal?: AbortSignal) => getJson<ThreadDetailView>(`/api/threads/${id}`, signal);
-export const getIncidents = (signal?: AbortSignal) => getJson<IncidentsView>("/api/incidents", signal);
-export const getEscalations = (signal?: AbortSignal) => getJson<EscalationsView>("/api/escalations", signal);
-export const getFeatureRequests = (signal?: AbortSignal) => getJson<FeatureRequestsView>("/api/feature-requests", signal);
+export const getIncidents = (signal?: AbortSignal, f?: ListFilter) => getJson<IncidentsView>(`/api/incidents${apiQuery(f)}`, signal);
+export const getEscalations = (signal?: AbortSignal, f?: ListFilter) => getJson<EscalationsView>(`/api/escalations${apiQuery(f)}`, signal);
+export const getFeatureRequests = (signal?: AbortSignal, f?: ListFilter) =>
+  getJson<FeatureRequestsView>(`/api/feature-requests${apiQuery(f)}`, signal);
 export const getRegressions = (signal?: AbortSignal) => getJson<RegressionsView>("/api/regressions", signal);
-export const getTriage = (signal?: AbortSignal) => getJson<TriageView>("/api/triage", signal);
-export const getDocsGaps = (signal?: AbortSignal) => getJson<DocsGapsView>("/api/docs-gaps", signal);
+export const getTriage = (signal?: AbortSignal, f?: ListFilter) => getJson<TriageView>(`/api/triage${apiQuery(f)}`, signal);
+export const getDocsGaps = (signal?: AbortSignal, f?: ListFilter) => getJson<DocsGapsView>(`/api/docs-gaps${apiQuery(f)}`, signal);
 export const getCluster = (id: number, signal?: AbortSignal) => getJson<ClusterView>(`/api/clusters/${id}`, signal);
 
 export const POLL_MS = 60_000;
@@ -131,12 +134,20 @@ function usePoll<T>(get: (signal: AbortSignal) => Promise<T>, intervalMs: number
 }
 
 export const useNow = (intervalMs = POLL_MS): NowState => usePoll(getNow, intervalMs);
-export const useIncidents = (intervalMs = POLL_MS) => usePoll(getIncidents, intervalMs);
-export const useEscalations = (intervalMs = POLL_MS) => usePoll(getEscalations, intervalMs);
-export const useFeatureRequests = (intervalMs = POLL_MS) => usePoll(getFeatureRequests, intervalMs);
+/** A filtered list endpoint: refetches when the filter changes, and keeps the last data on screen meanwhile. */
+function useFiltered<T>(get: (signal: AbortSignal, f?: ListFilter) => Promise<T>, f: ListFilter | undefined, intervalMs: number) {
+  const key = apiQuery(f);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` is the filter's identity
+  const bound = useCallback((signal: AbortSignal) => get(signal, f), [get, key]);
+  return usePoll(bound, intervalMs);
+}
+
+export const useIncidents = (f?: ListFilter, intervalMs = POLL_MS) => useFiltered(getIncidents, f, intervalMs);
+export const useEscalations = (f?: ListFilter, intervalMs = POLL_MS) => useFiltered(getEscalations, f, intervalMs);
+export const useFeatureRequests = (f?: ListFilter, intervalMs = POLL_MS) => useFiltered(getFeatureRequests, f, intervalMs);
 export const useRegressions = (intervalMs = POLL_MS) => usePoll(getRegressions, intervalMs);
-export const useTriage = (intervalMs = POLL_MS) => usePoll(getTriage, intervalMs);
-export const useDocsGaps = (intervalMs = POLL_MS) => usePoll(getDocsGaps, intervalMs);
+export const useTriage = (f?: ListFilter, intervalMs = POLL_MS) => useFiltered(getTriage, f, intervalMs);
+export const useDocsGaps = (f?: ListFilter, intervalMs = POLL_MS) => useFiltered(getDocsGaps, f, intervalMs);
 
 /** One cluster for the cluster sheet; `id` null means closed. */
 export function useCluster(id: number | null): { data: ClusterView | null; error: ApiError | null } {

@@ -56,4 +56,10 @@ describe("FeatureRequests", () => {
     render(<VerdictChip verdict="covered" kind="feature" />);
     expect(screen.getByText("Already possible")).toBeInTheDocument();
   });
+
+  it("filtered to nothing offers to clear filters", async () => {
+    show({ ...body, filter: { area: "Agent", window: "30d", q: "mcp" }, total: 0, rows: [] });
+    expect(await screen.findByText("Nothing matches these filters")).toBeInTheDocument();
+    expect(screen.getByText(/in the last 30 days, with duplicates/)).toBeInTheDocument();
+  });
 });
