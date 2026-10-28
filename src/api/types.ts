@@ -38,5 +38,13 @@ export type ThreadDetailView = {
 export type HealthView = {
   ok: true;
   sources: SourceState[];
-  counts: { threads: number; enriched: number; enrichFailed: number; docs: number; incidents: number };
+  counts: {
+    threads: number;
+    enriched: number;
+    enrichFailed: number;
+    docs: number;
+    incidents: number;
+    clusters: number;
+    clustered: number;
+  };
 };

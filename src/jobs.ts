@@ -1,4 +1,6 @@
 import type { Config } from "./config.js";
+import { assignClusters } from "./cluster/assign.js";
+import { CLUSTER_BATCH, CLUSTER_MAX_DISTANCE, CLUSTER_OPEN_DAYS } from "./cluster/params.js";
 import { enrichBatch } from "./enrich/run.js";
 import type { Llm } from "./llm/gateway.js";
 import { pollDocs } from "./sources/docs.js";
@@ -17,13 +19,24 @@ export function sourceFetchers(config: Config, make: (rpm: number) => Fetcher): 
   return { forum: make(config.forumRpm), status: make(60), docs: make(60) };
 }
 
-/** The phase-1 jobs, in start order. Shared by the in-process worker and the `pulse` CLI. */
+/** The worker jobs, in start order. Shared by the in-process worker and the `pulse` CLI. */
 export function buildJobs(db: Db, deps: { config: Config; fetchers: Fetchers; llm: Llm }): Job[] {
   const { config, fetchers, llm } = deps;
   return [
     { name: "forum", everyMs: 120_000, run: () => pollForum(db, fetchers.forum, config.forumBase) },
     { name: "status", everyMs: 120_000, run: () => pollStatus(db, fetchers.status, config.statusUrl) },
     { name: "enrich", everyMs: 60_000, run: () => enrichBatch(db, llm, ENRICH_LIMIT, config.embedDims) },
+    {
+      name: "cluster",
+      everyMs: 60_000,
+      run: async () =>
+        assignClusters(db, {
+          limit: CLUSTER_BATCH,
+          maxDistance: CLUSTER_MAX_DISTANCE,
+          openDays: CLUSTER_OPEN_DAYS,
+          nowIso: new Date().toISOString(),
+        }),
+    },
     { name: "docs", everyMs: 24 * 3_600_000, run: () => pollDocs(db, fetchers.docs, config.docsIndexUrl) },
   ];
 }

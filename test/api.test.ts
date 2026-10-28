@@ -59,7 +59,7 @@ describe("api", () => {
     expect(res.json()).toMatchObject({
       ok: true,
       counts: { threads: 3, enriched: 1, enrichFailed: 1, docs: 2, incidents: 1 },
-      sources: [{ source: "forum", lastOkAt: NOW }, { source: "status", lastOkAt: null, lastError: null, lastErrorAt: null }, expect.anything(), expect.anything()],
+      sources: [{ source: "forum", lastOkAt: NOW }, { source: "status", lastOkAt: null, lastError: null, lastErrorAt: null }, expect.anything(), expect.anything(), expect.anything()],
     });
   });
 

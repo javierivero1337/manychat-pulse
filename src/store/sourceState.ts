@@ -1,6 +1,6 @@
 import type { Db, SourceName, SourceState } from "./types.js";
 
-const SOURCES: SourceName[] = ["forum", "status", "docs", "enrich"];
+const SOURCES: SourceName[] = ["forum", "status", "docs", "enrich", "cluster"];
 
 export function markOk(db: Db, source: SourceName, atIso: string): void {
   db.prepare(

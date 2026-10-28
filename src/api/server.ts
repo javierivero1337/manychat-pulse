@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import fastifyStatic from "@fastify/static";
 import { existsSync } from "node:fs";
+import { clusterCounts } from "../store/clusters.js";
 import { docCount } from "../store/docs.js";
 import { getSourceStates } from "../store/sourceState.js";
 import { recentThreads, threadById, threadPosts } from "../store/threads.js";
@@ -35,6 +36,7 @@ export function buildServer(
       enrichFailed: count("SELECT count(*) AS n FROM enrichments WHERE status = 'failed'"),
       docs: docCount(db),
       incidents: count("SELECT count(*) AS n FROM incidents"),
+      ...clusterCounts(db),
     },
   }));
 

@@ -1,12 +1,16 @@
 import path from "node:path";
 import { config } from "./config.js";
+import { assignClusters } from "./cluster/assign.js";
+import { CLUSTER_BATCH, CLUSTER_MAX_DISTANCE, CLUSTER_OPEN_DAYS } from "./cluster/params.js";
 import { enrichBatch } from "./enrich/run.js";
 import { buildJobs, sourceFetchers } from "./jobs.js";
 import { gatewayLlm } from "./llm/gateway.js";
 import { httpFetcher, USER_AGENT } from "./sources/fetcher.js";
+import { resetClusters } from "./store/clusters.js";
 import { openDb } from "./store/db.js";
 
-const USAGE = "usage: pulse poll <forum|status|docs> | pulse enrich [--limit N]";
+const USAGE =
+  "usage: pulse poll <forum|status|docs> | pulse enrich [--limit N] | pulse cluster [--rebuild] | pulse cluster-report [--sample N]";
 
 async function main(argv: string[]): Promise<number> {
   const [cmd, arg, ...rest] = argv;
@@ -15,7 +19,7 @@ async function main(argv: string[]): Promise<number> {
   const llm = gatewayLlm(config);
   try {
     if (cmd === "poll") {
-      const job = buildJobs(db, { config, fetchers, llm }).find((j) => j.name === arg && j.name !== "enrich");
+      const job = buildJobs(db, { config, fetchers, llm }).find((j) => j.name === arg && ["forum", "status", "docs"].includes(j.name));
       if (!job) return (console.error(USAGE), 2);
       console.log(JSON.stringify(await job.run()));
       return 0;
@@ -27,6 +31,25 @@ async function main(argv: string[]): Promise<number> {
       if (!Number.isInteger(limit) || limit <= 0) return (console.error("--limit must be a positive integer"), 2);
       if (!config.gatewayKey) return (console.error("GATEWAY_KEY is not set"), 2);
       console.log(JSON.stringify(await enrichBatch(db, llm, limit, config.embedDims)));
+      return 0;
+    }
+    if (cmd === "cluster") {
+      const pass = () =>
+        assignClusters(db, {
+          limit: CLUSTER_BATCH,
+          maxDistance: CLUSTER_MAX_DISTANCE,
+          openDays: CLUSTER_OPEN_DAYS,
+          nowIso: new Date().toISOString(),
+        });
+      if (arg !== "--rebuild") return (console.log(JSON.stringify(pass())), 0);
+      resetClusters(db);
+      const total = { assigned: 0, created: 0, closed: 0 };
+      for (let r = pass(); r.assigned > 0; r = pass()) {
+        total.assigned += r.assigned;
+        total.created += r.created;
+        total.closed += r.closed;
+      }
+      console.log(JSON.stringify(total));
       return 0;
     }
     console.error(USAGE);
