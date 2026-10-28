@@ -358,4 +358,15 @@ describe("phase 4 api", () => {
     expect(body.threads[0].missing).toEqual(["requestId", "version", "os"]);
     expect(body.threads[0].reply.cited).toHaveLength(2);
   });
+
+  it("regressions route", async () => {
+    const db = openDb(":memory:");
+    [5, 4, 3].forEach((h, i) => {
+      upsertThread(db, thread(500 + i, { createdAt: hoursAgo(h * 24) }));
+      saveEnrichment(db, 500 + i, { ...enrichment("Agent"), appVersion: "3.27.1" }, "e1");
+    });
+    const body = (await make(db).inject({ url: "/api/regressions" })).json();
+    expect(body).toMatchObject({ windowDays: 21, flagged: 0, unparsed: 0 });
+    expect(body.rows[0]).toMatchObject({ area: "Agent", line: "3.27", threads: 3 });
+  });
 });

@@ -134,3 +134,19 @@ export type HealthView = {
 
 export type TriageThreadView = ThreadView & { missing: TriageField[]; reply: { markdown: string; cited: CitedDocView[] } };
 export type TriageView = { generatedAt: string; total: number; missingAll: number; threads: TriageThreadView[] };
+
+export type RegressionView = {
+  area: string;
+  major: number;
+  line: string;
+  previous: string | null;
+  threads: number;
+  previousThreads: number;
+  rate: number;
+  previousRate: number | null;
+  ratio: number | null;
+  flagged: boolean;
+  firstSeenAt: string;
+  samples: ThreadView[];
+};
+export type RegressionsView = { generatedAt: string; windowDays: number; flagged: number; unparsed: number; rows: RegressionView[] };
