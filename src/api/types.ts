@@ -56,7 +56,7 @@ export type BurstView = {
   samples: ThreadView[];
 };
 
-export type IncidentsView = { generatedAt: string; bursts: BurstView[]; quietIncidents: IncidentRow[] };
+export type IncidentsView = { generatedAt: string; bursts: BurstView[]; quietIncidents: IncidentRow[] } & FilterEcho;
 
 export type EscalationView = ThreadView & { score: number; reasons: Reason[] };
 export type EscalationsView = { generatedAt: string; total: number; inOutage: number; threads: EscalationView[] } & FilterEcho;
@@ -110,7 +110,7 @@ export type DocsGapsView = {
   /** When the synth job last ran cleanly, and when the newest breakdown was written. */
   freshness: { synthOkAt: string | null; latestBreakdownAt: string | null };
   gaps: DocsGapView[];
-};
+} & FilterEcho;
 
 export type PostView = { postNumber: number; author: string; isStaff: boolean; createdAt: string; text: string };
 
@@ -178,4 +178,4 @@ export type FeatureRequestsView = {
   historyFrom: string | null;
   backfillDone: boolean;
   rows: FeatureRequestView[];
-};
+} & FilterEcho;

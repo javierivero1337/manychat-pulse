@@ -12,6 +12,9 @@ const body: FeatureRequestsView = {
   repeated: 7,
   historyFrom: "2026-08-02T10:00:00.000Z",
   backfillDone: true,
+  filter: { area: null, window: "90d", q: "" },
+  windows: ["90d", "30d", "14d"],
+  areaCounts: {},
   rows: [
     { clusterId: 4, label: "Per-project model defaults", labeled: true, area: "Agent", threadCount: 6, likes: 40, recentThreads: 3, lastThreadAt: recent, verdict: "missing", score: 20 },
     { clusterId: 9, label: "Raw title of a thread", labeled: false, area: "Tab", threadCount: 2, likes: 0, recentThreads: 0, lastThreadAt: recent, verdict: null, score: 2 },

@@ -1,3 +1,4 @@
+import { countAreas, matchesQuery, PAGE_WINDOWS, WINDOW_MS, type ListFilter } from "../api/filters.js";
 import { toThreadView } from "../api/now.js";
 import type { BurstView, ClusterView, IncidentsView } from "../api/types.js";
 import { BURST_MIN_THREADS, BURST_WINDOW_MIN, INCIDENT_MATCH_SLACK_MIN } from "../cluster/params.js";
@@ -74,13 +75,24 @@ export function buildBursts(db: Db, forumBase: string, now: Date, sinceIso: stri
   return burstsWithMembers(db, forumBase, now, sinceIso).map((b) => b.view);
 }
 
-/** The /incidents page: bursts of the last 7 days, and the status incidents the forum stayed quiet about. */
-export function buildIncidents(db: Db, forumBase: string, now: Date): IncidentsView {
-  const sinceIso = new Date(now.getTime() - 7 * DAY_MS).toISOString();
-  const bursts = buildBursts(db, forumBase, now, sinceIso);
-  const matched = new Set(bursts.map((b) => b.incident?.id).filter(Boolean));
+/** The /incidents page: bursts of the filter's window, and the status incidents the forum stayed quiet about. */
+export function buildIncidents(db: Db, forumBase: string, now: Date, filter: ListFilter): IncidentsView {
+  const sinceIso = new Date(now.getTime() - WINDOW_MS[filter.window]).toISOString();
+  const all = buildBursts(db, forumBase, now, sinceIso);
+  // Quiet incidents ignore area and q, so "matched" is taken over every burst, not the filtered ones.
+  const matched = new Set(all.map((b) => b.incident?.id).filter(Boolean));
   const quietIncidents = incidentsSince(db, sinceIso).filter((i) => i.createdAt >= sinceIso && !matched.has(i.id));
-  return { generatedAt: now.toISOString(), bursts, quietIncidents };
+  const byQuery = all.filter((b) => matchesQuery(filter.q, [b.title]));
+  const areaCounts = countAreas(byQuery, (b) => b.area);
+  const bursts = filter.area ? byQuery.filter((b) => b.area === filter.area) : byQuery;
+  return {
+    generatedAt: now.toISOString(),
+    bursts,
+    quietIncidents,
+    filter,
+    windows: PAGE_WINDOWS.incidents,
+    areaCounts,
+  };
 }
 
 /** One cluster with every thread, oldest first, and its burst of the last 7 days if it had one. */

@@ -90,7 +90,9 @@ export function buildServer(
     return body;
   });
 
-  app.get("/api/incidents", async () => buildIncidents(db, opts.forumBase, now()));
+  app.get("/api/incidents", async (req) =>
+    buildIncidents(db, opts.forumBase, now(), parseListFilter(req.query as Record<string, unknown>, "incidents")),
+  );
 
   app.get("/api/triage", async (req) =>
     buildTriage(db, opts.forumBase, now(), parseListFilter(req.query as Record<string, unknown>, "triage")),
@@ -98,9 +100,11 @@ export function buildServer(
 
   app.get("/api/regressions", async () => buildRegressions(db, opts.forumBase, now()));
 
-  app.get("/api/feature-requests", async () => buildFeatureRequests(db, opts.forumBase, now()));
+  app.get("/api/feature-requests", async (req) =>
+    buildFeatureRequests(db, opts.forumBase, now(), parseListFilter(req.query as Record<string, unknown>, "feature-requests")),
+  );
 
-  app.get("/api/docs-gaps", async () => buildDocsGaps(db, now()));
+  app.get("/api/docs-gaps", async (req) => buildDocsGaps(db, now(), parseListFilter(req.query as Record<string, unknown>, "docs-gaps")));
 
   app.get("/api/escalations", async (req) =>
     buildEscalations(db, opts.forumBase, now(), 50, parseListFilter(req.query as Record<string, unknown>, "escalations")),

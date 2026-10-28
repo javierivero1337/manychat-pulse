@@ -9,7 +9,10 @@ function serve(body: IncidentsView) {
   vi.stubGlobal("fetch", async () => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } }));
 }
 
-const view = (over: Partial<IncidentsView>): IncidentsView => ({ generatedAt: new Date().toISOString(), bursts: [], quietIncidents: [], ...over });
+const view = (over: Partial<IncidentsView>): IncidentsView => ({
+  generatedAt: new Date().toISOString(), bursts: [], quietIncidents: [],
+  filter: { area: null, window: "7d", q: "" }, windows: ["7d", "24h"], areaCounts: {}, ...over,
+});
 
 function renderPage() {
   return render(
