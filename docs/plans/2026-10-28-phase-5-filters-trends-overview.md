@@ -300,3 +300,32 @@ Web
 - **Outward, asked first:** merge `phase-5` to `main` and push. On prod, watch `backfill` move through categories 6, 8, 17 and 21, and `/api/trends` gain a last week.
 **Tests** (`e2e/modules.spec.ts`): the three above.
 **Verify:** `npm test` passes; `npm run build && npm run e2e` → 11 passed
+
+## As built (2026-10-28)
+
+**Who built what**
+- Haiku: Task 1 (filters), Task 2 (filters on Escalations and Triage; it reported BLOCKED on the web fixtures, which were then fixed natively), Task 3 (Incidents, Docs gaps, Feature requests), Task 4 (backfill targets), Task 6 (Trends read model). Every diff was reviewed and re-verified before commit.
+- Native: Tasks 5, 7, 8, 9 and 10.
+- Fixes made during review:
+  - Escalations' outage detection keeps its own fixed window, so a 24 h filter doesn't hide a live outage.
+  - Trends groups threads with `push` instead of copying each area's array.
+
+**Changes against the plan**
+- `trendsHeadline` and the Trends module line moved from Task 5 to Task 8, because Trends had no read model until Task 6.
+- `src/api/headlines.ts` imports `TREND_MIN` from `src/trends/params.ts`. That file holds constants only, so the web bundle stays zod-free. This amends the "types only" constraint.
+- Headlines for a filtered list that comes up empty say what was asked for ("No recurring Grok Bot issues matching “mcp”") instead of the unfiltered empty copy ("No recurring issues analysed yet").
+- Each page's description line names the selected window ("from the last 24 h"), and so does the Incidents empty title.
+- Window toggle: a segmented group labelled "7D / 24H" in mono, matching the row meta ("26H"). The selected window is filled white like a selected area chip. The first build left the selected window looking the same as the others.
+- `FilterBar` takes `{ echo, onChange, className }`. Clearing lives in a separate `NoMatches({ onClear })`, so the bar itself has no `onClear` prop.
+- `/api/now` modules carry chip words in the web (`ModuleIndex`): Forum first, Outage, No help article / Docs out of date, Missing details, Regressed, Repeated, Rising.
+
+**Trends honesty**
+- `historyFrom`: until every support target in `BACKFILL_TARGETS` (6, 8, 17, 21) is done, it is the oldest support thread inside the 14-day window, so the page says "Comparing from <date>". Once they are done, it is the all-time minimum and the line goes away. The first build used the all-time minimum from the start. On dev, an old 2023 thread hid the note while last week was nearly empty.
+- When the week before has fewer than `TREND_MIN` threads, the headline gives counts ("Grok Bot up from 1 to 26") and the row drops the percentage. On dev's partial data the first build read "Grok Bot up 2500%".
+
+**Other fixes**
+- The Timeline's lead-time label (phase 2) ran 14 px past the edge at 375 on real data ("5 h 44 min ahead of status page"). A flex row with a shrinking spacer now keeps it anchored at the bracket while it fits and slides it back inside when it doesn't.
+
+**Verify**
+- `npm test`: 166 + 46 passed. `npm run typecheck`: clean. `npm run build && npm run e2e`: 11 passed.
+- Captures are in `web/.impeccable/review/p5/`.
