@@ -34,37 +34,40 @@ export function TrendRow({
   row,
   onOpen,
   onCluster,
+  labelled = false,
 }: {
   row: TrendAreaView;
   onOpen: (r: TrendAreaView) => void;
   onCluster: (id: number) => void;
+  labelled?: boolean;
 }) {
   const s = STATUS[row.status];
   const pct = row.lastWeek >= MIN_FOR_PCT ? change(row.changePct) : null;
   return (
-    <li className="relative grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-2.5 rounded-xl px-4 py-3.5 transition-colors hover:bg-accent/70 has-[button:focus-visible]:bg-accent/70 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-center">
-      <div className="min-w-0">
-        <h3 className="text-[0.9375rem] font-medium">
-          <button
-            type="button"
-            onClick={() => onOpen(row)}
-            className="text-left outline-offset-4 after:absolute after:inset-0 after:rounded-xl after:content-['']"
-          >
-            {row.area}
-          </button>
-        </h3>
-        <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">
-          <span className="text-foreground">{row.thisWeek}</span> vs {row.lastWeek}
+    <li className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 rounded-xl px-4 py-4 transition-colors hover:bg-accent/70 has-[button:focus-visible]:bg-accent/70 md:grid-cols-[minmax(0,13rem)_9rem_9.5rem_auto]">
+      <h3 className="col-span-2 text-[0.9375rem] font-medium md:col-span-1">
+        <button
+          type="button"
+          onClick={() => onOpen(row)}
+          className="text-left outline-offset-4 after:absolute after:inset-0 after:rounded-xl after:content-['']"
+        >
+          {row.area}
+        </button>
+      </h3>
+      <p className="flex items-baseline gap-2 tabular-nums">
+        <span className="text-2xl leading-none font-[450] tracking-[-0.02em]">{row.thisWeek}</span>
+        <span className="text-sm text-muted-foreground">
+          vs {row.lastWeek}
           {pct && ` · ${pct}`}
-          <span className="sr-only"> threads, this week against the week before</span>
-        </p>
-      </div>
-      <SignalChip tone={s.tone} dot={s.tone !== "neutral"} className="justify-self-start md:justify-self-end">
+        </span>
+        <span className="sr-only"> threads, this week against the week before</span>
+      </p>
+      <DailyBars daily={row.daily} status={row.status} labelled={labelled} className="justify-self-end md:justify-self-start" />
+      <SignalChip tone={s.tone} dot={s.tone !== "neutral"} className="col-span-2 justify-self-start md:col-span-1">
         {s.text}
       </SignalChip>
-      <DailyBars daily={row.daily} status={row.status} />
       {row.clusters.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 md:col-span-3">
+        <div className="col-span-2 flex flex-wrap items-center gap-1.5 md:col-span-4">
           <span className="sr-only">Top issues:</span>
           {row.clusters.map((c) => (
             <button
@@ -164,8 +167,8 @@ export function Trends() {
                 {g.title}
               </h2>
               <ul className="-mx-4 flex flex-col">
-                {rows.map((r) => (
-                  <TrendRow key={r.area} row={r} onOpen={setArea} onCluster={setCluster} />
+                {rows.map((r, i) => (
+                  <TrendRow key={r.area} row={r} onOpen={setArea} onCluster={setCluster} labelled={i === 0} />
                 ))}
               </ul>
             </section>

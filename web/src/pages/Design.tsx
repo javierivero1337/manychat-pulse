@@ -240,7 +240,7 @@ export function Design() {
             <FilterBar echo={{ filter: { area: "Agent", window: "7d", q: "" }, windows: ["7d"], areaCounts: { Agent: 4, Tab: 2 } }} onChange={() => {}} />
           </Specimen>
           <Specimen state="Filtered to nothing">
-            <NoMatches onClear={() => {}} />
+            <NoMatches echo={{ filter: { area: "Agent", window: "24h", q: "mcp" }, windows: ["7d", "24h"], areaCounts: {} }} onClear={() => {}} />
           </Specimen>
         </div>
       </Section>
@@ -344,13 +344,13 @@ export function Design() {
         <div className="flex flex-wrap gap-10">
           {SAMPLE_TRENDS.map((r) => (
             <Specimen key={r.area} state={`${r.status[0]!.toUpperCase()}${r.status.slice(1)}`}>
-              <DailyBars daily={r.daily} status={r.status} />
+              <DailyBars daily={r.daily} status={r.status} labelled />
             </Specimen>
           ))}
         </div>
         <ul className="-mx-4 mt-4 flex flex-col">
-          {SAMPLE_TRENDS.map((r) => (
-            <TrendRow key={r.area} row={r} onOpen={() => {}} onCluster={() => {}} />
+          {SAMPLE_TRENDS.map((r, i) => (
+            <TrendRow key={r.area} row={r} onOpen={() => {}} onCluster={() => {}} labelled={i === 0} />
           ))}
         </ul>
       </Section>

@@ -16,10 +16,11 @@ function Probe() {
 /** The filter hook wired to the bar, echoing back what the server would. */
 function Harness({ page }: { page: FilterPage }) {
   const [filter, setFilter, clear] = useListFilter(page);
+  const echo = { filter, windows: PAGE_WINDOWS[page], areaCounts: COUNTS };
   return (
     <>
-      <FilterBar echo={{ filter, windows: PAGE_WINDOWS[page], areaCounts: COUNTS }} onChange={setFilter} />
-      <NoMatches onClear={clear} />
+      <FilterBar echo={echo} onChange={setFilter} />
+      <NoMatches echo={echo} onClear={clear} />
       <Probe />
     </>
   );
@@ -99,5 +100,13 @@ describe("FilterBar", () => {
     expect(search()).toBe("");
     expect(screen.getByRole("searchbox")).toHaveValue("");
     expect(screen.getByRole("button", { name: /All areas/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("no matches names the filter and only the ways out that exist", () => {
+    const echo = (over: object) => ({ filter: { area: null, window: "7d" as const, q: "", ...over }, windows: PAGE_WINDOWS.escalations, areaCounts: {} });
+    const { rerender } = render(<NoMatches echo={echo({ q: "zzzz" })} onClear={() => {}} />);
+    expect(screen.getByText("No titles or summaries contain “zzzz” in the last 7 days. Try other words.")).toBeInTheDocument();
+    rerender(<NoMatches echo={echo({ area: "Agent", window: "24h" })} onClear={() => {}} />);
+    expect(screen.getByText("Nothing in Agent in the last 24 h. Try all areas or the last 7 days.")).toBeInTheDocument();
   });
 });

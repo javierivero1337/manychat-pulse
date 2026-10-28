@@ -115,7 +115,7 @@ export function Incidents() {
           Bursts
         </h2>
         {data.bursts.length === 0 && !isDefaultFilter(data.filter, "incidents") ? (
-          <NoMatches onClear={clearFilter} />
+          <NoMatches echo={data} onClear={clearFilter} />
         ) : data.bursts.length === 0 ? (
           <EmptyState title={`No bursts in the last ${WINDOW_LABEL[data.filter.window]}`} className="py-4">
             <p>When 4 or more threads about one problem land within 2 hours, they show up here with their lead time on the status page.</p>

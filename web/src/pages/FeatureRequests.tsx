@@ -141,7 +141,7 @@ export function FeatureRequests() {
           </p>
         </div>
         {data.rows.length === 0 && !isDefaultFilter(data.filter, "feature-requests") ? (
-          <NoMatches onClear={clearFilter} />
+          <NoMatches echo={data} onClear={clearFilter} />
         ) : data.rows.length === 0 ? (
           <EmptyState title="No feature requests yet" className="py-4">
             <p>Requests appear here once Pulse has read the Feature requests category.</p>

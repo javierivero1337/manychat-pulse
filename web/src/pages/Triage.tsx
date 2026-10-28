@@ -90,7 +90,7 @@ export function Triage() {
           </p>
         </div>
         {data.threads.length === 0 && !isDefaultFilter(data.filter, "triage") ? (
-          <NoMatches onClear={clearFilter} />
+          <NoMatches echo={data} onClear={clearFilter} />
         ) : data.threads.length === 0 ? (
           <EmptyState title="Nothing to ask for" className="py-4">
             <p>Every bug report from the last {WINDOW_LABEL[data.filter.window]} without a staff reply already has the details its area needs.</p>

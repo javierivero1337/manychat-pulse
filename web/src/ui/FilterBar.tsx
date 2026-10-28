@@ -1,4 +1,4 @@
-import { WINDOW_LABEL, type FilterEcho, type ListFilter, type WindowKey } from "@api/filters";
+import { WINDOW_LABEL, WINDOW_MS, type FilterEcho, type ListFilter, type WindowKey } from "@api/filters";
 import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -86,7 +86,7 @@ export function FilterBar({
             ))}
           </ToggleGroup>
         )}
-        <label className="relative flex min-w-0 flex-1 items-center sm:max-w-xs">
+        <label className="relative flex min-w-0 basis-full items-center sm:max-w-xs sm:flex-1 sm:basis-auto">
           <span className="sr-only">Search titles and summaries</span>
           <Search aria-hidden strokeWidth={1.75} className="pointer-events-none absolute left-2.5 size-4 text-muted-foreground" />
           <input
@@ -127,7 +127,7 @@ export function FilterBar({
         <div
           role="group"
           aria-label="Area"
-          className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+          className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-3rem),transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none]"
         >
           <AreaChip label="All areas" count={total} pressed={filter.area === null} onClick={() => onChange({ area: null })} />
           {areas.map(([a, n]) => (
@@ -145,8 +145,22 @@ export function FilterBar({
   );
 }
 
-/** What a filtered list shows when nothing is left: say so, and offer the way back. */
-export function NoMatches({ onClear }: { onClear: () => void }) {
+const joinOr = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} or ${xs.at(-1)}`);
+
+/**
+ * What a filtered list shows when nothing is left: what was asked for, and only the ways out that exist on this page
+ * (a wider window only when there is one).
+ */
+export function NoMatches({ echo, onClear }: { echo: FilterEcho; onClear: () => void }) {
+  const { filter, windows } = echo;
+  const widest = windows.reduce((w, x) => (WINDOW_MS[x] > WINDOW_MS[w] ? x : w), filter.window);
+  const where = `${filter.area ? ` in ${filter.area}` : ""} in the last ${WINDOW_LABEL[filter.window]}`;
+  const said = filter.q ? `No titles or summaries contain “${filter.q}”${where}.` : `Nothing${where}.`;
+  const ways = [
+    filter.area && "all areas",
+    widest !== filter.window && `the last ${WINDOW_LABEL[widest]}`,
+    filter.q && "other words",
+  ].filter((w): w is string => Boolean(w));
   return (
     <EmptyState
       title="Nothing matches these filters"
@@ -157,7 +171,10 @@ export function NoMatches({ onClear }: { onClear: () => void }) {
         </Button>
       }
     >
-      <p>Try another area, a wider window, or fewer words.</p>
+      <p>
+        {said}
+        {ways.length > 0 && ` Try ${joinOr(ways)}.`}
+      </p>
     </EmptyState>
   );
 }

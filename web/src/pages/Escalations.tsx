@@ -102,7 +102,7 @@ export function Escalations() {
           </p>
         </div>
         {data.threads.length === 0 && !isDefaultFilter(data.filter, "escalations") ? (
-          <NoMatches onClear={clearFilter} />
+          <NoMatches echo={data} onClear={clearFilter} />
         ) : data.threads.length === 0 ? (
           <EmptyState title="Nobody needs escalating right now" className="py-4">
             <p>Every recent support thread has a staff reply or an answer, and none is part of an outage.</p>

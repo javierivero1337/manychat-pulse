@@ -101,7 +101,7 @@ export function DocsGaps() {
           Missing or out of date
         </h2>
         {data.gaps.length === 0 && !isDefaultFilter(data.filter, "docs-gaps") ? (
-          <NoMatches onClear={clearFilter} />
+          <NoMatches echo={data} onClear={clearFilter} />
         ) : gaps.length === 0 ? (
           <EmptyState title={data.gaps.length ? "Every analysed issue has a help page" : "Nothing analysed yet"} className="py-4">
             <p>
