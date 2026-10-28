@@ -1,4 +1,4 @@
-import type { BurstView, ClusterView, DocsGapView, IncidentRow, RegressionView, ThreadView, TrendAreaView } from "@api/types";
+import type { BurstView, ClusterView, DocsGapView, IncidentRow, RegressionView, ModuleView, ThreadView, TrendAreaView } from "@api/types";
 
 // Sample data for /design only. Titles echo the kind of threads the forum gets; numbers are illustrative.
 const HOUR_MS = 3_600_000;
@@ -225,4 +225,14 @@ export const SAMPLE_TRENDS: TrendAreaView[] = [
     clusters: [{ clusterId: 6, label: "Tab completions stop after an hour", thisWeek: 2 }],
     moreClusters: [],
   },
+];
+
+export const SAMPLE_MODULES: ModuleView[] = [
+  { path: "/incidents", label: "Incidents", headline: "2 bursts in 7 days · 1 hit the forum before the status page", tone: "hot", error: false },
+  { path: "/escalations", label: "Escalations", headline: "56 open support threads, ranked · 5 are part of an outage", tone: "hot", error: false },
+  { path: "/docs-gaps", label: "Docs gaps", headline: "12 recurring issues · 4 have no help article", tone: "warm", error: false },
+  { path: "/triage", label: "Triage", headline: "9 bug reports are missing details · 4 have none of them", tone: "warm", error: false },
+  { path: "/regressions", label: "Regressions", headline: "No version stands out", tone: "neutral", error: false },
+  { path: "/feature-requests", label: "Feature requests", headline: "7 requests asked more than once · the most asked 5 times", tone: "warm", error: false },
+  { path: "/trends", label: "Trends", headline: "Unavailable right now", tone: "neutral", error: true },
 ];

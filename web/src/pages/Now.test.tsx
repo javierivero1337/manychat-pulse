@@ -1,9 +1,9 @@
 import type { NowView } from "@api/types";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NowState } from "@/lib/api";
-import { SAMPLE_BURST_AHEAD, SAMPLE_BURST_NEVER, SAMPLE_INCIDENTS, SAMPLE_THREADS, SAMPLE_VOLUME } from "./design-samples";
+import { SAMPLE_BURST_AHEAD, SAMPLE_BURST_NEVER, SAMPLE_INCIDENTS, SAMPLE_MODULES, SAMPLE_THREADS, SAMPLE_VOLUME } from "./design-samples";
 import { headline, Now } from "./Now";
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
@@ -81,5 +81,25 @@ describe("Now", () => {
     );
     // A burst that ended long ago doesn't take the headline.
     expect(headline({ ...fixture(1), bursts: [SAMPLE_BURST_NEVER] }).lead).toBe("Grok Bot: 9 threads in the last 2 h");
+  });
+
+  it("seven module lines in nav order", () => {
+    renderNow({ ...fixture(1), modules: SAMPLE_MODULES });
+    const section = screen.getByRole("heading", { name: "Across Pulse" }).closest("section")!;
+    const links = within(section).getAllByRole("link");
+    expect(links.map((l) => l.getAttribute("href"))).toEqual([
+      "/incidents", "/escalations", "/docs-gaps", "/triage", "/regressions", "/feature-requests", "/trends",
+    ]);
+    expect(links[1]).toHaveTextContent("Escalations56 open support threads, ranked · 5 are part of an outage");
+    expect(within(links[1]!).getAllByText("Outage")).not.toHaveLength(0);
+    // Neutral modules carry no chip.
+    expect(within(links[4]!).queryByText("Regressed")).toBeNull();
+  });
+
+  it("error module text", () => {
+    renderNow({ ...fixture(1), modules: SAMPLE_MODULES });
+    const trends = screen.getByRole("link", { name: /^Trends/ });
+    expect(trends).toHaveTextContent("TrendsUnavailable right now");
+    expect(within(trends).queryByText("Rising")).toBeNull();
   });
 });

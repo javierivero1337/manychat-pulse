@@ -13,3 +13,4 @@ export { CitedLinks } from "./CitedLinks";
 export { RatioMark } from "./RatioMark";
 export { FilterBar, NoMatches } from "./FilterBar";
 export { DailyBars } from "./DailyBars";
+export { ModuleIndex } from "./ModuleIndex";

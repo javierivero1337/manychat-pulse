@@ -6,7 +6,7 @@ import { DetailSheet } from "@/app/DetailSheet";
 import { usePageTitle } from "@/app/routes";
 import { isLive, type NowState, staleSources } from "@/lib/api";
 import { formatAgeLong } from "@/lib/format";
-import { EmptyState, leadTime, LiveDot, Stat, StatSkeleton, StatStrip, ThreadRow, ThreadRowSkeleton, Timeline, TimelineSkeleton } from "@/ui";
+import { EmptyState, leadTime, LiveDot, ModuleIndex, Stat, StatSkeleton, StatStrip, ThreadRow, ThreadRowSkeleton, Timeline, TimelineSkeleton } from "@/ui";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const SOURCE_LABEL = { forum: "Forum", status: "Status page", docs: "Docs", enrich: "Analysis", cluster: "Clustering", docindex: "Docs index", synth: "Breakdowns", backfill: "History" } as const;
@@ -184,6 +184,15 @@ export function Now({ state }: { state: NowState }) {
         </h2>
         <Timeline volume={data.volume} incidents={data.incidents} bursts={data.bursts} />
       </section>
+
+      {data.modules.length > 0 && (
+        <section aria-labelledby="modules-title" className="flex flex-col gap-3">
+          <h2 id="modules-title" className="text-lg font-medium">
+            Across Pulse
+          </h2>
+          <ModuleIndex modules={data.modules} />
+        </section>
+      )}
 
       <section id="waiting" aria-labelledby="waiting-title" className="flex scroll-mt-8 flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">

@@ -14,6 +14,7 @@ import {
   GapRow,
   LeadTime,
   LiveDot,
+  ModuleIndex,
   NoMatches,
   RatioMark,
   SignalChip,
@@ -32,6 +33,7 @@ import { TrendRow } from "./Trends";
 import {
   SAMPLE_BURST_AHEAD,
   SAMPLE_TRENDS,
+  SAMPLE_MODULES,
   SAMPLE_BURST_MATCHED,
   SAMPLE_BURST_NEVER,
   SAMPLE_CLUSTER,
@@ -330,6 +332,12 @@ export function Design() {
             <RegressionRow key={r.area} row={r} onOpen={() => {}} />
           ))}
         </ul>
+      </Section>
+
+      <Section id="modules" title="Across Pulse" description="One link per module on Now, with its headline under the default filter. A chip names the state when the tone isn't neutral; a module that failed says so in quiet text.">
+        <Specimen state="Normal, with one module unavailable">
+          <ModuleIndex modules={SAMPLE_MODULES} />
+        </Specimen>
       </Section>
 
       <Section id="trends" title="Daily bars and trend row" description="Fourteen days per area: the week before in Bar Grey, a gap, then this week in the state's hue. Hot when rising or new, cool when falling, grey when steady. The counts are always written out beside it.">
