@@ -1,0 +1,828 @@
+{
+  "page": {
+    "id": "0tp9ssgtptvs",
+    "name": "Cursor",
+    "url": "https://status.x.ai",
+    "time_zone": "Etc/UTC",
+    "updated_at": "2026-10-28T01:14:41.501Z"
+  },
+  "incidents": [
+    {
+      "id": "ps_45622ec185897742",
+      "name": "Delayed responses in Grok Bot",
+      "status": "investigating",
+      "impact": "major",
+      "created_at": "2026-10-27T20:33:09.000Z",
+      "updated_at": "2026-10-27T20:43:04.000Z",
+      "started_at": "2026-10-27T20:33:09.000Z",
+      "monitoring_at": null,
+      "resolved_at": null,
+      "shortlink": "https://status.x.ai/history?incident=grok-bot%2Fps_45622ec185897742",
+      "page_id": "0tp9ssgtptvs",
+      "incident_updates": [
+        {
+          "id": "evt_76100451-f419-44b4-b5bd-1b2910d58c64",
+          "status": "resolved",
+          "body": "This issue has been resolved. For a short period, some Grok Bot responses were delayed. Responses are back to normal and we're sorry for the disruption.",
+          "incident_id": "ps_45622ec185897742",
+          "created_at": "2026-10-27T20:43:04.000Z",
+          "updated_at": "2026-10-27T20:43:04.000Z",
+          "display_at": "2026-10-27T20:43:04.000Z",
+          "affected_components": [
+            {
+              "code": "sm5wkcnqkvr9",
+              "name": "Grok Bot",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        },
+        {
+          "id": "evt_0675ecf9-e824-479e-b30a-68d9ee740c0f",
+          "status": "investigating",
+          "body": "We're investigating an issue causing delayed responses in Grok Bot. We'll share an update as soon as we have more information.",
+          "incident_id": "ps_45622ec185897742",
+          "created_at": "2026-10-27T20:33:09.000Z",
+          "updated_at": "2026-10-27T20:33:09.000Z",
+          "display_at": "2026-10-27T20:33:09.000Z",
+          "affected_components": [
+            {
+              "code": "sm5wkcnqkvr9",
+              "name": "Grok Bot",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        }
+      ],
+      "components": [
+        {
+          "id": "sm5wkcnqkvr9",
+          "name": "Grok Bot",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 8,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        }
+      ],
+      "reminder_intervals": null
+    },
+    {
+      "id": "ps_7e6bd6bbd3e53c30",
+      "name": "Elevated errors affecting repository integrations",
+      "status": "resolved",
+      "impact": "none",
+      "created_at": "2026-10-27T07:33:08.000Z",
+      "updated_at": "2026-10-27T08:18:40.000Z",
+      "started_at": "2026-10-27T07:33:08.000Z",
+      "monitoring_at": null,
+      "resolved_at": "2026-10-27T08:18:40.000Z",
+      "shortlink": "https://status.x.ai/history?incident=automations%2Fps_7e6bd6bbd3e53c30",
+      "page_id": "0tp9ssgtptvs",
+      "incident_updates": [
+        {
+          "id": "evt_d5fc920c-dba4-4981-965b-b17b2c3f70fa",
+          "status": "resolved",
+          "body": "This incident has been resolved. Affected services returned to normal operation at approximately 08:02 UTC.",
+          "incident_id": "ps_7e6bd6bbd3e53c30",
+          "created_at": "2026-10-27T08:18:40.000Z",
+          "updated_at": "2026-10-27T08:18:40.000Z",
+          "display_at": "2026-10-27T08:18:40.000Z",
+          "affected_components": [
+            {
+              "code": "k0trcq273dr6",
+              "name": "Automations",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "bugbot",
+              "name": "BugBot",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "mwv1g9sc7kdh",
+              "name": "Cloud Agents",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "xwjpvdf81qh9",
+              "name": "Origin",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "2x2chyqwmkzl",
+              "name": "Review Agents",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        },
+        {
+          "id": "evt_8666b2bf-ec65-4082-a8d3-bf617ace155c",
+          "status": "investigating",
+          "body": "We are investigating elevated errors affecting some repository integrations. Features that rely on repository access, including review agents and cloud agents, may fail or be delayed. We are working to restore normal service.",
+          "incident_id": "ps_7e6bd6bbd3e53c30",
+          "created_at": "2026-10-27T07:33:08.000Z",
+          "updated_at": "2026-10-27T07:33:08.000Z",
+          "display_at": "2026-10-27T07:33:08.000Z",
+          "affected_components": [
+            {
+              "code": "k0trcq273dr6",
+              "name": "Automations",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "bugbot",
+              "name": "BugBot",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "mwv1g9sc7kdh",
+              "name": "Cloud Agents",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "xwjpvdf81qh9",
+              "name": "Origin",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "2x2chyqwmkzl",
+              "name": "Review Agents",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        }
+      ],
+      "components": [
+        {
+          "id": "k0trcq273dr6",
+          "name": "Automations",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 5,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        },
+        {
+          "id": "bugbot",
+          "name": "BugBot",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 6,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        },
+        {
+          "id": "mwv1g9sc7kdh",
+          "name": "Cloud Agents",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 3,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        },
+        {
+          "id": "xwjpvdf81qh9",
+          "name": "Origin",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 10,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        },
+        {
+          "id": "2x2chyqwmkzl",
+          "name": "Review Agents",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 7,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        }
+      ],
+      "reminder_intervals": null
+    },
+    {
+      "id": "ps_3e59314c94d41d47",
+      "name": "Payment System Sync Issues",
+      "status": "resolved",
+      "impact": "minor",
+      "created_at": "2026-10-27T00:19:53.000Z",
+      "updated_at": "2026-10-27T00:24:28.000Z",
+      "started_at": "2026-10-27T00:19:53.000Z",
+      "monitoring_at": null,
+      "resolved_at": "2026-10-27T00:24:28.000Z",
+      "shortlink": "https://status.x.ai/history?incident=cursor-com%2Fps_3e59314c94d41d47",
+      "page_id": "0tp9ssgtptvs",
+      "incident_updates": [
+        {
+          "id": "evt_85094561-fcf5-4423-b7d2-88acdcd3bd3f",
+          "status": "resolved",
+          "body": "This has been resolved.",
+          "incident_id": "ps_3e59314c94d41d47",
+          "created_at": "2026-10-27T00:24:28.000Z",
+          "updated_at": "2026-10-27T00:24:28.000Z",
+          "display_at": "2026-10-27T00:24:28.000Z",
+          "affected_components": [
+            {
+              "code": "jh0714rgjgt4",
+              "name": "cursor.com",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        },
+        {
+          "id": "evt_8c5215f4-fe1e-4665-a537-dd8561fff039",
+          "status": "investigating",
+          "body": "Users may encounter unexpected blocks with payments. Our team are actively investigating this.",
+          "incident_id": "ps_3e59314c94d41d47",
+          "created_at": "2026-10-27T00:19:53.000Z",
+          "updated_at": "2026-10-27T00:19:53.000Z",
+          "display_at": "2026-10-27T00:19:53.000Z",
+          "affected_components": [
+            {
+              "code": "jh0714rgjgt4",
+              "name": "cursor.com",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        }
+      ],
+      "components": [
+        {
+          "id": "jh0714rgjgt4",
+          "name": "cursor.com",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 9,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        }
+      ],
+      "reminder_intervals": null
+    },
+    {
+      "id": "ps_67a789782eda77b3",
+      "name": "Degraded agent personalization and codebase sync",
+      "status": "resolved",
+      "impact": "minor",
+      "created_at": "2026-10-26T22:02:31.000Z",
+      "updated_at": "2026-10-27T01:19:29.000Z",
+      "started_at": "2026-10-26T22:02:31.000Z",
+      "monitoring_at": null,
+      "resolved_at": "2026-10-27T01:19:29.000Z",
+      "shortlink": "https://status.x.ai/history?incident=automations%2Fps_67a789782eda77b3",
+      "page_id": "0tp9ssgtptvs",
+      "incident_updates": [
+        {
+          "id": "evt_cbbff1a3-c567-4db1-a92e-48df53331e15",
+          "status": "resolved",
+          "body": "This has been resolved.",
+          "incident_id": "ps_67a789782eda77b3",
+          "created_at": "2026-10-27T01:19:29.000Z",
+          "updated_at": "2026-10-27T01:19:29.000Z",
+          "display_at": "2026-10-27T01:19:29.000Z",
+          "affected_components": [
+            {
+              "code": "k0trcq273dr6",
+              "name": "Automations",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "mwv1g9sc7kdh",
+              "name": "Cloud Agents",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "vsny1qv7v86c",
+              "name": "CLI",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "rflc60xp5jp2",
+              "name": "IDE",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        },
+        {
+          "id": "evt_035624d4-0d1b-413f-a3e4-5eea645f3fcb",
+          "status": "investigating",
+          "body": "We've identified the cause and are rolling out a fix.",
+          "incident_id": "ps_67a789782eda77b3",
+          "created_at": "2026-10-26T23:24:43.000Z",
+          "updated_at": "2026-10-26T23:24:43.000Z",
+          "display_at": "2026-10-26T23:24:43.000Z",
+          "affected_components": [
+            {
+              "code": "k0trcq273dr6",
+              "name": "Automations",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "mwv1g9sc7kdh",
+              "name": "Cloud Agents",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "vsny1qv7v86c",
+              "name": "CLI",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "rflc60xp5jp2",
+              "name": "IDE",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        },
+        {
+          "id": "evt_c837e0ba-bce5-49c3-b893-51a6aa54856d",
+          "status": "investigating",
+          "body": "We're investigating an issue affecting codebase indexing and saved rules and memories. Codebase indexes may not update, and agents may respond without your saved rules or memories. Chat, agents, and Tab are otherwise available. We're working with our infrastructure provider and will share updates as we learn more.",
+          "incident_id": "ps_67a789782eda77b3",
+          "created_at": "2026-10-26T22:02:31.000Z",
+          "updated_at": "2026-10-26T22:02:31.000Z",
+          "display_at": "2026-10-26T22:02:31.000Z",
+          "affected_components": [
+            {
+              "code": "k0trcq273dr6",
+              "name": "Automations",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "mwv1g9sc7kdh",
+              "name": "Cloud Agents",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "vsny1qv7v86c",
+              "name": "CLI",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "rflc60xp5jp2",
+              "name": "IDE",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        }
+      ],
+      "components": [
+        {
+          "id": "k0trcq273dr6",
+          "name": "Automations",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 5,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        },
+        {
+          "id": "mwv1g9sc7kdh",
+          "name": "Cloud Agents",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 3,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        },
+        {
+          "id": "vsny1qv7v86c",
+          "name": "CLI",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 4,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        },
+        {
+          "id": "rflc60xp5jp2",
+          "name": "IDE",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 2,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        }
+      ],
+      "reminder_intervals": null
+    },
+    {
+      "id": "tf5vxc32161d",
+      "name": "Elevated errors for Claude Sonnet 5.5",
+      "status": "resolved",
+      "impact": "minor",
+      "created_at": "2026-10-26T14:02:00.000Z",
+      "updated_at": "2026-10-26T15:25:50.951Z",
+      "started_at": "2026-10-26T14:02:00.000Z",
+      "monitoring_at": null,
+      "resolved_at": "2026-10-26T15:25:50.951Z",
+      "shortlink": "https://status.x.ai/history?incident=automations%2Ftf5vxc32161d",
+      "page_id": "0tp9ssgtptvs",
+      "incident_updates": [
+        {
+          "id": "16chqdng8z1c",
+          "status": "resolved",
+          "body": "This incident has been resolved.",
+          "incident_id": "tf5vxc32161d",
+          "created_at": "2026-10-26T15:25:50.951Z",
+          "updated_at": "2026-10-26T15:25:50.951Z",
+          "display_at": "2026-10-26T15:25:50.951Z",
+          "affected_components": [
+            {
+              "code": "k0trcq273dr6",
+              "name": "Automations",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "mwv1g9sc7kdh",
+              "name": "Cloud Agents",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "vsny1qv7v86c",
+              "name": "CLI",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "rflc60xp5jp2",
+              "name": "IDE",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "cursor-ios",
+              "name": "Cursor IDE (iOS)",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        },
+        {
+          "id": "6xrj40jj95rm",
+          "status": "investigating",
+          "body": "We are seeing improvement for Claude Sonnet 5.5 requests. We are continuing to monitor the situation. Some users may still see occasional errors when using this model.",
+          "incident_id": "tf5vxc32161d",
+          "created_at": "2026-10-26T14:36:54.403Z",
+          "updated_at": "2026-10-26T14:36:54.403Z",
+          "display_at": "2026-10-26T14:36:54.403Z",
+          "affected_components": [
+            {
+              "code": "k0trcq273dr6",
+              "name": "Automations",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "mwv1g9sc7kdh",
+              "name": "Cloud Agents",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "vsny1qv7v86c",
+              "name": "CLI",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "rflc60xp5jp2",
+              "name": "IDE",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "cursor-ios",
+              "name": "Cursor IDE (iOS)",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        },
+        {
+          "id": "ws3ymm8c238f",
+          "status": "investigating",
+          "body": "We are investigating elevated errors affecting requests to Sonnet 5.5. Some users may see failed or rate-limited responses when using this model.",
+          "incident_id": "tf5vxc32161d",
+          "created_at": "2026-10-26T14:02:09.513Z",
+          "updated_at": "2026-10-26T14:02:09.513Z",
+          "display_at": "2026-10-26T14:02:09.513Z",
+          "affected_components": [
+            {
+              "code": "k0trcq273dr6",
+              "name": "Automations",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "mwv1g9sc7kdh",
+              "name": "Cloud Agents",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "vsny1qv7v86c",
+              "name": "CLI",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "rflc60xp5jp2",
+              "name": "IDE",
+              "old_status": "operational",
+              "new_status": "operational"
+            },
+            {
+              "code": "cursor-ios",
+              "name": "Cursor IDE (iOS)",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        }
+      ],
+      "components": [
+        {
+          "id": "k0trcq273dr6",
+          "name": "Automations",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 5,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        },
+        {
+          "id": "mwv1g9sc7kdh",
+          "name": "Cloud Agents",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 3,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        },
+        {
+          "id": "vsny1qv7v86c",
+          "name": "CLI",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 4,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        },
+        {
+          "id": "rflc60xp5jp2",
+          "name": "IDE",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 2,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        },
+        {
+          "id": "cursor-ios",
+          "name": "Cursor IDE (iOS)",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 1,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        }
+      ],
+      "reminder_intervals": null
+    },
+    {
+      "id": "ps_1bf7caceaa5f7a94",
+      "name": "Degraded Model Performance",
+      "status": "resolved",
+      "impact": "minor",
+      "created_at": "2026-10-24T00:03:44.000Z",
+      "updated_at": "2026-10-24T00:04:21.000Z",
+      "started_at": "2026-10-24T00:03:44.000Z",
+      "monitoring_at": null,
+      "resolved_at": "2026-10-24T00:04:21.000Z",
+      "shortlink": "https://status.x.ai/history?incident=api-global%2Fps_1bf7caceaa5f7a94",
+      "page_id": "0tp9ssgtptvs",
+      "incident_updates": [
+        {
+          "id": "evt_8c4a2d8a-bd8b-4686-95fd-af7ee98ec87c",
+          "status": "resolved",
+          "body": "We have identified and resolved the issue.",
+          "incident_id": "ps_1bf7caceaa5f7a94",
+          "created_at": "2026-10-24T00:04:21.000Z",
+          "updated_at": "2026-10-24T00:04:21.000Z",
+          "display_at": "2026-10-24T00:04:21.000Z",
+          "affected_components": [
+            {
+              "code": "vsny1qv7v86c",
+              "name": "CLI",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        },
+        {
+          "id": "evt_4e432f72-914b-4b2c-ad58-90ac9b329e2a",
+          "status": "investigating",
+          "body": "We are currently investigating some degraded model performance.",
+          "incident_id": "ps_1bf7caceaa5f7a94",
+          "created_at": "2026-10-24T00:03:44.000Z",
+          "updated_at": "2026-10-24T00:03:44.000Z",
+          "display_at": "2026-10-24T00:03:44.000Z",
+          "affected_components": [
+            {
+              "code": "vsny1qv7v86c",
+              "name": "CLI",
+              "old_status": "operational",
+              "new_status": "operational"
+            }
+          ],
+          "deliver_notifications": true,
+          "custom_tweet": null,
+          "tweet_id": null
+        }
+      ],
+      "components": [
+        {
+          "id": "vsny1qv7v86c",
+          "name": "CLI",
+          "status": "operational",
+          "created_at": "2026-10-28T01:14:41.501Z",
+          "updated_at": "2026-10-28T01:14:41.501Z",
+          "position": 4,
+          "description": null,
+          "showcase": true,
+          "start_date": null,
+          "group_id": null,
+          "page_id": "0tp9ssgtptvs",
+          "group": false,
+          "only_show_if_degraded": false
+        }
+      ],
+      "reminder_intervals": null
+    }
+  ]
+}
