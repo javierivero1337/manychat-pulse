@@ -1,0 +1,633 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-28T02:43:26.508Z",
+  "title": "Design System: Cursor Forum Pulse",
+  "extensions": {
+    "themes": {
+      "default": "dark",
+      "note": "Frontmatter colors are the dark (default) theme from .dark in src/ui/tokens.css; colorMeta.<token>.lightTheme carries the :root paper theme. Theme is set on <html> before first paint (localStorage pulse-theme, default dark)."
+    },
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Signal White",
+        "cssVar": "--primary",
+        "lightTheme": "#0a0a0a",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "on-primary": {
+        "role": "neutral",
+        "displayName": "Console Black on white",
+        "cssVar": "--primary-foreground",
+        "lightTheme": "#fafafa",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Console Black",
+        "cssVar": "--background",
+        "lightTheme": "#fafafa",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel Grey",
+        "cssVar": "--card",
+        "lightTheme": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "popover": {
+        "role": "neutral",
+        "displayName": "Popover Grey",
+        "cssVar": "--popover",
+        "lightTheme": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Grey",
+        "cssVar": "--secondary / --muted / --accent",
+        "lightTheme": "#efefef",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "sidebar": {
+        "role": "neutral",
+        "displayName": "Void Sidebar",
+        "cssVar": "--sidebar",
+        "lightTheme": "#f4f4f4",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "sidebar-active": {
+        "role": "neutral",
+        "displayName": "Sidebar Active",
+        "cssVar": "--sidebar-accent",
+        "lightTheme": "#e8e8e8",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "cssVar": "--border",
+        "lightTheme": "#e4e4e4",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "input-stroke": {
+        "role": "neutral",
+        "displayName": "Input Stroke",
+        "cssVar": "--input",
+        "lightTheme": "#d4d4d4",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Cool White",
+        "cssVar": "--foreground",
+        "lightTheme": "#0a0a0a",
+        "tonalRamp": [
+          "oklch(15% 0.002 286)",
+          "oklch(25% 0.004 286)",
+          "oklch(35% 0.004 286)",
+          "oklch(48% 0.004 286)",
+          "oklch(60% 0.004 286)",
+          "oklch(72% 0.004 286)",
+          "oklch(84% 0.004 286)",
+          "oklch(95% 0.002 286)"
+        ]
+      },
+      "text-quiet": {
+        "role": "neutral",
+        "displayName": "Quiet Grey",
+        "cssVar": "--muted-foreground",
+        "lightTheme": "#5c5c5c",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "mark": {
+        "role": "neutral",
+        "displayName": "Bar Grey",
+        "cssVar": "--mark",
+        "lightTheme": "#8a8a8a",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(48% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "heat-hot": {
+        "role": "state-hot",
+        "displayName": "Hot Rose",
+        "cssVar": "--heat-hot",
+        "lightTheme": "#cf2d56",
+        "tonalRamp": [
+          "oklch(15% 0.076 5)",
+          "oklch(25% 0.190 5)",
+          "oklch(35% 0.190 5)",
+          "oklch(48% 0.190 5)",
+          "oklch(60% 0.190 5)",
+          "oklch(72% 0.190 5)",
+          "oklch(84% 0.190 5)",
+          "oklch(95% 0.076 5)"
+        ]
+      },
+      "heat-hot-fg": {
+        "role": "state-hot",
+        "displayName": "Hot Rose text",
+        "cssVar": "--heat-hot-fg",
+        "lightTheme": "#a81f42",
+        "tonalRamp": [
+          "oklch(15% 0.076 5)",
+          "oklch(25% 0.190 5)",
+          "oklch(35% 0.190 5)",
+          "oklch(48% 0.190 5)",
+          "oklch(60% 0.190 5)",
+          "oklch(72% 0.190 5)",
+          "oklch(84% 0.190 5)",
+          "oklch(95% 0.076 5)"
+        ]
+      },
+      "heat-hot-wash": {
+        "role": "state-hot",
+        "displayName": "Hot Rose wash (also --band)",
+        "cssVar": "--heat-hot-wash",
+        "lightTheme": "#f8e3e8",
+        "tonalRamp": [
+          "oklch(15% 0.076 5)",
+          "oklch(25% 0.190 5)",
+          "oklch(35% 0.190 5)",
+          "oklch(48% 0.190 5)",
+          "oklch(60% 0.190 5)",
+          "oklch(72% 0.190 5)",
+          "oklch(84% 0.190 5)",
+          "oklch(95% 0.076 5)"
+        ]
+      },
+      "heat-warm": {
+        "role": "state-warm",
+        "displayName": "Warm Ember",
+        "cssVar": "--heat-warm",
+        "lightTheme": "#f54e00",
+        "tonalRamp": [
+          "oklch(15% 0.080 42)",
+          "oklch(25% 0.200 42)",
+          "oklch(35% 0.200 42)",
+          "oklch(48% 0.200 42)",
+          "oklch(60% 0.200 42)",
+          "oklch(72% 0.200 42)",
+          "oklch(84% 0.200 42)",
+          "oklch(95% 0.080 42)"
+        ]
+      },
+      "heat-warm-fg": {
+        "role": "state-warm",
+        "displayName": "Warm Ember text",
+        "cssVar": "--heat-warm-fg",
+        "lightTheme": "#b23a00",
+        "tonalRamp": [
+          "oklch(15% 0.080 42)",
+          "oklch(25% 0.200 42)",
+          "oklch(35% 0.200 42)",
+          "oklch(48% 0.200 42)",
+          "oklch(60% 0.200 42)",
+          "oklch(72% 0.200 42)",
+          "oklch(84% 0.200 42)",
+          "oklch(95% 0.080 42)"
+        ]
+      },
+      "heat-warm-wash": {
+        "role": "state-warm",
+        "displayName": "Warm Ember wash",
+        "cssVar": "--heat-warm-wash",
+        "lightTheme": "#fbe7dc",
+        "tonalRamp": [
+          "oklch(15% 0.080 42)",
+          "oklch(25% 0.200 42)",
+          "oklch(35% 0.200 42)",
+          "oklch(48% 0.200 42)",
+          "oklch(60% 0.200 42)",
+          "oklch(72% 0.200 42)",
+          "oklch(84% 0.200 42)",
+          "oklch(95% 0.080 42)"
+        ]
+      },
+      "heat-cool": {
+        "role": "state-cool",
+        "displayName": "Cool Jade",
+        "cssVar": "--heat-cool",
+        "lightTheme": "#1f8a65",
+        "tonalRamp": [
+          "oklch(15% 0.052 165)",
+          "oklch(25% 0.130 165)",
+          "oklch(35% 0.130 165)",
+          "oklch(48% 0.130 165)",
+          "oklch(60% 0.130 165)",
+          "oklch(72% 0.130 165)",
+          "oklch(84% 0.130 165)",
+          "oklch(95% 0.052 165)"
+        ]
+      },
+      "heat-cool-fg": {
+        "role": "state-cool",
+        "displayName": "Cool Jade text",
+        "cssVar": "--heat-cool-fg",
+        "lightTheme": "#176b4e",
+        "tonalRamp": [
+          "oklch(15% 0.052 165)",
+          "oklch(25% 0.130 165)",
+          "oklch(35% 0.130 165)",
+          "oklch(48% 0.130 165)",
+          "oklch(60% 0.130 165)",
+          "oklch(72% 0.130 165)",
+          "oklch(84% 0.130 165)",
+          "oklch(95% 0.052 165)"
+        ]
+      },
+      "heat-cool-wash": {
+        "role": "state-cool",
+        "displayName": "Cool Jade wash",
+        "cssVar": "--heat-cool-wash",
+        "lightTheme": "#e0f0e9",
+        "tonalRamp": [
+          "oklch(15% 0.052 165)",
+          "oklch(25% 0.130 165)",
+          "oklch(35% 0.130 165)",
+          "oklch(48% 0.130 165)",
+          "oklch(60% 0.130 165)",
+          "oklch(72% 0.130 165)",
+          "oklch(84% 0.130 165)",
+          "oklch(95% 0.052 165)"
+        ]
+      },
+      "focus-ring": {
+        "role": "accent",
+        "displayName": "Ember Ring",
+        "cssVar": "--ring",
+        "lightTheme": "#c03d00",
+        "tonalRamp": [
+          "oklch(15% 0.076 45)",
+          "oklch(25% 0.190 45)",
+          "oklch(35% 0.190 45)",
+          "oklch(48% 0.190 45)",
+          "oklch(60% 0.190 45)",
+          "oklch(72% 0.190 45)",
+          "oklch(84% 0.190 45)",
+          "oklch(95% 0.076 45)"
+        ]
+      },
+      "selection": {
+        "role": "accent",
+        "displayName": "Selection Ember",
+        "cssVar": "--selection",
+        "lightTheme": "#fbd9c7",
+        "tonalRamp": [
+          "oklch(15% 0.076 45)",
+          "oklch(25% 0.190 45)",
+          "oklch(35% 0.190 45)",
+          "oklch(48% 0.190 45)",
+          "oklch(60% 0.190 45)",
+          "oklch(72% 0.190 45)",
+          "oklch(84% 0.190 45)",
+          "oklch(95% 0.076 45)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The one data-written sentence on Now; max 28ch, balanced; second line takes the heat -fg tone."
+      },
+      "number": {
+        "displayName": "Number",
+        "purpose": "Stat values (count up once); cluster counts at 1.5rem."
+      },
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "Secondary page titles (Design system)."
+      },
+      "section-title": {
+        "displayName": "Section title",
+        "purpose": "Section headings and the detail-sheet title."
+      },
+      "row-title": {
+        "displayName": "Row title",
+        "purpose": "Thread and card titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Summaries, posts, empty-state copy; drafts max 68ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Geist Mono uppercase data labels: stat labels, category · area · age, axis ticks, units, soon badge (0.625rem).",
+        "textTransform": "uppercase"
+      },
+      "mono-meta": {
+        "displayName": "Mono meta",
+        "purpose": "Incident time ranges and bar tooltips; not uppercase."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-lift",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Detail sheet only; over a rgb(0 0 0 / 0.1) scrim with 4px backdrop blur."
+      }
+    ],
+    "focus": [
+      {
+        "name": "focus-outline",
+        "value": "outline: 2px solid var(--ring); outline-offset: 2px",
+        "purpose": "Global :focus-visible on every focusable element."
+      }
+    ],
+    "motion": [
+      {
+        "name": "count-up",
+        "value": "1.1s expo, once on load",
+        "purpose": "Stat values; skipped under reduced motion or a hidden tab."
+      },
+      {
+        "name": "pulse-ring",
+        "value": "2s cubic-bezier(0.16, 1, 0.3, 1) infinite; scale 1 -> 2.8, opacity 0.6 -> 0",
+        "purpose": "Live dot, only while data is fresh (motion-safe)."
+      },
+      {
+        "name": "bar-color",
+        "value": "background-color 150ms",
+        "purpose": "Timeline bar hover/focus lift to mark-strong."
+      },
+      {
+        "name": "sheet-slide",
+        "value": "200ms ease-in-out, slide-in-from-right 2.5rem + fade",
+        "purpose": "Detail sheet enter/exit."
+      },
+      {
+        "name": "tooltip-pop",
+        "value": "fade + zoom-in-95",
+        "purpose": "Tooltips."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation/transition 0.01ms !important",
+        "purpose": "Global prefers-reduced-motion kill switch."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px",
+        "purpose": "Detail sheet caps at 32rem."
+      },
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Stat strip to 4 columns with dividers; thread row 2-col grid; persistent sidebar; mobile top bar and footer hidden."
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Cluster cards pair up."
+      }
+    ],
+    "layout": {
+      "mainMaxWidth": "72rem",
+      "mainPadding": "20px / 32px mobile, 40px / 48px from md",
+      "sectionGap": "48px",
+      "timelineHeight": "160px",
+      "barGap": "2px"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled pill for the one forward action, e.g. Open on forum.cursor.com.",
+      "html": "<button class=\"ds-btn-primary\">Open on forum.cursor.com <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 10px; border:1px solid transparent; border-radius:9999px; background:var(--primary,#fff); color:var(--primary-foreground,#0a0a0a); font:500 0.875rem/1 'Figtree Variable',system-ui,sans-serif; cursor:pointer; transition:all .15s; } .ds-btn-primary:hover { opacity:.8; } .ds-btn-primary:active { transform:translateY(1px); } .ds-btn-primary:focus-visible { outline:2px solid var(--ring,#ff7a3d); outline-offset:2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Raised grey pill for Copy draft and Try again.",
+      "html": "<button class=\"ds-btn-secondary\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"8\" y=\"8\" width=\"14\" height=\"14\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg>Copy draft</button>",
+      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; gap:4px; height:28px; padding:0 10px; border:1px solid transparent; border-radius:9999px; background:var(--secondary,#1f1f1f); color:var(--secondary-foreground,#f0f0f2); font:500 0.8rem/1 'Figtree Variable',system-ui,sans-serif; cursor:pointer; transition:all .15s; } .ds-btn-secondary:hover { background:color-mix(in oklch, var(--secondary,#1f1f1f), var(--foreground,#f0f0f2) 5%); } .ds-btn-secondary:active { transform:translateY(1px); } .ds-btn-secondary:focus-visible { outline:2px solid var(--ring,#ff7a3d); outline-offset:2px; }"
+    },
+    {
+      "name": "Signal Chips",
+      "kind": "chip",
+      "refersTo": "signal-chip-warm",
+      "description": "Reason pills; wash ground, -fg text, base-hue dot; neutral has no dot.",
+      "html": "<span class=\"ds-chip ds-chip-hot\"><i></i>No staff reply · 27h</span> <span class=\"ds-chip ds-chip-warm\"><i></i>T-I8096</span> <span class=\"ds-chip ds-chip-cool\"><i></i>Covered by docs</span> <span class=\"ds-chip ds-chip-neutral\">No request ID</span>",
+      "css": ".ds-chip { display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 10px; border-radius:9999px; font:400 0.75rem/1 'Figtree Variable',system-ui,sans-serif; white-space:nowrap; } .ds-chip i { width:6px; height:6px; border-radius:9999px; } .ds-chip-hot { background:var(--heat-hot-wash,#2e1219); color:var(--heat-hot-fg,#f0718f); } .ds-chip-hot i { background:var(--heat-hot,#e0406a); } .ds-chip-warm { background:var(--heat-warm-wash,#2e1a0f); color:var(--heat-warm-fg,#ff8a4f); } .ds-chip-warm i { background:var(--heat-warm,#f55a10); } .ds-chip-cool { background:var(--heat-cool-wash,#10241c); color:var(--heat-cool-fg,#4fc296); } .ds-chip-cool i { background:var(--heat-cool,#23a077); } .ds-chip-neutral { background:var(--muted,#1f1f1f); color:var(--muted-foreground,#a3a3a3); }"
+    },
+    {
+      "name": "Stat Strip",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Inline numbers between hairlines, not cards; mono label, number, toned note.",
+      "html": "<section class=\"ds-strip\"><a class=\"ds-stat\" href=\"#\"><span class=\"ds-stat-l\">New · 24h</span><span class=\"ds-stat-v\">118</span></a><a class=\"ds-stat\" href=\"#\"><span class=\"ds-stat-l\">Waiting 4h+</span><span class=\"ds-stat-v\">12</span><span class=\"ds-stat-d ds-warm\">No staff reply yet</span></a><a class=\"ds-stat\" href=\"#\"><span class=\"ds-stat-l\">Incidents</span><span class=\"ds-stat-v\">0</span><span class=\"ds-stat-d ds-cool\">None active</span></a></section>",
+      "css": ".ds-strip { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--border,#242424); border-bottom:1px solid var(--border,#242424); padding:24px 0; } .ds-stat { display:flex; flex-direction:column; gap:10px; padding:8px 24px; margin:-8px 0; border-radius:16px; color:var(--foreground,#f0f0f2); text-decoration:none; transition:background-color .15s; } .ds-stat + .ds-stat { border-left:1px solid var(--border,#242424); border-radius:0 16px 16px 0; } .ds-stat:first-child { padding-left:8px; } .ds-stat:hover { background:color-mix(in srgb, var(--accent,#1f1f1f) 60%, transparent); } .ds-stat:focus-visible { outline:2px solid var(--ring,#ff7a3d); outline-offset:2px; } .ds-stat-l { font:400 0.6875rem/1 'Geist Mono Variable',ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted-foreground,#a3a3a3); } .ds-stat-v { font:450 2rem/1 'Figtree Variable',system-ui,sans-serif; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .ds-stat-d { font-size:.875rem; } .ds-warm { color:var(--heat-warm-fg,#ff8a4f); } .ds-cool { color:var(--heat-cool-fg,#4fc296); }"
+    },
+    {
+      "name": "Thread Row",
+      "kind": "custom",
+      "refersTo": "thread-row",
+      "description": "A thread as one link; wash on hover, mono meta right, chips under.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row-t\">Grok Bot computer unresponsive, all commands time out</span><span class=\"ds-row-m\">Bug reports · Grok Bot · 6h</span><span class=\"ds-row-s\">Every command times out and scheduled routines fail.</span></a>",
+      "css": ".ds-row { display:grid; grid-template-columns:1fr auto; column-gap:24px; row-gap:2px; padding:14px 16px; border-radius:22.4px; color:var(--foreground,#f0f0f2); text-decoration:none; transition:background-color .15s; } .ds-row:hover { background:color-mix(in srgb, var(--accent,#1f1f1f) 70%, transparent); } .ds-row:focus-visible { outline:2px solid var(--ring,#ff7a3d); outline-offset:2px; } .ds-row-t { font:500 0.9375rem/1.4 'Figtree Variable',system-ui,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ds-row-m { grid-row:1; grid-column:2; padding-top:4px; font:400 0.6875rem/1 'Geist Mono Variable',ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted-foreground,#a3a3a3); white-space:nowrap; } .ds-row-s { font-size:.875rem; color:var(--muted-foreground,#a3a3a3); }"
+    },
+    {
+      "name": "Panel Card",
+      "kind": "card",
+      "refersTo": "panel-card",
+      "description": "Cluster card / draft panel: panel ground, hairline, 16px radius, count leads.",
+      "html": "<article class=\"ds-card\"><header><div><h3>Publishing plugin updates</h3><p class=\"ds-card-a\">Plugins</p></div><p class=\"ds-card-c\"><b>4</b><span>threads</span></p></header><p class=\"ds-card-s\">Plugin authors can't find how to ship a new version.</p></article>",
+      "css": ".ds-card { display:flex; flex-direction:column; gap:16px; padding:20px; background:var(--card,#141414); color:var(--card-foreground,#f0f0f2); border:1px solid var(--border,#242424); border-radius:16px; } .ds-card header { display:flex; justify-content:space-between; gap:16px; } .ds-card h3 { margin:0; font:500 0.9375rem/1.4 'Figtree Variable',system-ui,sans-serif; } .ds-card-a, .ds-card-c span { margin:4px 0 0; font:400 0.6875rem/1 'Geist Mono Variable',ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted-foreground,#a3a3a3); } .ds-card-c { margin:0; text-align:right; } .ds-card-c b { display:block; font:450 1.5rem/1 'Figtree Variable',system-ui,sans-serif; font-variant-numeric:tabular-nums; } .ds-card-s { margin:0; font-size:.875rem; line-height:1.625; color:var(--muted-foreground,#a3a3a3); }"
+    },
+    {
+      "name": "Sidebar Nav",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Black sidebar, wordmark with live dot, 32px items, mono soon badge.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-wm\"><i></i>Cursor Forum <b>Pulse</b></span><a class=\"ds-nav-i is-active\" href=\"#\">Now</a><a class=\"ds-nav-i\" href=\"#\">Incidents<small>soon</small></a><a class=\"ds-nav-i\" href=\"#\">Escalations<small>soon</small></a></nav>",
+      "css": ".ds-nav { display:flex; flex-direction:column; gap:4px; width:240px; padding:8px; background:var(--sidebar,#000); color:var(--sidebar-foreground,#f0f0f2); } .ds-wm { display:flex; align-items:center; gap:8px; padding:6px 8px; font:400 0.9375rem/1 'Figtree Variable',system-ui,sans-serif; letter-spacing:-.01em; } .ds-wm b { font-weight:700; } .ds-wm i { width:8px; height:8px; border-radius:9999px; background:var(--heat-cool,#23a077); } .ds-nav-i { display:flex; align-items:center; justify-content:space-between; height:32px; padding:0 8px; border-radius:12.8px; font:400 0.875rem/1 'Figtree Variable',system-ui,sans-serif; color:inherit; text-decoration:none; } .ds-nav-i:hover, .ds-nav-i.is-active { background:var(--sidebar-accent,#1a1a1a); } .ds-nav-i.is-active { font-weight:500; } .ds-nav-i:focus-visible { outline:2px solid var(--ring,#ff7a3d); outline-offset:2px; } .ds-nav-i small { font:400 0.625rem/1 'Geist Mono Variable',ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted-foreground,#a3a3a3); }"
+    },
+    {
+      "name": "Live Dot",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Pulses only while fresh; stale is a still grey dot.",
+      "html": "<span class=\"ds-live\"><span class=\"ds-dot is-fresh\"></span>Forum data 1 min old</span> <span class=\"ds-live ds-quiet\"><span class=\"ds-dot\"></span>Forum data 38 min old</span>",
+      "css": ".ds-live { display:inline-flex; align-items:center; gap:10px; font:400 .875rem/1 'Figtree Variable',system-ui,sans-serif; color:var(--foreground,#f0f0f2); } .ds-quiet { color:var(--muted-foreground,#a3a3a3); } .ds-dot { position:relative; width:8px; height:8px; border-radius:9999px; background:var(--mark,#5c5c5c); } .ds-dot.is-fresh { background:var(--heat-cool,#23a077); } .ds-dot.is-fresh::before { content:''; position:absolute; inset:0; border-radius:inherit; background:inherit; opacity:.6; animation:ds-ring 2s cubic-bezier(.16,1,.3,1) infinite; } @keyframes ds-ring { from { transform:scale(1); opacity:.6; } to { transform:scale(2.8); opacity:0; } } @media (prefers-reduced-motion: reduce) { .ds-dot.is-fresh::before { animation:none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Support Room Console",
+    "overview": "Pulse is a mission-control console, after x.ai and spacex.com, and clearly unofficial. It is dark by default: a near-black ground, panels a few grey steps up, a pure-black sidebar, cool white text, and hairlines doing the structural work. The grey is neutral all the way through. Hue shows up only to carry state: hot for an outage or something that needs action, warm for waiting or degraded, cool for resolved, covered or live. A Cursor support person should be able to read the screen in a minute and know what's on fire and who's waiting.\n\nDensity is calm, not crowded. One page leads with a single data-written headline sentence, then an inline strip of numbers split by hairlines, a full-width 48-hour bar timeline, and plain rows. Nothing sits in a grid of identical KPI cards, and nothing is a hero metric. Words do the meaning and colour adds emphasis, so every state still reads in greyscale. A neutral paper light theme mirrors every token (values in `.impeccable/design.json`, live in `src/ui/tokens.css`).\n\nThe `/design` route (`src/pages/Design.tsx`) is the living specimen page. Every component appears there in every state it ships with.",
+    "keyCharacteristics": [
+      "Neutral near-black ground with tonal steps instead of shadows.",
+      "Three heat hues, used only for state. Each comes as a base mark, a text-safe `-fg` and a chip `-wash`.",
+      "Figtree at 400 to 500 for words and numbers. Geist Mono in uppercase with wide tracking for data labels, IDs and timestamps.",
+      "Sentence-case headings, generous radii, pill-shaped chips and action buttons.",
+      "Honest freshness: a live dot that pulses only while data is fresh."
+    ],
+    "rules": [
+      {
+        "name": "The State-Only Hue Rule",
+        "body": "A colour that isn't neutral grey always means hot, warm or cool. No decorative hue, no brand tint, no gradient.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three-Variant Rule",
+        "body": "Each heat colour is used in its matching variant: the base for marks and dots, `-fg` for text on ground or panel, `-wash` for chip grounds. Never set text in the base hue. `scripts/contrast.mjs` checks these pairs for WCAG AA in both themes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Words Carry It Rule",
+        "body": "A chip or a coloured line always says its state in words (\"No staff reply · 7h\", \"None active\"). Colour is never the only signal.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Every heading is in sentence case. Uppercase belongs only to the mono label.",
+        "section": "typography"
+      },
+      {
+        "name": "The Machine Facts Rule",
+        "body": "Geist Mono is for things a system emits: IDs, timestamps, categories, axis ticks and units. A heading or a sentence never goes in mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Counts, times and versions use tabular figures (`.tabular`, `table`, `time`, `tabular-nums`) so they line up.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Not Shadow Rule",
+        "body": "A surface separates from another by a grey step or a 1px hairline. When something needs to stand out, give it a brighter grey, not a drop shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every non-neutral colour tied to a state (hot, warm or cool), in the matching `-fg` or `-wash` variant.",
+      "Do separate surfaces with grey steps (`ground`, `panel`, `popover`, `raised`) and 1px hairlines.",
+      "Do set IDs, timestamps, categories and axis ticks in Geist Mono, 0.6875rem, +0.08em, uppercase.",
+      "Do write headings in sentence case at weight 450 to 500 with negative tracking.",
+      "Do make action buttons and chips full pills.",
+      "Do show the real data age next to the live dot, and let the dot pulse only while data is fresh.",
+      "Do honour `prefers-reduced-motion`: count-ups show final values, and the ring and transitions stop."
+    ],
+    "donts": [
+      "Don't lay numbers out as a grid of same-size KPI cards or build a hero metric. Use the hairline stat strip.",
+      "Don't use a decorative hue, gradient or brand tint anywhere.",
+      "Don't set text in a base heat hue. Use its `-fg` variant.",
+      "Don't add drop shadows to cards or rows. The detail sheet is the only lifted surface.",
+      "Don't use the Cursor, X or SpaceX logos or marks.",
+      "Don't set headings or sentences in mono or in all caps."
+    ]
+  }
+}
