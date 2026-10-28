@@ -4,19 +4,25 @@ import { BrowserRouter } from "react-router";
 import "./index.css";
 import { AppRoutes } from "./app/routes";
 import { Shell } from "./app/Shell";
+import { isLive, useNow } from "./lib/api";
 import { Design } from "./pages/Design";
+import { Now } from "./pages/Now";
 
-// The Now page lands in Task 12; until then it renders its heading only.
-function Placeholder({ title }: { title: string }) {
-  return <h1 className="text-2xl font-semibold">{title}</h1>;
+// One poll for the whole app: the sidebar's live dot and the Now page read the same /api/now.
+function App() {
+  const state = useNow();
+  const live = !!state.data && !state.error && isLive(state.data.sources);
+  return (
+    <Shell live={live}>
+      <AppRoutes now={<Now state={state} />} design={<Design />} />
+    </Shell>
+  );
 }
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <Shell>
-        <AppRoutes now={<Placeholder title="Now" />} design={<Design />} />
-      </Shell>
+      <App />
     </BrowserRouter>
   </StrictMode>,
 );

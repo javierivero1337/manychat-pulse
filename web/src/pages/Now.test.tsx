@@ -1,0 +1,71 @@
+import type { NowView } from "@api/types";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { NowState } from "@/lib/api";
+import { SAMPLE_INCIDENTS, SAMPLE_THREADS, SAMPLE_VOLUME } from "./design-samples";
+import { headline, Now } from "./Now";
+
+const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+
+function fixture(forumAgeMin: number): NowView {
+  return {
+    generatedAt: new Date().toISOString(),
+    sources: [
+      { source: "forum", lastOkAt: minutesAgo(forumAgeMin), lastError: null, lastErrorAt: null },
+      { source: "status", lastOkAt: minutesAgo(1), lastError: null, lastErrorAt: null },
+      { source: "docs", lastOkAt: minutesAgo(60), lastError: null, lastErrorAt: null },
+    ],
+    stats: { threads24h: 53, waiting4h: 7, activeIncidents: 1, grokShare24h: 0.38 },
+    topArea2h: { area: "Grok Bot", count: 9 },
+    volume: SAMPLE_VOLUME,
+    incidents: SAMPLE_INCIDENTS,
+    waiting: SAMPLE_THREADS,
+  };
+}
+
+const state = (data: NowView): NowState => ({ data, error: null, loading: false, refresh: () => {} });
+
+function renderNow(data: NowView) {
+  return render(
+    <MemoryRouter>
+      <Now state={state(data)} />
+    </MemoryRouter>,
+  );
+}
+
+describe("Now", () => {
+  beforeEach(() => {
+    // Reduced motion: stats render their final value, no count-up.
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+  });
+
+  it("renders stats from fixture", () => {
+    renderNow(fixture(1));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Grok Bot: 9 threads in the last 2 h · 1 active incident");
+    const values = screen.getAllByTestId("stat-value").map((el) => el.textContent);
+    expect(values).toEqual(["53", "7", "1", "38%"]);
+    expect(screen.getAllByRole("link", { name: /opened/ })).toHaveLength(SAMPLE_THREADS.length);
+    expect(screen.getByText("Oldest 3 of 7 · 4 h or more")).toBeInTheDocument();
+    expect(screen.queryByText(/may be behind/)).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Data is fresh" })).toBeInTheDocument();
+  });
+
+  it("stale notice when forum old", () => {
+    renderNow(fixture(14));
+    expect(screen.getByText("Forum data is 14 minutes old; numbers below may be behind.")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Data is stale" })).toBeInTheDocument();
+  });
+
+  it("headline falls back to 24 h volume when no area is busy", () => {
+    const d = fixture(1);
+    expect(headline({ ...d, topArea2h: { area: "Plugins", count: 1 }, stats: { ...d.stats, activeIncidents: 0 } })).toBe(
+      "53 new threads in the last 24 h · 7 waiting on staff",
+    );
+  });
+});

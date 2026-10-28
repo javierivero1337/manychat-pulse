@@ -42,7 +42,7 @@ export function DraftPanel({
   }
 
   return (
-    <section aria-label={title} className={cn("flex flex-col gap-4 rounded-lg border bg-card p-5", className)}>
+    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5", className)}>
       <header className="flex items-center justify-between gap-4">
         <h3 className="text-[0.9375rem] font-medium">{title}</h3>
         <Button variant="secondary" size="sm" className="rounded-full" onClick={copy}>

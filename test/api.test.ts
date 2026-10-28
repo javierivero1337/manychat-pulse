@@ -9,7 +9,7 @@ import { upsertDoc } from "../src/store/docs.js";
 import { markEnrichFailed, saveEnrichment } from "../src/store/enrichments.js";
 import { upsertIncident } from "../src/store/incidents.js";
 import { markOk } from "../src/store/sourceState.js";
-import { upsertThread } from "../src/store/threads.js";
+import { upsertPosts, upsertThread } from "../src/store/threads.js";
 import type { Db, ThreadRow } from "../src/store/types.js";
 import type { Enrichment } from "../src/enrich/schema.js";
 
@@ -142,5 +142,26 @@ describe("api", () => {
     const missing = await app.inject({ method: "GET", url: "/api/nope" });
     expect(missing.statusCode).toBe(404);
     expect(missing.json()).toEqual({ error: "not found" });
+  });
+
+  it("thread detail with first post and staff reply", async () => {
+    const db = openDb(":memory:");
+    upsertThread(db, thread(7, { title: "Agent loops", postsCount: 3 }));
+    upsertPosts(db, [
+      { id: 70, threadId: 7, postNumber: 1, author: "dana", isStaff: false, createdAt: hoursAgo(5), text: "It loops." },
+      { id: 71, threadId: 7, postNumber: 2, author: "lee", isStaff: false, createdAt: hoursAgo(4), text: "Same here." },
+      { id: 72, threadId: 7, postNumber: 3, author: "sam", isStaff: true, createdAt: hoursAgo(3), text: "Looking into it." },
+    ]);
+    saveEnrichment(db, 7, enrichment("Agent"), "e1");
+    const app = make(db);
+    const res = await app.inject({ method: "GET", url: "/api/threads/7" });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.thread).toMatchObject({ id: 7, title: "Agent loops", category: "Bug reports", url: `${FORUM}/t/thread-7/7` });
+    expect(body.thread.enrichment.area).toBe("Agent");
+    expect(body.firstPost).toMatchObject({ author: "dana", text: "It loops.", isStaff: false });
+    expect(body.firstStaffReply).toMatchObject({ author: "sam", postNumber: 3 });
+    expect((await app.inject({ method: "GET", url: "/api/threads/999" })).statusCode).toBe(404);
+    expect((await app.inject({ method: "GET", url: "/api/threads/abc" })).statusCode).toBe(400);
   });
 });

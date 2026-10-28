@@ -72,4 +72,32 @@ describe("forum source", () => {
     const forum = getSourceStates(db).find((s) => s.source === "forum");
     expect(forum?.lastError).toBe("HTTP 500");
   });
+
+  it("cold start pages back 48 h, then reads only since the last poll", async () => {
+    const db = openDb(":memory:");
+    const now = new Date("2026-10-28T02:00:00.000Z");
+    const at = (h: number) => new Date(now.getTime() - h * 3600_000).toISOString();
+    const topic = (id: number, h: number) => ({
+      id, title: `T${id}`, slug: `t${id}`, category_id: 6, created_at: at(h), last_posted_at: at(h), posts_count: 1,
+    });
+    const page = (topics: unknown[], more: boolean) =>
+      ({ status: 200, text: JSON.stringify({ topic_list: { topics, ...(more ? { more_topics_url: "/latest?page=x" } : {}) } }) });
+    const calls: string[] = [];
+    const routes = {
+      [`${BASE}/latest.json`]: page([topic(1, 1), topic(2, 20)], true),
+      [`${BASE}/latest.json?page=1`]: page([topic(3, 30), topic(4, 47)], true),
+      [`${BASE}/latest.json?page=2`]: page([topic(5, 60), topic(6, 70)], true),
+      [`${BASE}/latest.json?page=3`]: page([topic(7, 80)], false),
+    };
+    const first = await pollForum(db, fakeFetch(routes, calls), BASE, { now });
+    expect(first.listed).toBe(6); // pages 0–2: page 2 reaches past 48 h, so it stops there
+    expect(calls.filter((u) => u.includes("latest"))).toEqual([
+      `${BASE}/latest.json`, `${BASE}/latest.json?page=1`, `${BASE}/latest.json?page=2`,
+    ]);
+
+    calls.length = 0;
+    await pollForum(db, fakeFetch(routes, calls), BASE, { now: new Date(now.getTime() + 120_000) });
+    expect(calls.filter((u) => u.includes("latest"))).toEqual([`${BASE}/latest.json`]);
+  });
 });
+

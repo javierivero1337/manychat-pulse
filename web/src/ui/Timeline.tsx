@@ -24,11 +24,14 @@ export function Timeline({
   incidents,
   className,
   height = 160,
+  maxListed = 3,
 }: {
   volume: Bucket[];
   incidents: IncidentRow[];
   className?: string;
   height?: number;
+  /** Incidents named under the chart, newest first; the rest are summarized with a link to the status page. */
+  maxListed?: number;
 }) {
   const [active, setActive] = useState(volume.length - 1);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -123,9 +126,12 @@ export function Timeline({
         </div>
         {bands.length > 0 && (
           <ul className="flex flex-col gap-1.5 text-sm" aria-label="Status-page incidents in this window">
-            {bands.map((i) => (
+            {[...bands]
+              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+              .slice(0, maxListed)
+              .map((i) => (
               <li key={i.id} className="flex items-baseline gap-2.5">
-                <span aria-hidden className="size-2 translate-y-[-1px] rounded-[2px] bg-heat-hot" />
+                <span aria-hidden className="size-2 shrink-0 translate-y-[-1px] rounded-[2px] bg-heat-hot" />
                 <a href={i.shortlink} target="_blank" rel="noreferrer" className="min-w-0 truncate hover:underline">
                   {i.name}
                 </a>
@@ -135,6 +141,13 @@ export function Timeline({
                 </span>
               </li>
             ))}
+            {bands.length > maxListed && (
+              <li className="pl-[1.125rem] text-muted-foreground">
+                <a href="https://status.cursor.com/history" target="_blank" rel="noreferrer" className="hover:text-foreground hover:underline">
+                  {bands.length - maxListed} more on status.cursor.com
+                </a>
+              </li>
+            )}
           </ul>
         )}
       </figure>

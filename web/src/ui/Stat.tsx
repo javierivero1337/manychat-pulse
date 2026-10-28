@@ -82,7 +82,7 @@ export function Stat({
   return (
     <div className={cn("flex min-w-0 flex-col gap-2.5", className)}>
       {href ? (
-        <a href={href} className="group -m-2 flex flex-col gap-2.5 rounded-lg p-2 transition-colors hover:bg-accent/60">
+        <a href={href} {...(/^https?:/.test(href) ? { target: "_blank", rel: "noreferrer" } : {})} className="group -m-2 flex flex-col gap-2.5 rounded-lg p-2 transition-colors hover:bg-accent/60">
           <dl className="contents">{body}</dl>
         </a>
       ) : (

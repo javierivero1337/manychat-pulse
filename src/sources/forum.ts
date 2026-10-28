@@ -1,4 +1,4 @@
-import { markError, markOk } from "../store/sourceState.js";
+import { getSourceStates, markError, markOk } from "../store/sourceState.js";
 import { threadsNeedingDetail, upsertPosts, upsertThread } from "../store/threads.js";
 import type { Db, ListedTopic, PostRow, ThreadRow } from "../store/types.js";
 import type { Fetcher } from "./fetcher.js";
@@ -100,19 +100,58 @@ export function parseTopicDetail(json: unknown): { thread: ThreadRow; posts: Pos
   return { thread, posts };
 }
 
-export async function pollForum(db: Db, fetch: Fetcher, base: string): Promise<{ listed: number; fetched: number }> {
-  let listed: ListedTopic[];
-  try {
-    const res = await fetch(`${base}/latest.json`);
-    if (res.status !== 200) {
-      markError(db, "forum", `HTTP ${res.status}`, new Date().toISOString());
-      return { listed: 0, fetched: 0 };
+/** /latest pages read per poll at most (30 topics each). Enough to cover 48 h on a cold start. */
+const MAX_PAGES = 8;
+const BACKFILL_MS = 48 * 3_600_000;
+/** Re-read a little before the last good poll so a slow page or clock skew can't drop a bump. */
+const OVERLAP_MS = 10 * 60_000;
+
+function hasMore(json: unknown): boolean {
+  return !!(json as { topic_list?: { more_topics_url?: string } })?.topic_list?.more_topics_url;
+}
+
+/**
+ * Lists /latest (ordered by last activity) page by page until a page reaches past the cutoff: 48 h back on a
+ * cold start, otherwise just past the previous good poll. A thread created in the window was active in it too,
+ * so this sees every new thread. Then fetches details for threads that are new or changed.
+ */
+export async function pollForum(
+  db: Db,
+  fetch: Fetcher,
+  base: string,
+  opts: { now?: Date; maxPages?: number } = {},
+): Promise<{ listed: number; fetched: number }> {
+  const nowMs = (opts.now ?? new Date()).getTime();
+  const lastOk = getSourceStates(db).find((s) => s.source === "forum")?.lastOkAt;
+  const cutoffMs = lastOk ? Math.max(nowMs - BACKFILL_MS, Date.parse(lastOk) - OVERLAP_MS) : nowMs - BACKFILL_MS;
+
+  const byId = new Map<number, ListedTopic>();
+  for (let page = 0; page < (opts.maxPages ?? MAX_PAGES); page++) {
+    const url = page === 0 ? `${base}/latest.json` : `${base}/latest.json?page=${page}`;
+    let json: unknown;
+    try {
+      const res = await fetch(url);
+      if (res.status !== 200) {
+        if (page === 0) {
+          markError(db, "forum", `HTTP ${res.status}`, new Date().toISOString());
+          return { listed: 0, fetched: 0 };
+        }
+        break; // a later page failing keeps what we have; the next poll overlaps it
+      }
+      json = JSON.parse(res.text);
+    } catch (err) {
+      if (page === 0) {
+        markError(db, "forum", err instanceof Error ? err.message : String(err), new Date().toISOString());
+        return { listed: 0, fetched: 0 };
+      }
+      break;
     }
-    listed = parseTopicList(JSON.parse(res.text));
-  } catch (err) {
-    markError(db, "forum", err instanceof Error ? err.message : String(err), new Date().toISOString());
-    return { listed: 0, fetched: 0 };
+    const topics = parseTopicList(json);
+    for (const t of topics) if (!byId.has(t.id)) byId.set(t.id, t);
+    const oldest = Math.min(...topics.map((t) => Date.parse(t.lastPostedAt)));
+    if (topics.length === 0 || oldest < cutoffMs || !hasMore(json)) break;
   }
+  const listed = [...byId.values()];
 
   // Must be computed before the list upserts overwrite the stored last_posted_at / posts_count.
   const ids = threadsNeedingDetail(db, listed).slice(0, DETAIL_LIMIT);

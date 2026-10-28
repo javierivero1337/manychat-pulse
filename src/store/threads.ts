@@ -122,6 +122,30 @@ function toRecord(r: RecordRow): ThreadRecord {
   };
 }
 
+export function threadById(db: Db, id: number): ThreadRecord | null {
+  const row = db.prepare(`${RECORD_SELECT} WHERE t.id = ?`).get(id) as RecordRow | undefined;
+  return row ? toRecord(row) : null;
+}
+
+/** Posts of one thread in reading order; `limit` caps how many (the detail sheet needs the first few). */
+export function threadPosts(db: Db, threadId: number, limit = 50): PostRow[] {
+  const rows = db
+    .prepare(
+      `SELECT id, thread_id, post_number, author, is_staff, created_at, text FROM posts
+       WHERE thread_id = ? ORDER BY post_number ASC LIMIT ?`,
+    )
+    .all(threadId, limit) as Record<string, unknown>[];
+  return rows.map((r) => ({
+    id: r.id as number,
+    threadId: r.thread_id as number,
+    postNumber: r.post_number as number,
+    author: r.author as string,
+    isStaff: !!r.is_staff,
+    createdAt: r.created_at as string,
+    text: r.text as string,
+  }));
+}
+
 export function recentThreads(db: Db, opts: { limit: number; sinceIso?: string }): ThreadRecord[] {
   const rows = db
     .prepare(`${RECORD_SELECT} WHERE t.created_at >= @since ORDER BY t.created_at DESC LIMIT @limit`)

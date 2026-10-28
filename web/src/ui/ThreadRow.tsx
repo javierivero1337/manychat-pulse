@@ -61,7 +61,7 @@ export function ThreadRow({
       )}
     >
       <div className="min-w-0">
-        <p className="truncate text-[0.9375rem] font-medium text-foreground">{thread.title}</p>
+        <p className="line-clamp-2 text-[0.9375rem] font-medium text-foreground md:line-clamp-1">{thread.title}</p>
         {e?.summary && <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{e.summary}</p>}
       </div>
       <p className="font-mono text-[0.6875rem] tracking-[0.08em] whitespace-nowrap text-muted-foreground uppercase md:pt-1 md:text-right">

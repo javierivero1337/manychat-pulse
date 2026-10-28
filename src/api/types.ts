@@ -26,6 +26,15 @@ export type NowView = {
   waiting: ThreadView[];
 };
 
+export type PostView = { postNumber: number; author: string; isStaff: boolean; createdAt: string; text: string };
+
+/** One thread for the detail sheet: the row plus its opening post and the first staff reply, if any. */
+export type ThreadDetailView = {
+  thread: ThreadView;
+  firstPost: PostView | null;
+  firstStaffReply: PostView | null;
+};
+
 export type HealthView = {
   ok: true;
   sources: SourceState[];

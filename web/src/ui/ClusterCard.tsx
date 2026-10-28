@@ -28,7 +28,7 @@ export function ClusterCard({
   className?: string;
 }) {
   return (
-    <article className={cn("flex flex-col gap-4 rounded-lg border bg-card p-5", className)}>
+    <article className={cn("flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5", className)}>
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-[0.9375rem] font-medium text-balance">{title}</h3>

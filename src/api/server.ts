@@ -3,10 +3,10 @@ import fastifyStatic from "@fastify/static";
 import { existsSync } from "node:fs";
 import { docCount } from "../store/docs.js";
 import { getSourceStates } from "../store/sourceState.js";
-import { recentThreads } from "../store/threads.js";
+import { recentThreads, threadById, threadPosts } from "../store/threads.js";
 import type { Db } from "../store/types.js";
 import { buildNow, toThreadView } from "./now.js";
-import type { HealthView } from "./types.js";
+import type { HealthView, PostView, ThreadDetailView } from "./types.js";
 
 export function buildServer(
   db: Db,
@@ -52,6 +52,25 @@ export function buildServer(
     }
     const at = now();
     return { threads: recentThreads(db, { limit, sinceIso }).map((r) => toThreadView(r, opts.forumBase, at)) };
+  });
+
+  app.get("/api/threads/:id", async (req, reply) => {
+    const id = Number.parseInt((req.params as { id: string }).id, 10);
+    if (!Number.isSafeInteger(id) || id <= 0) return reply.code(400).send({ error: "id must be a positive integer" });
+    const record = threadById(db, id);
+    if (!record) return reply.code(404).send({ error: "thread not found" });
+    const posts = threadPosts(db, id);
+    const view = (p: (typeof posts)[number]): PostView => ({
+      postNumber: p.postNumber, author: p.author, isStaff: p.isStaff, createdAt: p.createdAt, text: p.text,
+    });
+    const first = posts.find((p) => p.postNumber === 1);
+    const staff = posts.find((p) => p.isStaff && p.postNumber > 1);
+    const body: ThreadDetailView = {
+      thread: toThreadView(record, opts.forumBase, now()),
+      firstPost: first ? view(first) : null,
+      firstStaffReply: staff ? view(staff) : null,
+    };
+    return body;
   });
 
   app.setNotFoundHandler(async (req, reply) => {
