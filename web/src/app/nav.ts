@@ -24,7 +24,7 @@ export const NAV: NavItem[] = [
     blurb: "Threads ranked by time without a staff reply, ticket IDs, tone and live incidents, with the reasons shown.",
   },
   {
-    path: "/docs-gaps", label: "Docs gaps", icon: BookOpenCheck, phase: 3,
+    path: "/docs-gaps", label: "Docs gaps", icon: BookOpenCheck,
     blurb: "Each recurring issue checked against the help center: covered, stale, or missing, with a drafted fix.",
   },
   {

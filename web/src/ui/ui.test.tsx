@@ -5,6 +5,7 @@ import { DraftPanel } from "./DraftPanel";
 import { Stat } from "./Stat";
 import { ThreadRow } from "./ThreadRow";
 import { Timeline } from "./Timeline";
+import { VerdictChip } from "./VerdictChip";
 
 function stubMatchMedia(reduced: boolean) {
   vi.stubGlobal("matchMedia", (query: string) => ({
@@ -18,6 +19,17 @@ function stubMatchMedia(reduced: boolean) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("design system", () => {
+  it("VerdictChip says its verdict in words", () => {
+    render(
+      <>
+        <VerdictChip verdict="missing" />
+        <VerdictChip verdict="stale" />
+        <VerdictChip verdict="covered" />
+      </>,
+    );
+    for (const t of ["No help article", "Docs out of date", "Covered by the docs"]) expect(screen.getByText(t)).toBeInTheDocument();
+  });
+
   it("Stat shows final value under reduced motion", () => {
     stubMatchMedia(true);
     render(<Stat label="Waiting 4h+" value={12} />);

@@ -1,14 +1,49 @@
-import type { ThreadView } from "@api/types";
+import type { ClusterView, ThreadView } from "@api/types";
 import { ArrowUpRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { DetailSheet } from "./DetailSheet";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useCluster } from "@/lib/api";
 import { formatDayHour, formatHour } from "@/lib/format";
+import { CitedLinks } from "@/ui/CitedLinks";
+import { DraftPanel } from "@/ui/DraftPanel";
 import { LeadTime } from "@/ui/LeadTime";
+import { VerdictChip } from "@/ui/VerdictChip";
 import { ThreadRow, ThreadRowSkeleton } from "@/ui/ThreadRow";
 
 const LABEL = "font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase";
+
+/** Opus's breakdown: what's happening, what the docs say, and the drafts. Copy-only, like every draft. */
+export function Breakdown({ cluster }: { cluster: ClusterView }) {
+  const s = cluster.synth;
+  if (!s) {
+    return (
+      <p className="border-b px-6 py-5 text-sm text-muted-foreground">
+        {cluster.threadCount < 2
+          ? "No breakdown yet. Pulse writes one once a second similar thread arrives."
+          : "Breakdown pending. Pulse writes one for each recurring issue; new ones can take up to an hour."}
+      </p>
+    );
+  }
+  const note = `Drafted by Opus from ${s.threadCountAt} thread${s.threadCountAt === 1 ? "" : "s"} and the docs. Check it before you use it.`;
+  return (
+    <section aria-labelledby="breakdown-title" className="flex flex-col gap-4 border-b p-6">
+      <h3 id="breakdown-title" className="sr-only">
+        Breakdown
+      </h3>
+      <p className="max-w-[68ch] text-sm leading-relaxed">{s.summary}</p>
+      <div className="flex flex-col gap-2">
+        <div>
+          <VerdictChip verdict={s.verdict} />
+        </div>
+        <p className="text-sm text-muted-foreground">{s.reason}</p>
+        <CitedLinks cited={s.cited} verdict={s.verdict} />
+      </div>
+      {s.article && <DraftPanel title="Drafted help article" markdown={s.article} note={note} />}
+      <DraftPanel title="Suggested reply" markdown={s.reply} cited={s.verdict === "missing" ? [] : s.cited} note={note} />
+    </section>
+  );
+}
 
 /**
  * Every thread in one cluster. A row opens the thread's detail sheet on top; closing that returns here, and
@@ -62,7 +97,7 @@ export function ClusterSheet({ clusterId, onClose }: { clusterId: number | null;
               ? `Couldn't load this cluster (${error.message}).`
               : b
                 ? `${b.threadsInWindow} threads within 2 hours from ${formatDayHour(b.startedAt)}${b.endedAt ? ` to ${formatHour(b.endedAt)}` : ", still arriving"}.`
-                : "Threads Pulse grouped as the same problem, oldest first."}
+                : "Threads Pulse grouped as the same problem."}
           </SheetDescription>
           {b && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-sm">
@@ -75,6 +110,8 @@ export function ClusterSheet({ clusterId, onClose }: { clusterId: number | null;
             </div>
           )}
         </SheetHeader>
+        {data && <Breakdown cluster={data} />}
+        {data && <h3 className="px-6 pt-5 text-sm font-medium text-muted-foreground">Threads, oldest first</h3>}
         <div className="-mx-0 flex flex-col p-2">
           {!data && !error && (
             <>

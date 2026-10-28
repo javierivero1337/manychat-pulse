@@ -1,4 +1,4 @@
-import type { BurstView, IncidentRow, ThreadView } from "@api/types";
+import type { BurstView, ClusterView, DocsGapView, IncidentRow, ThreadView } from "@api/types";
 
 // Sample data for /design only. Titles echo the kind of threads the forum gets; numbers are illustrative.
 const HOUR_MS = 3_600_000;
@@ -139,3 +139,38 @@ export const SAMPLE_BURST_NEVER = burst({
   startedAt: at(8, 15),
   endedAt: at(9, 50),
 });
+
+const RECOVERY = { title: "Grok Bot computer", url: "https://cursor.com/help/grok-bot/computer-recovery" };
+
+export const SAMPLE_GAPS: DocsGapView[] = [
+  {
+    clusterId: 1, label: "Grok Bot computer stuck: commands time out or browser tools blocked", area: "Grok Bot", threadCount: 15,
+    lastThreadAt: new Date(SAMPLE_NOW.getTime() - 9 * HOUR_MS).toISOString(), verdict: "missing",
+    reason: "The recovery page covers Reconnecting and Reset, not a host service that never started or the saved-credential error.",
+    cited: [RECOVERY], hasArticle: true, score: 14.2,
+  },
+  {
+    clusterId: 2, label: "Bot titles merged into names, title edits reverted", area: "Grok Bot", threadCount: 2,
+    lastThreadAt: new Date(SAMPLE_NOW.getTime() - 23 * HOUR_MS).toISOString(), verdict: "stale",
+    reason: "The edit page still says a Bot has its own label; staff say titles are being retired.",
+    cited: [{ title: "Change a Bot's name, picture, and what it does", url: "https://cursor.com/help/grok-bot/edit-bot" }], hasArticle: true, score: 1.8,
+  },
+  {
+    clusterId: 3, label: "Computer shows Reconnecting after sleep", area: "Grok Bot", threadCount: 3,
+    lastThreadAt: new Date(SAMPLE_NOW.getTime() - 30 * HOUR_MS).toISOString(), verdict: "covered",
+    reason: "The recovery page walks through Retry, Update and Recover for exactly this state.",
+    cited: [RECOVERY], hasArticle: false, score: 2.6,
+  },
+];
+
+export const SAMPLE_CLUSTER: ClusterView = {
+  id: 1, title: SAMPLE_GAPS[0]!.label, area: "Grok Bot", threadCount: 15, createdAt: SAMPLE_INCIDENTS[0]!.createdAt,
+  lastThreadAt: SAMPLE_GAPS[0]!.lastThreadAt, burst: null, threads: [],
+  synth: {
+    label: SAMPLE_GAPS[0]!.label,
+    summary: "Since Oct 23, shared Grok Bot computers stay unusable for days: commands hang about 14 minutes or browser tools fail with a saved-credential error. Update and Reset didn't help. Staff fixed several accounts by moving them to a working computer.",
+    verdict: "missing", reason: SAMPLE_GAPS[0]!.reason, cited: [RECOVERY],
+    article: "# Grok Bot computer won't respond\n\nSome computers get stuck: commands time out, or browser tools fail with a saved-credential error.\n\n## What to try\n\n1. Check status.cursor.com.\n2. Quit and reopen Grok Bot.\n3. If it's still stuck, contact support instead of resetting again.",
+    reply: SAMPLE_DRAFT, createdAt: SAMPLE_GAPS[0]!.lastThreadAt, threadCountAt: 15,
+  },
+};

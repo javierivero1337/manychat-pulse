@@ -6,6 +6,7 @@ import { AppRoutes } from "./app/routes";
 import { Shell } from "./app/Shell";
 import { isLive, useNow } from "./lib/api";
 import { Design } from "./pages/Design";
+import { DocsGaps } from "./pages/DocsGaps";
 import { Escalations } from "./pages/Escalations";
 import { Incidents } from "./pages/Incidents";
 import { Now } from "./pages/Now";
@@ -19,7 +20,7 @@ function App() {
       <AppRoutes
         now={<Now state={state} />}
         design={<Design />}
-        pages={{ "/incidents": <Incidents />, "/escalations": <Escalations /> }}
+        pages={{ "/incidents": <Incidents />, "/escalations": <Escalations />, "/docs-gaps": <DocsGaps /> }}
       />
     </Shell>
   );

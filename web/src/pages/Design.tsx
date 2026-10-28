@@ -8,6 +8,7 @@ import {
   ClusterCard,
   DraftPanel,
   EmptyState,
+  GapRow,
   LeadTime,
   LiveDot,
   SignalChip,
@@ -18,12 +19,16 @@ import {
   ThreadRowSkeleton,
   Timeline,
   TimelineSkeleton,
+  VerdictChip,
 } from "@/ui";
+import { Breakdown } from "@/app/ClusterSheet";
 import {
   SAMPLE_BURST_AHEAD,
   SAMPLE_BURST_MATCHED,
   SAMPLE_BURST_NEVER,
+  SAMPLE_CLUSTER,
   SAMPLE_DRAFT,
+  SAMPLE_GAPS,
   SAMPLE_INCIDENTS, SAMPLE_NOW, SAMPLE_THREADS, SAMPLE_UNENRICHED, SAMPLE_VOLUME } from "./design-samples";
 
 const SWATCHES: { name: string; token: string; use: string }[] = [
@@ -247,6 +252,25 @@ export function Design() {
             summary="Plugin authors can't find how to ship a new version. The help center has no page on it."
             signals={[{ tone: "warm", text: "Missing from docs" }]}
           />
+        </div>
+      </Section>
+
+      <Section id="docs-gap" title="Docs gap row" description="A recurring issue and what the docs say about it. The label opens the cluster sheet; cited pages stay their own links.">
+        <div className="flex flex-wrap gap-1.5">
+          <VerdictChip verdict="missing" />
+          <VerdictChip verdict="stale" />
+          <VerdictChip verdict="covered" />
+        </div>
+        <ul className="-mx-4 mt-4 flex flex-col">
+          {SAMPLE_GAPS.map((g) => (
+            <GapRow key={g.clusterId} gap={g} onOpen={() => {}} now={SAMPLE_NOW} />
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="breakdown" title="Breakdown" description="Opus's write-up at the top of the cluster sheet: summary, verdict with its pages, then the copy-only drafts.">
+        <div className="max-w-lg rounded-lg border bg-popover">
+          <Breakdown cluster={SAMPLE_CLUSTER} />
         </div>
       </Section>
 
