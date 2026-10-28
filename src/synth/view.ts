@@ -1,5 +1,6 @@
 import type { CitedDocView, DocsGapsView, DocsGapView, SynthView } from "../api/types.js";
 import { clustersActiveSince } from "../store/clusters.js";
+import { getSourceStates } from "../store/sourceState.js";
 import { getSynth } from "../store/synth.js";
 import type { ClusterRow, Db, Verdict } from "../store/types.js";
 import { SYNTH_ACTIVE_DAYS, SYNTH_MIN_THREADS } from "./params.js";
@@ -72,5 +73,10 @@ export function buildDocsGaps(db: Db, now: Date): DocsGapsView {
     });
   }
   gaps.sort((a, b) => VERDICT_ORDER[a.verdict] - VERDICT_ORDER[b.verdict] || b.score - a.score);
-  return { generatedAt: now.toISOString(), counts, gaps };
+  const latest = db.prepare("SELECT max(attempted_at) AS at FROM cluster_synth WHERE status = 'ok'").get() as { at: string | null };
+  const freshness = {
+    synthOkAt: getSourceStates(db).find((s) => s.source === "synth")?.lastOkAt ?? null,
+    latestBreakdownAt: latest.at,
+  };
+  return { generatedAt: now.toISOString(), counts, freshness, gaps };
 }

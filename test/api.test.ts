@@ -301,6 +301,7 @@ describe("phase 3 api", () => {
     const body = (await make(db).inject({ url: "/api/docs-gaps" })).json();
     expect(body.gaps.map((g: { clusterId: number }) => g.clusterId)).toEqual([missingNew, missingOld, stale, covered]);
     expect(body.counts).toEqual({ missing: 2, stale: 1, covered: 1, pending: 0 });
+    expect(body.freshness).toEqual({ synthOkAt: null, latestBreakdownAt: NOW });
     expect(body.gaps[0]).toMatchObject({ label: `Label ${missingNew}`, hasArticle: true, cited: [{ title: "Grok Bot", url: "https://cursor.com/docs/bot" }] });
     expect(body.gaps[1].score).toBeCloseTo(1, 1);
   });

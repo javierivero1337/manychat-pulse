@@ -13,6 +13,7 @@ const gap = (clusterId: number, verdict: DocsGapView["verdict"], label: string):
 const body: DocsGapsView = {
   generatedAt: new Date().toISOString(),
   counts: { missing: 2, stale: 0, covered: 1, pending: 3 },
+  freshness: { synthOkAt: new Date().toISOString(), latestBreakdownAt: new Date(Date.now() - 9 * 60_000).toISOString() },
   gaps: [gap(1, "missing", "Bot computer frozen"), gap(2, "missing", "Teams trigger silent"), gap(3, "covered", "Reset steps")],
 };
 

@@ -98,6 +98,8 @@ export type DocsGapView = {
 export type DocsGapsView = {
   generatedAt: string;
   counts: { missing: number; stale: number; covered: number; pending: number };
+  /** When the synth job last ran cleanly, and when the newest breakdown was written. */
+  freshness: { synthOkAt: string | null; latestBreakdownAt: string | null };
   gaps: DocsGapView[];
 };
 

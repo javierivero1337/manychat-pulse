@@ -46,7 +46,7 @@ export function DraftPanel({
 
   return (
     <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5", className)}>
-      <header className="flex items-center justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h3 className="text-[0.9375rem] font-medium">{title}</h3>
         <Button variant="secondary" size="sm" className="rounded-full" onClick={copy}>
           {copied ? <Check aria-hidden strokeWidth={1.75} /> : <Copy aria-hidden strokeWidth={1.75} />}

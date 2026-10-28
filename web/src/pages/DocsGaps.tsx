@@ -6,7 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ClusterSheet } from "@/app/ClusterSheet";
 import { usePageTitle } from "@/app/routes";
 import { useDocsGaps } from "@/lib/api";
-import { EmptyState, GapRow, ThreadRowSkeleton } from "@/ui";
+import { formatAgeLong } from "@/lib/format";
+import { EmptyState, GapRow, LiveDot, ThreadRowSkeleton } from "@/ui";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -22,6 +23,26 @@ export function docsGapsHeadline(d: DocsGapsView): { lead: string; tail: string 
         ? `${stale} ${stale === 1 ? "contradicts" : "contradict"} the docs`
         : null;
   return { lead: plural(total, "recurring issue"), tail, tone: missing > 0 ? "warm" : "hot" };
+}
+
+/** Breakdowns are fresh while the synth job keeps running cleanly (every 5 min); the age shown is the newest write-up. */
+const SYNTH_FRESH_MS = 15 * 60_000;
+
+function Freshness({ data, now }: { data: DocsGapsView; now: Date }) {
+  const { synthOkAt, latestBreakdownAt } = data.freshness;
+  const fresh = synthOkAt !== null && now.getTime() - Date.parse(synthOkAt) < SYNTH_FRESH_MS;
+  return (
+    <p className="flex items-center gap-2.5 text-sm text-muted-foreground">
+      <LiveDot fresh={fresh} label={fresh ? "Breakdowns are current" : "Breakdowns are paused"} />
+      <span>
+        {latestBreakdownAt === null
+          ? "No breakdown written yet"
+          : `Latest breakdown ${formatAgeLong((now.getTime() - Date.parse(latestBreakdownAt)) / 3_600_000)} ago`}
+      </span>
+      <span aria-hidden className="hidden sm:inline">·</span>
+      <span className="hidden sm:inline">{fresh ? "Checks for changed issues every 5 minutes" : "Not updating right now"}</span>
+    </p>
+  );
 }
 
 export function DocsGaps() {
@@ -73,6 +94,7 @@ export function DocsGaps() {
             </>
           )}
         </h1>
+        <Freshness data={data} now={new Date()} />
         <p className="max-w-[68ch] text-sm text-muted-foreground">
           Each issue is 2 or more similar threads from the last 14 days. Opus reads them against cursor.com's docs and
           says whether a page covers it, and drafts the missing article. Busiest and most recent first.
@@ -86,7 +108,7 @@ export function DocsGaps() {
 
       <section aria-labelledby="gaps-title" className="flex flex-col gap-3">
         <h2 id="gaps-title" className="text-lg font-medium">
-          Not covered by the docs
+          Missing or out of date
         </h2>
         {gaps.length === 0 ? (
           <EmptyState title={data.gaps.length ? "Every analysed issue has a help page" : "Nothing analysed yet"} className="py-4">
