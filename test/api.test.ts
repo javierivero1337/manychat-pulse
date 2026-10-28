@@ -8,6 +8,9 @@ import { openDb } from "../src/store/db.js";
 import { upsertDoc } from "../src/store/docs.js";
 import { markEnrichFailed, saveEmbedding, saveEnrichment } from "../src/store/enrichments.js";
 import { assignClusters } from "../src/cluster/assign.js";
+import { createCluster, joinCluster } from "../src/store/clusters.js";
+import { saveSynth } from "../src/store/synth.js";
+import type { SynthRow, Verdict } from "../src/store/types.js";
 import { upsertIncident } from "../src/store/incidents.js";
 import { markOk } from "../src/store/sourceState.js";
 import { upsertPosts, upsertThread } from "../src/store/threads.js";
@@ -255,5 +258,82 @@ describe("phase 2 api", () => {
     const db = openDb(":memory:");
     seedBurst(db, hoursAgo(3));
     expect((await make(db).inject({ url: "/api/now" })).json().bursts).toHaveLength(1);
+  });
+});
+
+/** A Grok Bot cluster of `n` threads (ids from `firstId`), its newest thread `ageH` hours old. */
+function seedCluster(db: Db, firstId: number, n: number, ageH = 1): number {
+  let id = 0;
+  for (let i = 0; i < n; i++) {
+    const tid = firstId + i;
+    const at = hoursAgo(ageH + i);
+    upsertThread(db, thread(tid, { title: `Raw title ${tid}!!`, createdAt: at, lastPostedAt: at }));
+    saveEnrichment(db, tid, enrichment("Grok Bot"), "e1");
+    const v = vec(0, 0);
+    saveEmbedding(db, tid, v);
+    const u = { threadId: tid, createdAt: at, area: "Grok Bot", embedding: v };
+    if (i === 0) id = createCluster(db, u, NOW);
+    else joinCluster(db, id, u, 0, NOW);
+  }
+  return id;
+}
+
+function synth(clusterId: number, verdict: Verdict, over: Partial<SynthRow> = {}): SynthRow {
+  return {
+    clusterId, promptVersion: "s2", status: "ok", threadCountAt: 2, label: `Label ${clusterId}`, summary: "Users see it.",
+    verdict, reason: "Because.", citedPaths: ["/docs/bot.md"], article: verdict === "covered" ? null : "# Article", reply: "Hi.",
+    error: null, attemptedAt: NOW, ...over,
+  };
+}
+
+describe("phase 3 api", () => {
+  it("docs gaps ranks missing first then score", async () => {
+    const db = openDb(":memory:");
+    upsertDoc(db, { path: "/docs/bot.md", title: "Grok Bot", section: "docs", markdown: "x", hash: "h", fetchedAt: NOW });
+    const covered = seedCluster(db, 10, 5);
+    const missingOld = seedCluster(db, 20, 2, 24 * 7);
+    const missingNew = seedCluster(db, 30, 2);
+    const stale = seedCluster(db, 40, 3);
+    saveSynth(db, synth(covered, "covered"));
+    saveSynth(db, synth(missingOld, "missing"));
+    saveSynth(db, synth(missingNew, "missing"));
+    saveSynth(db, synth(stale, "stale"));
+    const body = (await make(db).inject({ url: "/api/docs-gaps" })).json();
+    expect(body.gaps.map((g: { clusterId: number }) => g.clusterId)).toEqual([missingNew, missingOld, stale, covered]);
+    expect(body.counts).toEqual({ missing: 2, stale: 1, covered: 1, pending: 0 });
+    expect(body.gaps[0]).toMatchObject({ label: `Label ${missingNew}`, hasArticle: true, cited: [{ title: "Grok Bot", url: "https://cursor.com/docs/bot" }] });
+    expect(body.gaps[1].score).toBeCloseTo(1, 1);
+  });
+
+  it("docs gaps counts pending", async () => {
+    const db = openDb(":memory:");
+    const a = seedCluster(db, 10, 2);
+    seedCluster(db, 20, 3);
+    seedCluster(db, 30, 1);
+    saveSynth(db, synth(a, "missing", { status: "failed", label: null, verdict: null }));
+    const body = (await make(db).inject({ url: "/api/docs-gaps" })).json();
+    expect(body.gaps).toEqual([]);
+    expect(body.counts.pending).toBe(2);
+  });
+
+  it("cluster detail carries synth with doc urls", async () => {
+    const db = openDb(":memory:");
+    upsertDoc(db, { path: "/docs/bot.md", title: "Grok Bot", section: "docs", markdown: "x", hash: "h", fetchedAt: NOW });
+    const id = seedCluster(db, 10, 2);
+    saveSynth(db, synth(id, "stale", { citedPaths: ["/docs/bot.md", "/docs/gone.md"] }));
+    const body = (await make(db).inject({ url: `/api/clusters/${id}` })).json();
+    expect(body.title).toBe(`Label ${id}`);
+    expect(body.synth).toMatchObject({ verdict: "stale", article: "# Article", cited: [{ title: "Grok Bot", url: "https://cursor.com/docs/bot" }] });
+    const bare = seedCluster(db, 20, 2);
+    expect((await make(db).inject({ url: `/api/clusters/${bare}` })).json()).toMatchObject({ synth: null, title: "Raw title 20!!" });
+  });
+
+  it("burst title uses synth label", async () => {
+    const db = openDb(":memory:");
+    seedBurst(db, hoursAgo(1.5));
+    const [b] = (await make(db).inject({ url: "/api/incidents" })).json().bursts;
+    saveSynth(db, synth(b.clusterId, "missing", { label: "Grok Bot computer stops responding" }));
+    const [after] = (await make(db).inject({ url: "/api/incidents" })).json().bursts;
+    expect(after.title).toBe("Grok Bot computer stops responding");
   });
 });

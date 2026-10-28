@@ -7,6 +7,7 @@ import { threadById } from "../store/threads.js";
 import type { ClusterRow, Db, IncidentRow } from "../store/types.js";
 import { detectBurst } from "./bursts.js";
 import { matchIncident } from "./match.js";
+import { clusterLabel, synthView } from "../synth/view.js";
 
 const MIN_MS = 60_000;
 const DAY_MS = 86_400_000;
@@ -37,7 +38,7 @@ function burstFor(
     nowIso,
   });
   const startMs = Date.parse(burst.startedAt);
-  const title = threadById(db, c.representativeThreadId)?.title ?? inBurst[0]!.title;
+  const title = clusterLabel(db, c.id, threadById(db, c.representativeThreadId)?.title ?? inBurst[0]!.title);
   return {
     memberIds: inBurst.map((t) => t.id),
     view: {
@@ -90,12 +91,13 @@ export function buildCluster(db: Db, forumBase: string, now: Date, id: number): 
   const threads = clusterThreads(db, id);
   return {
     id: c.id,
-    title: threadById(db, c.representativeThreadId)?.title ?? threads[0]?.title ?? "",
+    title: clusterLabel(db, c.id, threadById(db, c.representativeThreadId)?.title ?? threads[0]?.title ?? ""),
     area: c.area,
     threadCount: c.threadCount,
     createdAt: c.createdAt,
     lastThreadAt: c.lastThreadAt,
     burst: burstFor(db, c, sinceIso, incidents, forumBase, now)?.view ?? null,
+    synth: synthView(db, c.id),
     threads: threads.map((t) => toThreadView(t, forumBase, now)),
   };
 }

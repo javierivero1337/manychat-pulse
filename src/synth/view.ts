@@ -1,0 +1,76 @@
+import type { CitedDocView, DocsGapsView, DocsGapView, SynthView } from "../api/types.js";
+import { clustersActiveSince } from "../store/clusters.js";
+import { getSynth } from "../store/synth.js";
+import type { ClusterRow, Db, Verdict } from "../store/types.js";
+import { SYNTH_ACTIVE_DAYS, SYNTH_MIN_THREADS } from "./params.js";
+import { docUrl } from "./retrieve.js";
+
+const DAY_MS = 86_400_000;
+const VERDICT_ORDER: Record<Verdict, number> = { missing: 0, stale: 1, covered: 2 };
+
+function cited(db: Db, paths: string[]): CitedDocView[] {
+  const title = db.prepare("SELECT title FROM docs WHERE path = ?");
+  return paths.flatMap((p) => {
+    const r = title.get(p) as { title: string } | undefined;
+    return r ? [{ title: r.title, url: docUrl(p) }] : [];
+  });
+}
+
+/** The cluster's Opus breakdown, or null unless one succeeded. Cited docs no longer in the docs table are skipped. */
+export function synthView(db: Db, clusterId: number): SynthView | null {
+  const s = getSynth(db, clusterId);
+  if (!s || s.status !== "ok" || !s.label || !s.verdict) return null;
+  return {
+    label: s.label,
+    summary: s.summary ?? "",
+    verdict: s.verdict,
+    reason: s.reason ?? "",
+    cited: cited(db, s.citedPaths),
+    article: s.article,
+    reply: s.reply ?? "",
+    createdAt: s.attemptedAt,
+    threadCountAt: s.threadCountAt,
+  };
+}
+
+/** The synth label when there is one, else `fallback` (the representative thread's title). */
+export function clusterLabel(db: Db, clusterId: number, fallback: string): string {
+  const s = getSynth(db, clusterId);
+  return s?.status === "ok" && s.label ? s.label : fallback;
+}
+
+/** Size × recency: halves every week since the cluster's newest thread. */
+function gapScore(c: ClusterRow, nowMs: number): number {
+  const days = Math.max(0, (nowMs - Date.parse(c.lastThreadAt)) / DAY_MS);
+  return Math.round(c.threadCount * 0.5 ** (days / 7) * 100) / 100;
+}
+
+/** The /docs-gaps page: every recently active cluster with a breakdown, missing first, then stale, then covered. */
+export function buildDocsGaps(db: Db, now: Date): DocsGapsView {
+  const nowMs = now.getTime();
+  const active = clustersActiveSince(db, new Date(nowMs - SYNTH_ACTIVE_DAYS * DAY_MS).toISOString());
+  const counts = { missing: 0, stale: 0, covered: 0, pending: 0 };
+  const gaps: DocsGapView[] = [];
+  for (const c of active) {
+    const s = synthView(db, c.id);
+    if (!s) {
+      if (c.threadCount >= SYNTH_MIN_THREADS) counts.pending++;
+      continue;
+    }
+    counts[s.verdict]++;
+    gaps.push({
+      clusterId: c.id,
+      label: s.label,
+      area: c.area,
+      threadCount: c.threadCount,
+      lastThreadAt: c.lastThreadAt,
+      verdict: s.verdict,
+      reason: s.reason,
+      cited: s.cited,
+      hasArticle: !!s.article,
+      score: gapScore(c, nowMs),
+    });
+  }
+  gaps.sort((a, b) => VERDICT_ORDER[a.verdict] - VERDICT_ORDER[b.verdict] || b.score - a.score);
+  return { generatedAt: now.toISOString(), counts, gaps };
+}

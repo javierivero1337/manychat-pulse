@@ -1,8 +1,8 @@
 import type { Enrichment } from "../enrich/schema.js";
 import type { Reason } from "../escalations/score.js";
-import type { IncidentRow, SourceState } from "../store/types.js";
+import type { IncidentRow, SourceState, Verdict } from "../store/types.js";
 
-export type { Enrichment, Reason };
+export type { Enrichment, Reason, Verdict };
 export type { SourceState, IncidentRow };
 
 export type ThreadView = {
@@ -63,7 +63,42 @@ export type ClusterView = {
   createdAt: string;
   lastThreadAt: string;
   burst: BurstView | null;
+  synth: SynthView | null;
   threads: ThreadView[];
+};
+
+export type CitedDocView = { title: string; url: string };
+
+/** A cluster's Opus breakdown. `cited` for a missing verdict lists the closest pages that fall short. */
+export type SynthView = {
+  label: string;
+  summary: string;
+  verdict: Verdict;
+  reason: string;
+  cited: CitedDocView[];
+  article: string | null;
+  reply: string;
+  createdAt: string;
+  threadCountAt: number;
+};
+
+export type DocsGapView = {
+  clusterId: number;
+  label: string;
+  area: string;
+  threadCount: number;
+  lastThreadAt: string;
+  verdict: Verdict;
+  reason: string;
+  cited: CitedDocView[];
+  hasArticle: boolean;
+  score: number;
+};
+
+export type DocsGapsView = {
+  generatedAt: string;
+  counts: { missing: number; stale: number; covered: number; pending: number };
+  gaps: DocsGapView[];
 };
 
 export type PostView = { postNumber: number; author: string; isStaff: boolean; createdAt: string; text: string };

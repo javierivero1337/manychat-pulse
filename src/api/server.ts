@@ -10,6 +10,7 @@ import { recentThreads, threadById, threadPosts } from "../store/threads.js";
 import type { Db } from "../store/types.js";
 import { buildEscalations } from "../escalations/view.js";
 import { buildCluster, buildIncidents } from "../incidents/view.js";
+import { buildDocsGaps } from "../synth/view.js";
 import { buildNow, toThreadView } from "./now.js";
 import type { HealthView, PostView, ThreadDetailView } from "./types.js";
 
@@ -83,6 +84,8 @@ export function buildServer(
   });
 
   app.get("/api/incidents", async () => buildIncidents(db, opts.forumBase, now()));
+
+  app.get("/api/docs-gaps", async () => buildDocsGaps(db, now()));
 
   app.get("/api/escalations", async () => buildEscalations(db, opts.forumBase, now(), 50));
 
