@@ -68,7 +68,7 @@ export type DocRow = {
   fetchedAt: string;
 };
 
-export type SourceName = "forum" | "status" | "docs" | "enrich" | "cluster";
+export type SourceName = "forum" | "status" | "docs" | "enrich" | "cluster" | "docindex" | "synth";
 
 export type SourceState = {
   source: SourceName;
@@ -89,3 +89,24 @@ export type ClusterRow = {
 
 /** An enriched thread with a vector that no cluster has claimed yet. */
 export type Unclustered = { threadId: number; createdAt: string; area: string; embedding: Float32Array };
+
+export type DocChunk = { id: number; path: string; ord: number; heading: string; text: string; docHash: string };
+
+export type Verdict = "covered" | "stale" | "missing";
+
+/** One Opus breakdown of a cluster. A failed row keeps only the error. */
+export type SynthRow = {
+  clusterId: number;
+  promptVersion: string;
+  status: "ok" | "failed";
+  threadCountAt: number;
+  label: string | null;
+  summary: string | null;
+  verdict: Verdict | null;
+  reason: string | null;
+  citedPaths: string[];
+  article: string | null;
+  reply: string | null;
+  error: string | null;
+  attemptedAt: string;
+};

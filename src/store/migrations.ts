@@ -102,4 +102,33 @@ export const migrations: { version: number; name: string; sql: (embedDims: numbe
       CREATE VIRTUAL TABLE vec_clusters USING vec0(embedding float[${dims}]);
     `,
   },
+  {
+    version: 3,
+    name: "synth",
+    sql: (dims) => `
+      CREATE TABLE doc_chunks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        path TEXT NOT NULL REFERENCES docs(path),
+        ord INTEGER NOT NULL,
+        heading TEXT NOT NULL,
+        text TEXT NOT NULL,
+        doc_hash TEXT NOT NULL
+      );
+      CREATE INDEX doc_chunks_path ON doc_chunks(path);
+
+      CREATE VIRTUAL TABLE vec_doc_chunks USING vec0(embedding float[${dims}]);
+
+      CREATE TABLE cluster_synth (
+        cluster_id INTEGER PRIMARY KEY REFERENCES clusters(id),
+        prompt_version TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('ok','failed')),
+        thread_count_at INTEGER NOT NULL,
+        label TEXT, summary TEXT,
+        verdict TEXT CHECK (verdict IN ('covered','stale','missing')),
+        reason TEXT, cited TEXT, article TEXT, reply TEXT,
+        error TEXT,
+        attempted_at TEXT NOT NULL
+      );
+    `,
+  },
 ];
