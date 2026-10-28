@@ -18,7 +18,7 @@ export const SynthSchema = z.object({
 export type Synth = z.infer<typeof SynthSchema>;
 
 /** Bump when the feature prompt or schema changes. */
-export const FEATURE_PROMPT_VERSION = "f1";
+export const FEATURE_PROMPT_VERSION = "f2";
 
 export const FeatureSynthSchema = z.object({
   label: z.string().min(1).describe("Under 80 characters, sentence case, names the ask; never a quote of a user's title"),

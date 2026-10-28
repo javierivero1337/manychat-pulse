@@ -11,6 +11,7 @@ import { upsertPosts, upsertThread } from "../src/store/threads.js";
 import type { ClusterKind, Db } from "../src/store/types.js";
 import { indexDocs } from "../src/synth/docindex.js";
 import { synthBatch } from "../src/synth/run.js";
+import { FEATURE_PROMPT_VERSION } from "../src/synth/schema.js";
 
 const DIMS = 4;
 const NOW = "2026-10-27T12:00:00.000Z";
@@ -135,7 +136,7 @@ describe("synth", () => {
     expect(getSynth(db, issue)).toMatchObject({ status: "ok", promptVersion: "s2" });
     expect(getSynth(db, feature)).toBeNull();
     expect((await synthBatch(db, llm, { maxPerHour: 2, nowIso: NOW })).ok).toBe(1);
-    expect(getSynth(db, feature)).toMatchObject({ status: "ok", promptVersion: "f1" });
+    expect(getSynth(db, feature)).toMatchObject({ status: "ok", promptVersion: FEATURE_PROMPT_VERSION });
   });
 
   it("feature covered needs a citation", async () => {
@@ -154,6 +155,6 @@ describe("synth", () => {
     const missing = { ...good, docs: { verdict: "missing", citedPaths: [], reason: "No page does this." }, article: "# Should not be kept" };
     const llm = fakeLlm({ dims: DIMS, synthesize: (u) => (seen.push(u), missing) });
     expect((await synthBatch(db, llm, { maxPerHour: 20, nowIso: NOW })).ok).toBe(1);
-    expect(getSynth(db, id)).toMatchObject({ status: "ok", verdict: "missing", article: null, promptVersion: "f1" });
+    expect(getSynth(db, id)).toMatchObject({ status: "ok", verdict: "missing", article: null, promptVersion: FEATURE_PROMPT_VERSION });
   });
 });

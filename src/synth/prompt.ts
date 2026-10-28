@@ -37,8 +37,8 @@ You get a group of similar feature-request threads and excerpts of the cursor.co
   - "missing": anything else, including a page about the same feature that doesn't do what they ask.
 - docs.citedPaths: the paths of the listed pages that back the verdict, exactly as written. For "covered" at least one. For "missing", the closest pages you checked, so a reader can see what was compared. Never a path that isn't listed.
 - docs.reason: one sentence a reader can check against the cited page.
-- reply: a reply a Cursor staff member could post on the newest thread marked [no staff reply] (or the newest thread if every one has a reply). Plain, kind, specific. When covered, explain how to do it today and link the cited pages with their full URLs. When missing, thank them, restate the ask in one line, and mention a workaround only if one in the threads or excerpts works.
-Never promise a roadmap, a release or a date, and never say the team is working on it. Never invent product behaviour, settings, versions or limits. Use only what the threads and the excerpts say. A workaround that only users reported is written as "reported by users, not confirmed by Cursor".`;
+- reply: a reply a Cursor staff member could post on the newest thread marked [no staff reply] (or the newest thread if every one has a reply). Plain, kind, specific. When covered, explain how to do it today and link the cited pages with their full URLs. When missing, thank them, restate the ask in one line, and mention a workaround only if one in the threads or excerpts works. At most 150 words.
+Never promise a roadmap, a release or a date, and never say the team is working on it. Never claim an action the staff member may not have taken ("I've logged this", "I've passed it along", "filed as a request"); end with thanks or a question instead. Never invent product behaviour, settings, versions or limits. Use only what the threads and the excerpts say. A workaround that only users reported is written as "reported by users, not confirmed by Cursor".`;
 
 function clip(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, max)}…`;

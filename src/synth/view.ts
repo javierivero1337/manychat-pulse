@@ -2,8 +2,7 @@ import type { CitedDocView, DocsGapsView, DocsGapView, SynthView } from "../api/
 import { clustersOfKindActiveSince } from "../store/clusters.js";
 import { getSourceStates } from "../store/sourceState.js";
 import { getSynth } from "../store/synth.js";
-import { FEATURE_PROMPT_VERSION } from "./schema.js";
-import type { ClusterRow, Db, Verdict } from "../store/types.js";
+import type { ClusterKind, ClusterRow, Db, Verdict } from "../store/types.js";
 import { SYNTH_ACTIVE_DAYS, SYNTH_MIN_THREADS } from "./params.js";
 import { docUrl } from "./retrieve.js";
 
@@ -18,12 +17,17 @@ function cited(db: Db, paths: string[]): CitedDocView[] {
   });
 }
 
+function kindOf(db: Db, clusterId: number): ClusterKind {
+  const r = db.prepare("SELECT kind FROM clusters WHERE id = ?").get(clusterId) as { kind: ClusterKind } | undefined;
+  return r?.kind ?? "issue";
+}
+
 /** The cluster's Opus breakdown, or null unless one succeeded. Cited docs no longer in the docs table are skipped. */
 export function synthView(db: Db, clusterId: number): SynthView | null {
   const s = getSynth(db, clusterId);
   if (!s || s.status !== "ok" || !s.label || !s.verdict) return null;
   return {
-    kind: s.promptVersion === FEATURE_PROMPT_VERSION ? "feature" : "issue",
+    kind: kindOf(db, clusterId),
     label: s.label,
     summary: s.summary ?? "",
     verdict: s.verdict,
