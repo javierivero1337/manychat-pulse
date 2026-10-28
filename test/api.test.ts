@@ -382,4 +382,31 @@ describe("phase 4 api", () => {
     expect(body).toMatchObject({ windowDays: 21, flagged: 0, unparsed: 0 });
     expect(body.rows[0]).toMatchObject({ area: "Agent", line: "3.27", threads: 3 });
   });
+
+  it("feature requests rank by score", async () => {
+    const db = openDb(":memory:");
+    const repeated = seedCluster(db, 10, 3, 1, "feature");
+    const old = seedCluster(db, 20, 1, 24 * 60, "feature");
+    db.prepare("UPDATE threads SET like_count = 50 WHERE id = ?").run(20);
+    const body = (await make(db).inject({ url: "/api/feature-requests" })).json();
+    expect(body.rows.map((r: { clusterId: number }) => r.clusterId)).toEqual([old, repeated]);
+    expect(body.rows.map((r: { score: number }) => r.score)).toEqual([11, 9]);
+    expect(body).toMatchObject({ total: 2, repeated: 1 });
+  });
+
+  it("unlabeled cluster uses thread title", async () => {
+    const db = openDb(":memory:");
+    const id = seedCluster(db, 10, 1, 1, "feature");
+    const body = (await make(db).inject({ url: "/api/feature-requests" })).json();
+    expect(body.rows[0]).toMatchObject({ clusterId: id, labeled: false, label: "Raw title 10!!", verdict: null });
+  });
+
+  it("issue clusters are not listed", async () => {
+    const db = openDb(":memory:");
+    seedCluster(db, 10, 2);
+    const feature = seedCluster(db, 20, 1, 1, "feature");
+    const body = (await make(db).inject({ url: "/api/feature-requests" })).json();
+    expect(body.rows.map((r: { clusterId: number }) => r.clusterId)).toEqual([feature]);
+    expect(body.total).toBe(1);
+  });
 });

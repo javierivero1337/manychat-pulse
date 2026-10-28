@@ -153,3 +153,24 @@ export type RegressionView = {
   samples: ThreadView[];
 };
 export type RegressionsView = { generatedAt: string; windowDays: number; flagged: number; unparsed: number; rows: RegressionView[] };
+
+export type FeatureRequestView = {
+  clusterId: number;
+  label: string;
+  labeled: boolean;
+  area: string;
+  threadCount: number;
+  likes: number;
+  recentThreads: number;
+  lastThreadAt: string;
+  verdict: "covered" | "missing" | null;
+  score: number;
+};
+export type FeatureRequestsView = {
+  generatedAt: string;
+  total: number;
+  repeated: number;
+  historyFrom: string | null;
+  backfillDone: boolean;
+  rows: FeatureRequestView[];
+};

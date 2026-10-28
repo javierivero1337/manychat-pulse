@@ -15,6 +15,7 @@ import { buildCluster, buildIncidents } from "../incidents/view.js";
 import { buildDocsGaps } from "../synth/view.js";
 import { buildTriage } from "../triage/view.js";
 import { buildRegressions } from "../regressions/view.js";
+import { buildFeatureRequests } from "../features/view.js";
 import { buildNow, toThreadView } from "./now.js";
 import type { HealthView, PostView, ThreadDetailView } from "./types.js";
 
@@ -93,6 +94,8 @@ export function buildServer(
   app.get("/api/triage", async () => buildTriage(db, opts.forumBase, now()));
 
   app.get("/api/regressions", async () => buildRegressions(db, opts.forumBase, now()));
+
+  app.get("/api/feature-requests", async () => buildFeatureRequests(db, opts.forumBase, now()));
 
   app.get("/api/docs-gaps", async () => buildDocsGaps(db, now()));
 
