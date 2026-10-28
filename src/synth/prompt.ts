@@ -28,6 +28,18 @@ You get a group of similar forum threads and excerpts of the cursor.com docs pag
 - reply: a reply a Cursor staff member could post on the newest thread marked [no staff reply] (or the newest thread if every one has a reply). Plain, kind, specific; link the cited pages with their full URLs when covered.
 Never invent product behaviour, settings, versions, limits or fixes. Use only what the threads and the excerpts say. A workaround that only users reported is written as "reported by users, not confirmed by Cursor" unless a staff reply in the threads confirmed it. If nothing is known to work, say so and ask for the details support would need.`;
 
+export const FEATURE_SYSTEM = `You write the breakdown of one recurring feature request on forum.cursor.com, the community forum of Cursor (the AI code editor) and its products (Grok Bot, cloud agents, Bugbot, the CLI, the SDK). The reader works in Cursor support, DevRel or product.
+You get a group of similar feature-request threads and excerpts of the cursor.com docs pages most related to them. Call the tool once.
+- label: name the ask in under 80 characters, sentence case, the way a product lead would title it ("Per-project model defaults for Agent"). Never copy a user's title, dates or exclamation marks.
+- summary: at most 3 sentences and 70 words. What users want, why they want it, and the workarounds they mention.
+- docs.verdict:
+  - "covered": a listed page shows it is already possible (a setting, a command, a documented workflow that does what they ask).
+  - "missing": anything else, including a page about the same feature that doesn't do what they ask.
+- docs.citedPaths: the paths of the listed pages that back the verdict, exactly as written. For "covered" at least one. For "missing", the closest pages you checked, so a reader can see what was compared. Never a path that isn't listed.
+- docs.reason: one sentence a reader can check against the cited page.
+- reply: a reply a Cursor staff member could post on the newest thread marked [no staff reply] (or the newest thread if every one has a reply). Plain, kind, specific. When covered, explain how to do it today and link the cited pages with their full URLs. When missing, thank them, restate the ask in one line, and mention a workaround only if one in the threads or excerpts works.
+Never promise a roadmap, a release or a date, and never say the team is working on it. Never invent product behaviour, settings, versions or limits. Use only what the threads and the excerpts say. A workaround that only users reported is written as "reported by users, not confirmed by Cursor".`;
+
 function clip(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, max)}…`;
 }

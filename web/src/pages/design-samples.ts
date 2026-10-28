@@ -167,6 +167,7 @@ export const SAMPLE_CLUSTER: ClusterView = {
   id: 1, title: SAMPLE_GAPS[0]!.label, area: "Grok Bot", threadCount: 15, createdAt: SAMPLE_INCIDENTS[0]!.createdAt,
   lastThreadAt: SAMPLE_GAPS[0]!.lastThreadAt, burst: null, threads: [],
   synth: {
+    kind: "issue",
     label: SAMPLE_GAPS[0]!.label,
     summary: "Since Oct 23, shared Grok Bot computers stay unusable for days: commands hang about 14 minutes or browser tools fail with a saved-credential error. Update and Reset didn't help. Staff fixed several accounts by moving them to a working computer.",
     verdict: "missing", reason: SAMPLE_GAPS[0]!.reason, cited: [RECOVERY],

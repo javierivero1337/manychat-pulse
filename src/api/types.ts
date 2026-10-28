@@ -1,7 +1,7 @@
 import type { Enrichment } from "../enrich/schema.js";
 import type { Reason } from "../escalations/score.js";
 import type { TriageField } from "../triage/rules.js";
-import type { IncidentRow, SourceState, Verdict } from "../store/types.js";
+import type { ClusterKind, IncidentRow, SourceState, Verdict } from "../store/types.js";
 
 export type { Enrichment, Reason, TriageField, Verdict };
 export type { SourceState, IncidentRow };
@@ -58,6 +58,7 @@ export type EscalationsView = { generatedAt: string; total: number; inOutage: nu
 
 export type ClusterView = {
   id: number;
+  kind: ClusterKind;
   title: string;
   area: string;
   threadCount: number;
@@ -72,6 +73,8 @@ export type CitedDocView = { title: string; url: string };
 
 /** A cluster's Opus breakdown. `cited` for a missing verdict lists the closest pages that fall short. */
 export type SynthView = {
+  /** Which prompt wrote it: features get "Already possible" / "Not in the docs" wording. */
+  kind: ClusterKind;
   label: string;
   summary: string;
   verdict: Verdict;

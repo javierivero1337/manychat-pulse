@@ -92,6 +92,7 @@ export function buildCluster(db: Db, forumBase: string, now: Date, id: number): 
   const threads = clusterThreads(db, id);
   return {
     id: c.id,
+    kind: c.kind,
     title: clusterLabel(db, c.id, threadById(db, c.representativeThreadId)?.title ?? threads[0]?.title ?? ""),
     area: c.area,
     threadCount: c.threadCount,

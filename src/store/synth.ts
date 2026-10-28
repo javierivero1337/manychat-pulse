@@ -1,5 +1,5 @@
 import { toCluster } from "./clusters.js";
-import type { ClusterRow, Db, SynthRow, Verdict } from "./types.js";
+import type { ClusterKind, ClusterRow, Db, SynthRow, Verdict } from "./types.js";
 
 const MIN_MS = 60_000;
 const DAY_MS = 86_400_000;
@@ -12,6 +12,7 @@ const DAY_MS = 86_400_000;
 export function clustersNeedingSynth(
   db: Db,
   opts: {
+    kind: ClusterKind;
     promptVersion: string;
     nowIso: string;
     limit: number;
@@ -27,7 +28,7 @@ export function clustersNeedingSynth(
   const rows = db
     .prepare(
       `SELECT c.* FROM clusters c LEFT JOIN cluster_synth s ON s.cluster_id = c.id
-       WHERE c.thread_count >= @minThreads AND c.last_thread_at >= @activeSince
+       WHERE c.kind = @kind AND c.thread_count >= @minThreads AND c.last_thread_at >= @activeSince
          AND (@clusterId IS NULL OR c.id = @clusterId)
          AND (s.cluster_id IS NULL OR (
            (s.prompt_version != @pv OR s.status = 'failed' OR c.thread_count > s.thread_count_at)
@@ -36,6 +37,7 @@ export function clustersNeedingSynth(
        ORDER BY c.thread_count DESC, c.last_thread_at DESC LIMIT @limit`,
     )
     .all({
+      kind: opts.kind,
       minThreads: opts.minThreads,
       activeSince: iso(now - opts.activeDays * DAY_MS),
       clusterId: opts.clusterId ?? null,

@@ -5,7 +5,8 @@ import { chunksWithoutEmbedding, docChunkCount, docsNeedingIndex } from "../stor
 import { markError, markOk } from "../store/sourceState.js";
 import { clustersNeedingSynth, recordSynthCall, saveSynth, synthAttemptsSince } from "../store/synth.js";
 import { threadPosts } from "../store/threads.js";
-import type { ClusterRow, Db } from "../store/types.js";
+import { BACKFILL_DAYS } from "../features/params.js";
+import type { ClusterKind, ClusterRow, Db } from "../store/types.js";
 import {
   SYNTH_ACTIVE_DAYS,
   SYNTH_BATCH,
@@ -14,9 +15,16 @@ import {
   SYNTH_RETRY_FAILED_MIN,
   SYNTH_THREADS_MAX,
 } from "./params.js";
-import { renderClusterForSynth, SYNTH_SYSTEM, type SynthThread } from "./prompt.js";
+import { FEATURE_SYSTEM, renderClusterForSynth, SYNTH_SYSTEM, type SynthThread } from "./prompt.js";
 import { docCandidates, type DocCandidate } from "./retrieve.js";
-import { SYNTH_PROMPT_VERSION, SynthSchema, type Synth } from "./schema.js";
+import {
+  FEATURE_PROMPT_VERSION,
+  FeatureSynthSchema,
+  SYNTH_PROMPT_VERSION,
+  SynthSchema,
+  type FeatureSynth,
+  type Synth,
+} from "./schema.js";
 
 const HOUR_MS = 3_600_000;
 const FIRST_POSTS = 3;
@@ -34,6 +42,26 @@ export function validateSynth(s: Synth, candidates: DocCandidate[]): Synth {
     article: s.docs.verdict === "covered" ? null : s.article,
   };
 }
+
+/** Drops citations the model made up; a "covered" feature with no citation left fails. A feature never has an article. */
+export function validateFeatureSynth(s: FeatureSynth, candidates: DocCandidate[]): FeatureSynth {
+  const known = new Set(candidates.map((c) => c.path));
+  const citedPaths = [...new Set(s.docs.citedPaths.filter((p) => known.has(p)))];
+  if (s.docs.verdict === "covered" && citedPaths.length === 0) throw new LlmError("schema", "no valid citation");
+  return { ...s, label: s.label.trim().slice(0, 80), docs: { ...s.docs, citedPaths } };
+}
+
+/** One forced tool call for a cluster, with the prompt, schema and validation of its kind; features get `article: null`. */
+async function synthOne(llm: Llm, kind: ClusterKind, user: string, candidates: DocCandidate[]): Promise<Synth> {
+  if (kind === "issue") {
+    const raw = await llm.synthesize({ system: SYNTH_SYSTEM, user, schema: SynthSchema, toolName: "record_breakdown" });
+    return validateSynth(raw, candidates);
+  }
+  const raw = await llm.synthesize({ system: FEATURE_SYSTEM, user, schema: FeatureSynthSchema, toolName: "record_feature" });
+  return { ...validateFeatureSynth(raw, candidates), article: null };
+}
+
+const PROMPT_VERSION: Record<ClusterKind, string> = { issue: SYNTH_PROMPT_VERSION, feature: FEATURE_PROMPT_VERSION };
 
 function synthInput(db: Db, c: ClusterRow, nowMs: number): { user: string; candidates: DocCandidate[] } {
   const threads = clusterThreads(db, c.id).reverse().slice(0, SYNTH_THREADS_MAX);
@@ -60,7 +88,7 @@ export function docIndexReady(db: Db): boolean {
 }
 
 /**
- * Writes Opus breakdowns for the clusters that are due, within the hourly call budget. A schema failure is retried
+ * Writes Opus breakdowns for the clusters that are due (issues first, then feature requests), within the hourly call budget. A schema failure is retried
  * once, then saved as failed. A gateway http/network error stops the batch, records no attempt for that cluster
  * (so the debounce doesn't hide an outage) and marks `synth` errored. `clusterId` forces one cluster now.
  */
@@ -75,16 +103,20 @@ export async function synthBatch(
   }
   const nowMs = Date.parse(opts.nowIso);
   let budget = opts.maxPerHour - synthAttemptsSince(db, new Date(nowMs - HOUR_MS).toISOString());
-  const due = clustersNeedingSynth(db, {
-    promptVersion: SYNTH_PROMPT_VERSION,
-    nowIso: opts.nowIso,
-    limit: 1000,
-    minThreads: opts.clusterId === undefined ? SYNTH_MIN_THREADS : 1,
-    activeDays: SYNTH_ACTIVE_DAYS,
-    debounceMin: SYNTH_DEBOUNCE_MIN,
-    retryFailedMin: SYNTH_RETRY_FAILED_MIN,
-    clusterId: opts.clusterId,
-  });
+  // Issue clusters first, then feature clusters (whose history reaches back as far as the backfill).
+  const due = (["issue", "feature"] as const).flatMap((kind) =>
+    clustersNeedingSynth(db, {
+      kind,
+      promptVersion: PROMPT_VERSION[kind],
+      nowIso: opts.nowIso,
+      limit: 1000,
+      minThreads: opts.clusterId === undefined ? SYNTH_MIN_THREADS : 1,
+      activeDays: kind === "issue" ? SYNTH_ACTIVE_DAYS : BACKFILL_DAYS,
+      debounceMin: SYNTH_DEBOUNCE_MIN,
+      retryFailedMin: SYNTH_RETRY_FAILED_MIN,
+      clusterId: opts.clusterId,
+    }),
+  );
   let ok = 0;
   let failed = 0;
   let done = 0;
@@ -100,8 +132,7 @@ export async function synthBatch(
       budget--;
       recordSynthCall(db, new Date().toISOString());
       try {
-        const raw = await llm.synthesize({ system: SYNTH_SYSTEM, user, schema: SynthSchema, toolName: "record_breakdown" });
-        result = validateSynth(raw, candidates);
+        result = await synthOne(llm, c.kind, user, candidates);
       } catch (err) {
         if (err instanceof LlmError && err.kind === "schema") {
           lastError = err.message;
@@ -112,7 +143,7 @@ export async function synthBatch(
       }
     }
     if (stopped) break;
-    const base = { clusterId: c.id, promptVersion: SYNTH_PROMPT_VERSION, threadCountAt: c.threadCount, attemptedAt: opts.nowIso };
+    const base = { clusterId: c.id, promptVersion: PROMPT_VERSION[c.kind], threadCountAt: c.threadCount, attemptedAt: opts.nowIso };
     if (result) {
       saveSynth(db, {
         ...base,
