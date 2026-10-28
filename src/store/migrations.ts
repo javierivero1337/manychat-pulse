@@ -129,6 +129,10 @@ export const migrations: { version: number; name: string; sql: (embedDims: numbe
         error TEXT,
         attempted_at TEXT NOT NULL
       );
+
+      -- One row per Opus call (retries included), so the hourly cap counts real spend.
+      CREATE TABLE synth_calls (at TEXT NOT NULL);
+      CREATE INDEX synth_calls_at ON synth_calls(at);
     `,
   },
 ];

@@ -8,6 +8,7 @@ import type { Fetcher } from "./sources/fetcher.js";
 import { pollForum } from "./sources/forum.js";
 import { pollStatus } from "./sources/status.js";
 import { indexDocs } from "./synth/docindex.js";
+import { synthBatch } from "./synth/run.js";
 import type { Db } from "./store/types.js";
 import type { Job } from "./worker.js";
 
@@ -39,6 +40,11 @@ export function buildJobs(db: Db, deps: { config: Config; fetchers: Fetchers; ll
         }),
     },
     { name: "docindex", everyMs: 600_000, run: () => indexDocs(db, llm, config.embedDims, new Date().toISOString()) },
+    {
+      name: "synth",
+      everyMs: 300_000,
+      run: () => synthBatch(db, llm, { maxPerHour: config.synthMaxPerHour, nowIso: new Date().toISOString() }),
+    },
     { name: "docs", everyMs: 24 * 3_600_000, run: () => pollDocs(db, fetchers.docs, config.docsIndexUrl) },
   ];
 }

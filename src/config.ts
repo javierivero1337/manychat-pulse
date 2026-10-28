@@ -15,6 +15,7 @@ export type Config = {
   statusUrl: string;
   docsIndexUrl: string;
   forumRpm: number;
+  synthMaxPerHour: number;
   worker: "on" | "off";
 };
 
@@ -50,6 +51,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     statusUrl: read(env, "STATUS_URL", "https://status.cursor.com/api/v2/incidents.json"),
     docsIndexUrl: read(env, "DOCS_INDEX_URL", "https://cursor.com/llms.txt"),
     forumRpm: positiveInt(env, "FORUM_RPM", 30),
+    synthMaxPerHour: positiveInt(env, "SYNTH_MAX_PER_HOUR", 20),
     worker,
   };
 }

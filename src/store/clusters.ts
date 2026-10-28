@@ -179,10 +179,10 @@ export function clusterCounts(db: Db): { clusters: number; clustered: number } {
   return { clusters, clustered };
 }
 
-/** Drops every cluster so `pulse cluster --rebuild` can replay assignment from scratch. */
+/** Drops every cluster (and its breakdown, whose ids would no longer match) so `pulse cluster --rebuild` can replay assignment from scratch. */
 export function resetClusters(db: Db): void {
   db.transaction(() => {
-    db.exec("DELETE FROM cluster_members; DELETE FROM clusters; DELETE FROM vec_clusters;");
+    db.exec("DELETE FROM cluster_synth; DELETE FROM cluster_members; DELETE FROM clusters; DELETE FROM vec_clusters;");
     db.exec("DELETE FROM sqlite_sequence WHERE name = 'clusters'");
   })();
 }

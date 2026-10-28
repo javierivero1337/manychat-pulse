@@ -87,5 +87,8 @@ export type HealthView = {
     incidents: number;
     clusters: number;
     clustered: number;
+    synthesized: number;
+    synthFailed: number;
+    synthLastHour: number;
   };
 };

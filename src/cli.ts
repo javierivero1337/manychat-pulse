@@ -10,9 +10,10 @@ import { httpFetcher, USER_AGENT } from "./sources/fetcher.js";
 import { resetClusters } from "./store/clusters.js";
 import { openDb } from "./store/db.js";
 import { indexDocs } from "./synth/docindex.js";
+import { synthBatch } from "./synth/run.js";
 
 const USAGE =
-  "usage: pulse poll <forum|status|docs> | pulse enrich [--limit N] | pulse cluster [--rebuild] | pulse cluster-report [--sample N] | pulse docindex";
+  "usage: pulse poll <forum|status|docs> | pulse enrich [--limit N] | pulse cluster [--rebuild] | pulse cluster-report [--sample N] | pulse docindex | pulse synth [--cluster N]";
 
 async function main(argv: string[]): Promise<number> {
   const [cmd, arg, ...rest] = argv;
@@ -38,6 +39,16 @@ async function main(argv: string[]): Promise<number> {
     if (cmd === "docindex") {
       if (!config.gatewayKey) return (console.error("GATEWAY_KEY is not set"), 2);
       console.log(JSON.stringify(await indexDocs(db, llm, config.embedDims, new Date().toISOString())));
+      return 0;
+    }
+    if (cmd === "synth") {
+      const clusterId = arg === "--cluster" ? Number(rest[0]) : undefined;
+      if (clusterId !== undefined && !(Number.isInteger(clusterId) && clusterId > 0)) {
+        return (console.error("--cluster must be a positive integer"), 2);
+      }
+      if (!config.gatewayKey) return (console.error("GATEWAY_KEY is not set"), 2);
+      const nowIso = new Date().toISOString();
+      console.log(JSON.stringify(await synthBatch(db, llm, { maxPerHour: config.synthMaxPerHour, nowIso, clusterId })));
       return 0;
     }
     if (cmd === "cluster-report") {

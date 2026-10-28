@@ -24,7 +24,7 @@ The full spec and the phased plans live in `docs/plans/`. Phase 1 (platform + No
 - `npm test`: Vitest for the root, then the web tests.
 - `npm run typecheck`: `tsc --noEmit` for the root, then for the web.
 - `npm run e2e`: Playwright smoke tests against `npm run start` with fixtures.
-- `npm run pulse -- <command>`: CLI (`pulse poll forum|status|docs`, `pulse enrich --limit N`, `pulse cluster [--rebuild]`, `pulse cluster-report [--sample N]`, `pulse docindex`).
+- `npm run pulse -- <command>`: CLI (`pulse poll forum|status|docs`, `pulse enrich --limit N`, `pulse cluster [--rebuild]`, `pulse cluster-report [--sample N]`, `pulse docindex`, `pulse synth [--cluster N]`).
 
 ## Env
 
@@ -35,11 +35,12 @@ The full spec and the phased plans live in `docs/plans/`. Phase 1 (platform + No
 | `GATEWAY_URL` | `https://gw.mavi.to` | Mavi gateway base URL |
 | `GATEWAY_KEY` | `""` | Gateway key: `cursor-pulse-prod` on Railway, `cursor-pulse-dev-<name>` locally |
 | `ROUTE_FAST` | `cursor-pulse-fast` | Gateway route for enrichment extraction |
-| `ROUTE_BEST` | `cursor-pulse-best` | Gateway route for synthesis (later phases) |
+| `ROUTE_BEST` | `cursor-pulse-best` | Gateway route for cluster breakdowns (Opus) |
 | `EMBED_MODEL` | `voyage-4` | Embedding model name, stored next to each vector |
 | `EMBED_DIMS` | `1024` | Embedding vector size |
 | `FORUM_BASE` | `https://forum.cursor.com` | Discourse base URL |
 | `STATUS_URL` | `https://status.cursor.com/api/v2/incidents.json` | Status page incidents feed |
 | `DOCS_INDEX_URL` | `https://cursor.com/llms.txt` | Docs index |
 | `FORUM_RPM` | `30` | Max forum requests per minute |
+| `SYNTH_MAX_PER_HOUR` | `20` | Max Opus calls per hour for cluster breakdowns |
 | `WORKER` | `on` | `on` runs the scheduler in-process, `off` serves the API only |
