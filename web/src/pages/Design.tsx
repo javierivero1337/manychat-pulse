@@ -11,6 +11,7 @@ import {
   GapRow,
   LeadTime,
   LiveDot,
+  RatioMark,
   SignalChip,
   Stat,
   StatSkeleton,
@@ -22,6 +23,7 @@ import {
   VerdictChip,
 } from "@/ui";
 import { Breakdown } from "@/app/ClusterSheet";
+import { RegressionRow } from "./Regressions";
 import {
   SAMPLE_BURST_AHEAD,
   SAMPLE_BURST_MATCHED,
@@ -29,7 +31,7 @@ import {
   SAMPLE_CLUSTER,
   SAMPLE_DRAFT,
   SAMPLE_GAPS,
-  SAMPLE_INCIDENTS, SAMPLE_NOW, SAMPLE_THREADS, SAMPLE_UNENRICHED, SAMPLE_VOLUME } from "./design-samples";
+  SAMPLE_INCIDENTS, SAMPLE_NOW, SAMPLE_REGRESSIONS, SAMPLE_THREADS, SAMPLE_UNENRICHED, SAMPLE_VOLUME } from "./design-samples";
 
 const SWATCHES: { name: string; token: string; use: string }[] = [
   { name: "Ground", token: "--background", use: "Page" },
@@ -272,6 +274,25 @@ export function Design() {
         <div className="-mx-5 max-w-lg bg-popover sm:mx-0">
           <Breakdown cluster={SAMPLE_CLUSTER} />
         </div>
+      </Section>
+
+      <Section id="ratio" title="Ratio mark and regression row" description="A version's bug rate against the one before, scaled to the larger. The newest bar turns hot only when flagged; the rates are always written out.">
+        <div className="flex flex-wrap gap-10">
+          <Specimen state="Flagged · 3.5×">
+            <RatioMark rate={1.4} previousRate={0.4} flagged />
+          </Specimen>
+          <Specimen state="Not flagged · 1.3×">
+            <RatioMark rate={0.4} previousRate={0.3} flagged={false} />
+          </Specimen>
+          <Specimen state="No earlier version">
+            <RatioMark rate={0.5} previousRate={null} flagged={false} />
+          </Specimen>
+        </div>
+        <ul className="-mx-4 mt-4 flex flex-col">
+          {SAMPLE_REGRESSIONS.map((r) => (
+            <RegressionRow key={r.area} row={r} onOpen={() => {}} />
+          ))}
+        </ul>
       </Section>
 
       <Section id="draft" title="Draft panel" description="A drafted reply or doc fix. Copy-only: Pulse never posts to the forum.">

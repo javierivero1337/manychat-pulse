@@ -10,3 +10,4 @@ export { LeadTime, leadTime } from "./LeadTime";
 export { VerdictChip, VERDICT } from "./VerdictChip";
 export { GapRow } from "./GapRow";
 export { CitedLinks } from "./CitedLinks";
+export { RatioMark } from "./RatioMark";

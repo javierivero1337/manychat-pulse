@@ -32,7 +32,7 @@ export const NAV: NavItem[] = [
     blurb: "Bug reports missing a request ID, version or OS, with a reply asking for exactly what's missing.",
   },
   {
-    path: "/regressions", label: "Regressions", icon: GitCompareArrows, phase: 4,
+    path: "/regressions", label: "Regressions", icon: GitCompareArrows,
     blurb: "Issue rates per app version against the one before, so a bad release shows up by area.",
   },
   {
