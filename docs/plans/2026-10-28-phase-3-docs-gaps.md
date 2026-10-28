@@ -395,3 +395,15 @@ Web (`web/src/`)
   - "missing" now cites the closest pages it checked.
   - Re-ran cluster 14 (1 call): it cited computer-recovery, how-to and faqs, and the summary came out at 3 sentences.
 - **URLs:** every cited and candidate URL returned HTTP 200 (`https://cursor.com/help/...` and `/docs/...`).
+
+**Task 8–9 (UI, finish review)**
+- **Additions beyond the plan:**
+  - `CitedLinks`: a missing verdict says "Closest pages checked:", stale and covered say "Cites:".
+  - An "Article drafted" chip on gap rows.
+  - `DocsGapsView.freshness` and a freshness line under the h1.
+  - Draft markdown headings start at h4. A draft's `#` had produced a second h1, which broke the e2e strict h1 locator.
+- **Finish review:**
+  - Round 1, verdict fix. The group heading was wrong for stale rows. The page had no freshness line. Draft headings had no scale step. The /design specimen sat in a card, so the draft panels inside were nested cards. The DraftPanel header squeezed its title.
+  - Round 2, verdict fix. Two headings in a row stacked with no gap.
+  - Round 3: ship. The reviewer suggested a stat strip for the per-verdict counts; I declined it to keep one headline per page.
+- **Captures:** `web/.impeccable/review/p3/`.
