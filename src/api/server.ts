@@ -4,6 +4,8 @@ import { existsSync } from "node:fs";
 import { clusterCounts } from "../store/clusters.js";
 import { docChunkCount } from "../store/docChunks.js";
 import { docCount } from "../store/docs.js";
+import { backfilledCount } from "../store/backfill.js";
+import { FEATURE_CATEGORY_ID } from "../features/params.js";
 import { synthAttemptsSince, synthCounts } from "../store/synth.js";
 import { getSourceStates } from "../store/sourceState.js";
 import { recentThreads, threadById, threadPosts } from "../store/threads.js";
@@ -44,6 +46,7 @@ export function buildServer(
       incidents: count("SELECT count(*) AS n FROM incidents"),
       ...clusterCounts(db),
       ...synthCounts(db),
+      backfilled: backfilledCount(db, FEATURE_CATEGORY_ID, new Date(now().getTime() - 7 * 86_400_000).toISOString()),
       synthLastHour: synthAttemptsSince(db, new Date(now().getTime() - 3_600_000).toISOString()),
     },
   }));

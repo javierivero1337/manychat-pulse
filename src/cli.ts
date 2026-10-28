@@ -4,6 +4,7 @@ import { assignClusters } from "./cluster/assign.js";
 import { distanceReport } from "./cluster/calibrate.js";
 import { CLUSTER_BATCH, CLUSTER_MAX_DISTANCE, CLUSTER_OPEN_DAYS } from "./cluster/params.js";
 import { enrichBatch } from "./enrich/run.js";
+import { backfillStep } from "./features/backfill.js";
 import { buildJobs, sourceFetchers } from "./jobs.js";
 import { gatewayLlm } from "./llm/gateway.js";
 import { httpFetcher, USER_AGENT } from "./sources/fetcher.js";
@@ -13,7 +14,7 @@ import { indexDocs } from "./synth/docindex.js";
 import { synthBatch } from "./synth/run.js";
 
 const USAGE =
-  "usage: pulse poll <forum|status|docs> | pulse enrich [--limit N] | pulse cluster [--rebuild] | pulse cluster-report [--sample N] | pulse docindex | pulse synth [--cluster N]";
+  "usage: pulse poll <forum|status|docs> | pulse enrich [--limit N] | pulse cluster [--rebuild] | pulse cluster-report [--sample N] | pulse docindex | pulse synth [--cluster N] | pulse backfill";
 
 async function main(argv: string[]): Promise<number> {
   const [cmd, arg, ...rest] = argv;
@@ -49,6 +50,10 @@ async function main(argv: string[]): Promise<number> {
       if (!config.gatewayKey) return (console.error("GATEWAY_KEY is not set"), 2);
       const nowIso = new Date().toISOString();
       console.log(JSON.stringify(await synthBatch(db, llm, { maxPerHour: config.synthMaxPerHour, nowIso, clusterId })));
+      return 0;
+    }
+    if (cmd === "backfill") {
+      console.log(JSON.stringify(await backfillStep(db, fetchers.forum, config.forumBase, new Date())));
       return 0;
     }
     if (cmd === "cluster-report") {

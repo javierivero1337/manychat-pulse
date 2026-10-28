@@ -1,5 +1,6 @@
 import type { Config } from "./config.js";
 import { assignClusters } from "./cluster/assign.js";
+import { backfillStep } from "./features/backfill.js";
 import { CLUSTER_BATCH, CLUSTER_MAX_DISTANCE, CLUSTER_OPEN_DAYS } from "./cluster/params.js";
 import { enrichBatch } from "./enrich/run.js";
 import type { Llm } from "./llm/gateway.js";
@@ -45,6 +46,7 @@ export function buildJobs(db: Db, deps: { config: Config; fetchers: Fetchers; ll
       everyMs: 300_000,
       run: () => synthBatch(db, llm, { maxPerHour: config.synthMaxPerHour, nowIso: new Date().toISOString() }),
     },
+    { name: "backfill", everyMs: 300_000, run: () => backfillStep(db, fetchers.forum, config.forumBase, new Date()) },
     { name: "docs", everyMs: 24 * 3_600_000, run: () => pollDocs(db, fetchers.docs, config.docsIndexUrl) },
   ];
 }

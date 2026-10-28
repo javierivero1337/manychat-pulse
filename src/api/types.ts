@@ -127,5 +127,6 @@ export type HealthView = {
     synthesized: number;
     synthFailed: number;
     synthLastHour: number;
+    backfilled: number;
   };
 };
