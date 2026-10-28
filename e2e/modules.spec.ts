@@ -44,3 +44,27 @@ test("escalations: reasons visible and sheet opens", async ({ page }) => {
   await inOutage.getByRole("link").click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+test("docs gaps: open issue, copy draft, escape back", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/docs-gaps");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("1 recurring issue");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("1 has no help article");
+
+  const row = page.getByRole("button", { name: "Plugin authors can't find how to publish an update" });
+  await tabTo(page, row);
+  await page.keyboard.press("Enter");
+
+  const sheet = page.getByRole("dialog", { name: "Plugin authors can't find how to publish an update" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText("No help article")).toBeVisible();
+  const article = sheet.getByRole("region", { name: "Drafted help article" });
+  await expect(article).toContainText("Publish a new version of your plugin");
+  await article.getByRole("button", { name: "Copy draft" }).click();
+  await expect(article.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("# Publish a new version of your plugin");
+
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(row).toBeFocused();
+});

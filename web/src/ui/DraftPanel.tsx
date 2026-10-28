@@ -6,6 +6,9 @@ import { cn } from "@/lib/utils";
 
 export type CitedDoc = { title: string; url: string };
 
+/** The panel title is an h3, so draft headings start at h4 and never add a second h1 to the page. */
+const HEADINGS = { h1: "h4", h2: "h5", h3: "h6", h4: "h6", h5: "h6" } as const;
+
 /**
  * A drafted reply or help-article fix. Copy-only: Pulse never posts anywhere, so the one action is Copy.
  */
@@ -51,7 +54,7 @@ export function DraftPanel({
         </Button>
       </header>
       <div className="draft-prose max-w-[68ch] text-sm leading-relaxed text-card-foreground">
-        <Markdown>{markdown}</Markdown>
+        <Markdown components={HEADINGS}>{markdown}</Markdown>
       </div>
       <p aria-live="polite" className="sr-only">
         {copied ? "Draft copied to clipboard" : ""}

@@ -1,10 +1,14 @@
 // Seeds a Pulse db for the e2e run: a few threads (two waiting on staff), posts, enrichments, two incidents, a
-// clustered burst of four threads that the status page posted 36 min late, and fresh source states, all relative to now. Usage: tsx test/fixtures/e2e/seed.ts <db file>
+// clustered burst of four threads that the status page posted 36 min late, a recurring Plugins issue with an Opus
+// breakdown (written directly, no gateway) citing two docs pages, and fresh source states, all relative to now. Usage: tsx test/fixtures/e2e/seed.ts <db file>
 import { rmSync } from "node:fs";
 import { openDb } from "../../../src/store/db.js";
 import { assignClusters } from "../../../src/cluster/assign.js";
 import { CLUSTER_MAX_DISTANCE } from "../../../src/cluster/params.js";
+import { upsertDoc } from "../../../src/store/docs.js";
 import { saveEmbedding, saveEnrichment } from "../../../src/store/enrichments.js";
+import { saveSynth } from "../../../src/store/synth.js";
+import { SYNTH_PROMPT_VERSION } from "../../../src/synth/schema.js";
 import { upsertIncident } from "../../../src/store/incidents.js";
 import { markOk } from "../../../src/store/sourceState.js";
 import { upsertPosts, upsertThread } from "../../../src/store/threads.js";
@@ -81,8 +85,45 @@ upsertIncident(db, {
   id: "seed-burst-incident", name: "Delayed responses in Grok Bot", impact: "minor", status: "resolved",
   createdAt: at(10 - 36 / 60), resolvedAt: at(8), updates: [], shortlink: "https://status.cursor.com",
 });
+
+// The recurring issue: two Plugins threads 30 and 20 h ago on their own axis, both answered by staff.
+[30, 20].forEach((h, i) => {
+  const id = 9201 + i;
+  upsertThread(db, {
+    id, categoryId: 6, title: `Can't publish a new plugin version (${i + 1})`, slug: `seed-${id}`, createdAt: at(h),
+    lastPostedAt: at(h - 1), postsCount: 2, likeCount: 0, views: 10, hasAcceptedAnswer: false, fetchedAt: at(0),
+    firstStaffReplyAt: at(h - 1),
+  });
+  upsertPosts(db, [
+    { id: id * 10 + 1, threadId: id, postNumber: 1, author: "author", isStaff: false, createdAt: at(h), text: "Where do I upload a new version?" },
+    { id: id * 10 + 2, threadId: id, postNumber: 2, author: "staffer", isStaff: true, createdAt: at(h - 1), text: "From the marketplace dashboard." },
+  ]);
+  saveEnrichment(db, id, {
+    kind: "question", area: "Plugins", appVersion: null, os: null, model: null, hasRequestId: false, ticketIds: [],
+    sentiment: 0, summary: "A plugin author can't find how to publish an update.",
+  }, "e1");
+  const v = new Float32Array(1024);
+  v[2] = 1;
+  v[3] = i * 0.05;
+  const n = Math.hypot(1, i * 0.05);
+  saveEmbedding(db, id, v.map((x) => x / n));
+});
 assignClusters(db, { limit: 100, maxDistance: CLUSTER_MAX_DISTANCE, openDays: 14, nowIso: at(0) });
 
-for (const s of ["forum", "status", "docs", "cluster"] as const) markOk(db, s, at(0));
+for (const [path, title] of [["/docs/plugins/overview.md", "Plugins"], ["/docs/plugins/marketplace.md", "Marketplace"]]) {
+  upsertDoc(db, { path: path!, title: title!, section: "docs", markdown: `# ${title}`, hash: "seed", fetchedAt: at(0) });
+}
+const pluginCluster = (db.prepare("SELECT cluster_id AS id FROM cluster_members WHERE thread_id = 9201").get() as { id: number }).id;
+saveSynth(db, {
+  clusterId: pluginCluster, promptVersion: SYNTH_PROMPT_VERSION, status: "ok", threadCountAt: 2,
+  label: "Plugin authors can't find how to publish an update",
+  summary: "Two plugin authors asked where to upload a new version. Staff pointed both to the marketplace dashboard.",
+  verdict: "missing", reason: "The plugins pages cover building and listing a plugin, not shipping an update.",
+  citedPaths: ["/docs/plugins/overview.md", "/docs/plugins/marketplace.md"],
+  article: "# Publish a new version of your plugin\n\nOpen the marketplace dashboard and upload the new build.",
+  reply: "Thanks for asking. New versions go up from the marketplace dashboard.", error: null, attemptedAt: at(0),
+});
+
+for (const s of ["forum", "status", "docs", "cluster", "docindex", "synth"] as const) markOk(db, s, at(0));
 db.close();
 console.log(`seeded ${file}`);

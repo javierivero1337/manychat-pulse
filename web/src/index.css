@@ -123,5 +123,9 @@
   .draft-prose a { text-decoration: underline; }
   .draft-prose code { font-family: var(--font-mono); font-size: 0.875em; background: var(--muted); padding: 0.1em 0.35em; border-radius: 0.3em; }
   .draft-prose strong { font-weight: 600; }
+  /* Draft headings sit under the panel's h3 (see DraftPanel); more space above than below. */
+  .draft-prose :is(h4, h5, h6) { font-weight: 500; color: var(--foreground); }
+  .draft-prose h4 { font-size: 0.9375rem; }
+  .draft-prose > * + :is(h4, h5, h6) { margin-top: 1.25em; }
 }
 
