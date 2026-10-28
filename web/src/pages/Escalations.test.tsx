@@ -7,6 +7,9 @@ import { Escalations } from "./Escalations";
 
 const body: EscalationsView = {
   generatedAt: new Date().toISOString(),
+  filter: { area: null, window: "7d", q: "" },
+  windows: ["7d", "24h"],
+  areaCounts: {},
   total: 12,
   inOutage: 3,
   threads: [

@@ -2,6 +2,7 @@ import type { Enrichment } from "../enrich/schema.js";
 import type { Reason } from "../escalations/score.js";
 import type { TriageField } from "../triage/rules.js";
 import type { ClusterKind, IncidentRow, SourceState, Verdict } from "../store/types.js";
+import type { FilterEcho } from "./filters.js";
 
 export type { Enrichment, Reason, TriageField, Verdict };
 export type { ClusterKind, SourceState, IncidentRow };
@@ -58,7 +59,7 @@ export type BurstView = {
 export type IncidentsView = { generatedAt: string; bursts: BurstView[]; quietIncidents: IncidentRow[] };
 
 export type EscalationView = ThreadView & { score: number; reasons: Reason[] };
-export type EscalationsView = { generatedAt: string; total: number; inOutage: number; threads: EscalationView[] };
+export type EscalationsView = { generatedAt: string; total: number; inOutage: number; threads: EscalationView[] } & FilterEcho;
 
 export type ClusterView = {
   id: number;
@@ -140,7 +141,7 @@ export type HealthView = {
 };
 
 export type TriageThreadView = ThreadView & { missing: TriageField[]; reply: { markdown: string; cited: CitedDocView[] } };
-export type TriageView = { generatedAt: string; total: number; missingAll: number; threads: TriageThreadView[] };
+export type TriageView = { generatedAt: string; total: number; missingAll: number; threads: TriageThreadView[] } & FilterEcho;
 
 export type RegressionView = {
   area: string;

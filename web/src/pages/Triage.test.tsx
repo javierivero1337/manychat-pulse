@@ -9,6 +9,9 @@ const reply = { markdown: "Thanks for the report.", cited: [{ title: "Reporting 
 
 const body: TriageView = {
   generatedAt: new Date().toISOString(),
+  filter: { area: null, window: "7d", q: "" },
+  windows: ["7d", "24h"],
+  areaCounts: {},
   total: 9,
   missingAll: 4,
   threads: [

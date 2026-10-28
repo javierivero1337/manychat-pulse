@@ -410,3 +410,53 @@ describe("phase 4 api", () => {
     expect(body.total).toBe(1);
   });
 });
+
+describe("phase 5 api", () => {
+  it("escalations filter by area keeps counts", async () => {
+    const db = openDb(":memory:");
+    [1, 2, 3].forEach((id) => upsertThread(db, thread(id, { title: `Thread ${id}`, createdAt: hoursAgo(5), firstStaffReplyAt: null })));
+    saveEnrichment(db, 1, enrichment("Grok Bot"), "e1");
+    saveEnrichment(db, 2, enrichment("Grok Bot"), "e1");
+    saveEnrichment(db, 3, enrichment("Agent"), "e1");
+    const body = (await make(db).inject({ url: "/api/escalations?area=Grok%20Bot" })).json();
+    expect(body.threads.map((t: { id: number }) => t.id).sort()).toEqual([1, 2]);
+    expect(body.areaCounts).toEqual({ "Grok Bot": 2, Agent: 1 });
+    expect(body.total).toBe(2);
+  });
+
+  it("triage window 24h drops older", async () => {
+    const db = openDb(":memory:");
+    [
+      { id: 1, h: 30 },
+      { id: 2, h: 3 },
+    ].forEach(({ id, h }) => {
+      upsertThread(db, thread(id, { createdAt: hoursAgo(h), firstStaffReplyAt: null }));
+      upsertPosts(db, [{ id: id * 10, threadId: id, postNumber: 1, author: "u", isStaff: false, createdAt: hoursAgo(h), text: "x" }]);
+      saveEnrichment(db, id, { ...enrichment("Agent"), appVersion: null }, "e1");
+    });
+    const body = (await make(db).inject({ url: "/api/triage?window=24h" })).json();
+    expect(body.threads.map((t: { id: number }) => t.id)).toEqual([2]);
+    expect(body.total).toBe(1);
+  });
+
+  it("invalid filter falls back", async () => {
+    const db = openDb(":memory:");
+    const body = (await make(db).inject({ url: "/api/escalations?window=90d&area=Nope" })).json();
+    expect(body.filter).toEqual({ area: null, window: "7d", q: "" });
+    expect(body.windows).toEqual(["7d", "24h"]);
+  });
+
+  it("query filters by title and summary", async () => {
+    const db = openDb(":memory:");
+    upsertThread(db, thread(1, { title: "Login loop on mac", createdAt: hoursAgo(5), firstStaffReplyAt: null }));
+    upsertThread(db, thread(2, { title: "Other", createdAt: hoursAgo(5), firstStaffReplyAt: null }));
+    upsertThread(db, thread(3, { title: "Unrelated", createdAt: hoursAgo(5), firstStaffReplyAt: null }));
+    saveEnrichment(db, 2, { ...enrichment("Agent"), summary: "The LOGIN button does nothing." }, "e1");
+    saveEnrichment(db, 1, enrichment("Agent"), "e1");
+    saveEnrichment(db, 3, enrichment("Agent"), "e1");
+    const body = (await make(db).inject({ url: "/api/escalations?q=login" })).json();
+    expect(body.threads.map((t: { id: number }) => t.id).sort()).toEqual([1, 2]);
+    expect(body.filter.q).toBe("login");
+    expect(body.total).toBe(2);
+  });
+});
