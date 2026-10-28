@@ -233,18 +233,19 @@ export function Timeline({
               .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
               .slice(0, maxListed)
               .map((i) => (
-              <li key={i.id} className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <span aria-hidden className="size-2 shrink-0 translate-y-[-1px] rounded-[2px] bg-heat-hot" />
-                <a href={i.shortlink} target="_blank" rel="noreferrer" className="min-w-0 truncate hover:underline">
-                  {i.name}
-                </a>
-                <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                  {formatDayHour(i.createdAt)}
-                  {i.resolvedAt ? ` – ${formatHour(i.resolvedAt)}` : " – ongoing"}
+              <li key={i.id} className="grid grid-cols-[auto_1fr] items-baseline gap-x-2.5">
+                <span aria-hidden className="size-2 translate-y-[-1px] rounded-[2px] bg-heat-hot" />
+                {/* Wrapped lines (time, matched note) share the name's left edge, never the marker's. */}
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <a href={i.shortlink} target="_blank" rel="noreferrer" className="min-w-0 truncate hover:underline">
+                    {i.name}
+                  </a>
+                  <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                    {formatDayHour(i.createdAt)}
+                    {i.resolvedAt ? ` – ${formatHour(i.resolvedAt)}` : " – ongoing"}
+                  </span>
+                  {matchedLead.has(i.id) && <span className="text-xs text-heat-hot-fg">{matchedLead.get(i.id)}</span>}
                 </span>
-                {matchedLead.has(i.id) && (
-                  <span className="basis-full pl-[1.125rem] text-xs text-heat-hot-fg sm:basis-auto sm:pl-0">{matchedLead.get(i.id)}</span>
-                )}
               </li>
             ))}
             {bands.length > maxListed && (
