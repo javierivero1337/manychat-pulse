@@ -68,7 +68,7 @@ export type DocRow = {
   fetchedAt: string;
 };
 
-export type SourceName = "forum" | "status" | "docs" | "enrich" | "cluster" | "docindex" | "synth" | "backfill";
+export type SourceName = "updates" | "circle" | "forum" | "status" | "docs" | "enrich" | "cluster" | "docindex" | "synth" | "backfill";
 
 export type SourceState = {
   source: SourceName;

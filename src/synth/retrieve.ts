@@ -14,7 +14,7 @@ export function docUrl(path: string): string {
  * Docs whose chunks sit nearest the cluster centroid, in order of each doc's best chunk: at most RETRIEVE_DOCS docs
  * with RETRIEVE_CHUNKS_PER_DOC excerpts each, stopping before the excerpts pass RETRIEVE_MAX_CHARS in total.
  */
-export function docCandidates(db: Db, clusterId: number): DocCandidate[] {
+export function docCandidates(db: Db, clusterId: number, resolveUrl = docUrl): DocCandidate[] {
   const centroid = clusterCentroid(db, clusterId);
   if (!centroid) return [];
   const byPath = new Map<string, DocCandidate>();
@@ -22,7 +22,7 @@ export function docCandidates(db: Db, clusterId: number): DocCandidate[] {
     let c = byPath.get(chunk.path);
     if (!c) {
       if (byPath.size === RETRIEVE_DOCS) continue;
-      c = { path: chunk.path, title, url: docUrl(chunk.path), excerpts: [] };
+      c = { path: chunk.path, title, url: resolveUrl(chunk.path), excerpts: [] };
       byPath.set(chunk.path, c);
     }
     if (c.excerpts.length < RETRIEVE_CHUNKS_PER_DOC) c.excerpts.push(`${chunk.heading}\n${chunk.text}`);

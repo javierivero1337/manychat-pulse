@@ -1,3 +1,4 @@
+import { CIRCLE_CATEGORY, publicTopicUrl } from "../sources/circle.js";
 import { SUPPORT_CATEGORY_IDS, categoryName } from "../sources/categories.js";
 import { getSourceStates } from "../store/sourceState.js";
 import { recentThreads, waitingThreads } from "../store/threads.js";
@@ -15,9 +16,9 @@ export function toThreadView(r: ThreadRecord, forumBase: string, now: Date): Thr
   return {
     id: r.id,
     title: r.title,
-    url: `${forumBase}/t/${r.slug}/${r.id}`,
+    url: publicTopicUrl(forumBase, r.slug, r.id, r.categoryId),
     categoryId: r.categoryId,
-    category: categoryName(r.categoryId),
+    category: r.categoryId === CIRCLE_CATEGORY ? "Circle · Ask the community" : categoryName(r.categoryId),
     createdAt: r.createdAt,
     postsCount: r.postsCount,
     hoursWithoutStaff: r.hasStaffReply ? null : round((now.getTime() - Date.parse(r.createdAt)) / HOUR_MS, 1),

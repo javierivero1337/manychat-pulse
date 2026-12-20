@@ -14,8 +14,14 @@ export const FEATURE_VERDICT: Record<"covered" | "missing", { tone: Tone; text: 
   missing: { tone: "neutral", text: "Not in the docs" },
 };
 
-export function VerdictChip({ verdict, kind = "issue" }: { verdict: Verdict; kind?: ClusterKind }) {
-  const v = kind === "feature" && verdict !== "stale" ? FEATURE_VERDICT[verdict] : VERDICT[verdict];
+export const GUIDE_VERDICT: Record<Verdict, { tone: Tone; text: string }> = {
+  missing: { tone: "warm", text: "No answer in sampled guides" },
+  stale: { tone: "warm", text: "Partially covered" },
+  covered: { tone: "cool", text: "Covered by sampled guides" },
+};
+
+export function VerdictChip({ verdict, kind = "issue", scoped = false }: { verdict: Verdict; kind?: ClusterKind; scoped?: boolean }) {
+  const v = scoped ? GUIDE_VERDICT[verdict] : kind === "feature" && verdict !== "stale" ? FEATURE_VERDICT[verdict] : VERDICT[verdict];
   return (
     <SignalChip tone={v.tone} dot={v.tone !== "neutral"}>
       {v.text}

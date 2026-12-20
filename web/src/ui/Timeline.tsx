@@ -9,11 +9,13 @@ import { leadTime } from "./LeadTime";
 const HOUR_MS = 3_600_000;
 
 type Bucket = { hour: string; count: number };
+const dayFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+const formatDay = (iso: string) => dayFormat.format(new Date(iso));
 
-function overlaps(bucketStart: number, i: IncidentRow, endMs: number): boolean {
+function overlaps(bucketStart: number, i: IncidentRow, endMs: number, bucketMs: number): boolean {
   const s = Date.parse(i.createdAt);
   const e = i.resolvedAt ? Date.parse(i.resolvedAt) : endMs;
-  return s < bucketStart + HOUR_MS && e > bucketStart;
+  return s < bucketStart + bucketMs && e > bucketStart;
 }
 
 type Bracket = {
@@ -62,6 +64,11 @@ export function Timeline({
   className,
   height = 160,
   maxListed = 3,
+  statusUrl = "https://status.cursor.com/history",
+  statusName = "status.cursor.com",
+  threadSource = "forum",
+  bucketUnit = "hour",
+  windowLabel = "48 hours",
 }: {
   volume: Bucket[];
   incidents: IncidentRow[];
@@ -71,13 +78,20 @@ export function Timeline({
   height?: number;
   /** Incidents named under the chart, newest first; the rest are summarized with a link to the status page. */
   maxListed?: number;
+  statusUrl?: string;
+  statusName?: string;
+  threadSource?: string;
+  bucketUnit?: "hour" | "day";
+  windowLabel?: string;
 }) {
   const [active, setActive] = useState(volume.length - 1);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   if (volume.length === 0) return null;
 
+  const bucketSize = bucketUnit === "day" ? 24 * HOUR_MS : HOUR_MS;
+  const formatBucket = bucketUnit === "day" ? formatDay : formatDayHour;
   const startMs = Date.parse(volume[0].hour);
-  const endMs = Date.parse(volume[volume.length - 1].hour) + HOUR_MS;
+  const endMs = Date.parse(volume[volume.length - 1].hour) + bucketSize;
   const span = endMs - startMs;
   const max = Math.max(...volume.map((b) => b.count), 1);
   const pct = (ms: number) => `${(Math.min(Math.max(ms - startMs, 0), span) / span) * 100}%`;
@@ -113,7 +127,7 @@ export function Timeline({
     <TooltipProvider delayDuration={0}>
       <figure className={cn("flex flex-col gap-3", className)}>
         <figcaption className="sr-only">
-          New forum threads per hour over the last 48 hours, {total} in total, with {bands.length} status-page incident
+          New {threadSource} threads per {bucketUnit} over the last {windowLabel}, {total} in total, with {bands.length} status-page incident
           {bands.length === 1 ? "" : "s"} shown as bands.
           {brackets.map((k) => ` ${k.summary}`).join("")}
         </figcaption>
@@ -188,19 +202,19 @@ export function Timeline({
           ))}
           <div
             role="group"
-            aria-label="Threads per hour"
+            aria-label={`Threads per ${bucketUnit}`}
             onKeyDown={move}
             className="absolute inset-0 flex items-end gap-[2px]"
           >
             {volume.map((b, idx) => {
               const bucketMs = Date.parse(b.hour);
-              const hit = bands.some((i) => overlaps(bucketMs, i, endMs));
+              const hit = bands.some((i) => overlaps(bucketMs, i, endMs, bucketSize));
               const inBurst = !hit && bursts.some((bu) => {
                 const s = Date.parse(bu.startedAt);
                 const e = bu.endedAt ? Date.parse(bu.endedAt) : endMs;
-                return s < bucketMs + HOUR_MS && e >= bucketMs;
+                return s < bucketMs + bucketSize && e >= bucketMs;
               });
-              const label = `${formatDayHour(b.hour)}: ${b.count} thread${b.count === 1 ? "" : "s"}${hit ? ", during an incident" : inBurst ? ", during a forum burst" : ""}`;
+              const label = `${formatBucket(b.hour)}: ${b.count} thread${b.count === 1 ? "" : "s"}${hit ? ", during an incident" : inBurst ? ", during a forum burst" : ""}`;
               return (
                 <Tooltip key={b.hour}>
                   <TooltipTrigger asChild>
@@ -234,8 +248,8 @@ export function Timeline({
           </div>
         </div>
         <div aria-hidden className="flex justify-between font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase tabular-nums">
-          <span>{formatDayHour(volume[0].hour)}</span>
-          <span>{formatDayHour(volume[Math.floor(volume.length / 2)].hour)}</span>
+          <span>{formatBucket(volume[0].hour)}</span>
+          <span>{formatBucket(volume[Math.floor(volume.length / 2)].hour)}</span>
           <span>Now</span>
         </div>
         {bands.length > 0 && (
@@ -261,8 +275,8 @@ export function Timeline({
             ))}
             {bands.length > maxListed && (
               <li className="pl-[1.125rem] text-muted-foreground">
-                <a href="https://status.cursor.com/history" target="_blank" rel="noreferrer" className="hover:text-foreground hover:underline">
-                  {bands.length - maxListed} more on status.cursor.com
+                <a href={statusUrl} target="_blank" rel="noreferrer" className="hover:text-foreground hover:underline">
+                  {bands.length - maxListed} more on {statusName}
                 </a>
               </li>
             )}

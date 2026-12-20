@@ -30,3 +30,11 @@ export function getSourceStates(db: Db): SourceState[] {
     };
   });
 }
+
+export function getCircleState(db: Db): SourceState {
+  const row = db.prepare("SELECT * FROM source_state WHERE source = 'circle'").get() as Record<string, string | null> | undefined;
+  return {
+    source: "circle", lastOkAt: row?.last_ok_at ?? null,
+    lastError: row?.last_error ?? null, lastErrorAt: row?.last_error_at ?? null,
+  };
+}

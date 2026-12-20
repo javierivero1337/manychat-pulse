@@ -20,6 +20,7 @@ export function clustersNeedingSynth(
     activeDays: number;
     debounceMin: number;
     retryFailedMin: number;
+    failedOnly?: boolean;
     clusterId?: number;
   },
 ): ClusterRow[] {
@@ -30,6 +31,7 @@ export function clustersNeedingSynth(
       `SELECT c.* FROM clusters c LEFT JOIN cluster_synth s ON s.cluster_id = c.id
        WHERE c.kind = @kind AND c.thread_count >= @minThreads AND c.last_thread_at >= @activeSince
          AND (@clusterId IS NULL OR c.id = @clusterId)
+         AND (@failedOnly = 0 OR s.status = 'failed')
          AND (s.cluster_id IS NULL OR (
            (s.prompt_version != @pv OR s.status = 'failed' OR c.thread_count > s.thread_count_at)
            AND (@clusterId IS NOT NULL OR s.attempted_at < CASE WHEN s.status = 'failed' THEN @retryBefore ELSE @debounceBefore END)
@@ -41,6 +43,7 @@ export function clustersNeedingSynth(
       minThreads: opts.minThreads,
       activeSince: iso(now - opts.activeDays * DAY_MS),
       clusterId: opts.clusterId ?? null,
+      failedOnly: opts.failedOnly ? 1 : 0,
       pv: opts.promptVersion,
       retryBefore: iso(now - opts.retryFailedMin * MIN_MS),
       debounceBefore: iso(now - opts.debounceMin * MIN_MS),

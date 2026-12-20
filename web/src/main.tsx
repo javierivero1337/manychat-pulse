@@ -13,11 +13,30 @@ import { Regressions } from "./pages/Regressions";
 import { Trends } from "./pages/Trends";
 import { Triage } from "./pages/Triage";
 import { Incidents } from "./pages/Incidents";
+import { Manychat, ManychatShell, isManychatLive } from "./pages/Manychat";
 import { Now } from "./pages/Now";
+import { Button } from "./components/ui/button";
+import { Skeleton } from "./components/ui/skeleton";
+import { EmptyState } from "./ui/EmptyState";
+
+const isManychatDocument = document.querySelector('meta[name="pulse-mode"]')?.getAttribute("content") === "manychat";
 
 // One poll for the whole app: the sidebar's live dot and the Now page read the same /api/now.
 function App() {
   const state = useNow();
+  const manychat = state.data?.manychat;
+  if (isManychatDocument || manychat) {
+    return (
+      <ManychatShell live={!!manychat && !state.error && isManychatLive(manychat)}>
+        {manychat ? <Manychat data={manychat} refreshError={state.error?.message ?? null} />
+          : state.loading ? <div aria-label="Loading Manychat Pulse" aria-busy="true" className="space-y-6">
+            <Skeleton className="h-10 max-w-xl" />
+            <Skeleton className="h-32" />
+          </div> : <EmptyState title="Can’t reach Manychat Pulse" tone="error"
+            action={<Button onClick={state.refresh} variant="secondary">Try again</Button>} />}
+      </ManychatShell>
+    );
+  }
   const live = !!state.data && !state.error && isLive(state.data.sources);
   return (
     <Shell live={live}>

@@ -7,6 +7,8 @@ export type Config = {
   dataDir: string;
   gatewayUrl: string;
   gatewayKey: string;
+  cursorApiKey: string;
+  cursorModel: string;
   routeFast: string;
   routeBest: string;
   embedModel: string;
@@ -38,16 +40,19 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
   if (worker !== "on" && worker !== "off") {
     throw new Error('WORKER must be "on" or "off"');
   }
+  const forumBase = read(env, "FORUM_BASE", "https://forum.cursor.com").replace(/\/+$/, "");
   return {
     port: positiveInt(env, "PORT", 3000),
-    dataDir: read(env, "DATA_DIR", "./data"),
+    dataDir: read(env, "DATA_DIR", forumBase === "https://community.manychat.com" ? "./data/manychat" : "./data"),
     gatewayUrl: read(env, "GATEWAY_URL", "https://gw.mavi.to"),
     gatewayKey: read(env, "GATEWAY_KEY", ""),
+    cursorApiKey: read(env, "CURSOR_API_KEY", "").trim(),
+    cursorModel: read(env, "CURSOR_MODEL", "composer-2.5").trim() || "composer-2.5",
     routeFast: read(env, "ROUTE_FAST", "cursor-pulse-fast"),
     routeBest: read(env, "ROUTE_BEST", "cursor-pulse-best"),
     embedModel: read(env, "EMBED_MODEL", "voyage-4"),
     embedDims: positiveInt(env, "EMBED_DIMS", 1024),
-    forumBase: read(env, "FORUM_BASE", "https://forum.cursor.com"),
+    forumBase,
     statusUrl: read(env, "STATUS_URL", "https://status.cursor.com/api/v2/incidents.json"),
     docsIndexUrl: read(env, "DOCS_INDEX_URL", "https://cursor.com/llms.txt"),
     forumRpm: positiveInt(env, "FORUM_RPM", 30),

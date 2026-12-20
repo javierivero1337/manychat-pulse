@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -146,6 +146,26 @@ describe("api", () => {
     const missing = await app.inject({ method: "GET", url: "/api/nope" });
     expect(missing.statusCode).toBe(404);
     expect(missing.json()).toEqual({ error: "not found" });
+  });
+
+  it("bootstraps the Manychat sidebar before its API data arrives on home and deep links", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "pulse-manychat-web-"));
+    const db = openDb(":memory:");
+    writeFileSync(join(dir, "index.html"), "<html><head><title>Cursor Forum Pulse · unofficial</title></head><body>PULSE</body></html>");
+    const app = buildServer(db, { webDist: dir, forumBase: "https://community.manychat.com" });
+    try {
+      for (const url of ["/", "/index.html", "/docs-gaps", "/triage"]) {
+        const res = await app.inject({ method: "GET", url });
+        expect(res.statusCode).toBe(200);
+        expect(res.headers["cache-control"]).toBe("no-store");
+        expect(res.body).toContain('<meta name="pulse-mode" content="manychat">');
+        expect(res.body).toContain("<title>Manychat Pulse</title>");
+      }
+    } finally {
+      await app.close();
+      db.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("thread detail with first post and staff reply", async () => {

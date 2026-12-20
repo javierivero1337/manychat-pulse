@@ -1,38 +1,55 @@
-# Cursor Pulse
+# Manychat Pulse
 
-A public support co-pilot for Cursor's forum: what's on fire, what the docs say about it, and who's waiting. Updated every two minutes. Unofficial. Built on public forum data.
+An unofficial support dashboard for the public Manychat forum and its Circle community, adapted from [Cursor Pulse](https://github.com/aibuildersmx/cursor-pulse). It shows community activity, recurring issues, official status notices, possible documentation gaps, feature requests, and trends.
 
-See [AGENTS.md](./AGENTS.md) for architecture, commands, and env vars.
+## Run locally
 
-## Local dev
+Use Node.js 24 or later. From a fresh checkout:
 
 ```bash
-npm install
-npm --prefix web install
+npm ci
+npm --prefix web ci
 cp .env.example .env
+npm run build
+npm run pulse -- backfill
+npm start
 ```
 
-Set `GATEWAY_KEY` in `.env` to a personal dev key `cursor-pulse-dev-<name>`. Ask Ricardo for one.
+Open [Manychat Pulse](http://localhost:3001). The backfill collects up to 90 days of forum topics and all public pages exposed by the Circle Ask the community space. It deduplicates overlapping listings and stores data in `./data/manychat`. Repeating the backfill updates the same records.
+
+The worker refreshes the public forum, Circle, and status feeds every two minutes. The homepage opens to 30 days of activity, with 7-day and 48-hour alternatives. This setting does not change the 90-day backfill window.
+
+## Enable analysis
+
+Put your Cursor SDK key in the ignored local `.env` as `CURSOR_API_KEY`. The SDK uses `composer-2.5` by default; set `CURSOR_MODEL` if your account uses a different model. The Cursor option takes precedence when both Cursor and Mavi credentials are set. The existing Mavi gateway remains an option for databases already analyzed with it.
+
+The dashboard, database, and multilingual embedding inference run on your machine. The first embedding run downloads and caches a pinned model under `data/manychat/models`. For guide comparisons and drafts, the tool-free Cursor SDK run sends selected public post excerpts to Cursor's hosted inference. Review and copy drafts from the dashboard.
+
+After adding the key, restart the app to enable the worker, or run one manual batch from the project directory:
 
 ```bash
-npm run dev
+FORUM_BASE=https://community.manychat.com npm run pulse -- analyze --limit 25
 ```
 
-## Deploy
-
-`main` auto-deploys to Railway (project `cursor-pulse`, aibuildersmx workspace) from the `Dockerfile`. CI (`.github/workflows/ci.yml`) runs typecheck, tests, build and e2e on every PR and push to `main`; `main` is protected and needs the `ci` check.
-
-- One replica only: SQLite and sqlite-vec live on the Railway volume mounted at `/data`.
-- Env on Railway: `GATEWAY_KEY` (the `cursor-pulse-prod` key), `DATA_DIR=/data`, `WORKER=on`. Everything else uses the defaults in `AGENTS.md`.
-- Check a deploy: `curl -s https://<domain>/api/health` shows forum and status `lastOkAt` within 5 minutes, and `counts.enriched` grows after about 10.
-
-Local container smoke test:
+To prepare local clusters and the guide index without hosted inference or a key:
 
 ```bash
-docker build -t cursor-pulse .
-docker run --rm -e WORKER=off -p 3000:3000 cursor-pulse   # /api/health → 200, the app at /
+FORUM_BASE=https://community.manychat.com npm run pulse -- analyze --local-only --limit 200
 ```
 
-## Dev keys
+Issue clusters and copyable drafts appear in Incidents and Docs gaps. Feature requests shows AI-screened product suggestions, and Trends shows AI issue summaries backed by the selected date range. Comparisons use a small collection of reviewed summaries of official guides, so a missing result means no answer was found in that collection. Use the same embedding provider for an initialized database because vectors from different models cannot be compared.
 
-Each developer gets their own gateway key, `cursor-pulse-dev-<name>`, created by Ricardo on the gateway host. Keys never go in git; put yours in `.env`.
+If an AI response fails validation, the worker attempts one corrected response when the hourly budget permits and retains an earlier successful draft. To retry only failed clusters before their usual cooldown:
+
+```bash
+npm run pulse -- analyze --retry-failed
+```
+
+## Checks
+
+```bash
+npm run typecheck
+npm test
+```
+
+The original Cursor mode is still available when `FORUM_BASE` is set to `https://forum.cursor.com`. Its architecture and conventions are documented in [AGENTS.md](./AGENTS.md).

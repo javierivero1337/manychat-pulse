@@ -9,7 +9,7 @@ import { VerdictChip } from "./VerdictChip";
  * One recurring issue and what the docs say about it. The label is the button, stretched over the row, so the
  * whole row opens the cluster sheet; the cited doc links stay their own targets.
  */
-export function GapRow({ gap, onOpen, now, className }: { gap: DocsGapView; onOpen: (clusterId: number) => void; now?: Date; className?: string }) {
+export function GapRow({ gap, onOpen, now, className, scoped }: { gap: DocsGapView; onOpen: (clusterId: number) => void; now?: Date; className?: string; scoped?: boolean }) {
   const age = hoursSince(gap.lastThreadAt, now);
   return (
     <li
@@ -37,7 +37,7 @@ export function GapRow({ gap, onOpen, now, className }: { gap: DocsGapView; onOp
       </p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 md:col-span-2">
         <div className="flex flex-wrap gap-1.5">
-          <VerdictChip verdict={gap.verdict} />
+          <VerdictChip verdict={gap.verdict} scoped={scoped} />
           {gap.hasArticle && <SignalChip>Article drafted</SignalChip>}
         </div>
         <CitedLinks cited={gap.cited} verdict={gap.verdict} />

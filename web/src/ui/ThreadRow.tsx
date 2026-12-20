@@ -37,6 +37,8 @@ export function ThreadRow({
   now,
   signals: given,
   stacked = false,
+  summary,
+  external = false,
   className,
 }: {
   thread: ThreadView;
@@ -44,6 +46,8 @@ export function ThreadRow({
   signals?: { tone: Tone; text: string }[];
   /** Meta under the title instead of beside it, for narrow containers such as a sheet. */
   stacked?: boolean;
+  summary?: string;
+  external?: boolean;
   onOpen?: (t: ThreadView) => void;
   now?: Date;
   className?: string;
@@ -61,6 +65,8 @@ export function ThreadRow({
   return (
     <a
       href={thread.url}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noreferrer" : undefined}
       onClick={handleClick}
       aria-label={`${thread.title}, ${thread.category}, opened ${formatAgeLong(age)} ago`}
       className={cn(
@@ -71,15 +77,15 @@ export function ThreadRow({
     >
       <div className="min-w-0">
         <p className={cn("line-clamp-2 text-[0.9375rem] font-medium text-foreground", !stacked && "md:line-clamp-1")}>{thread.title}</p>
-        {e?.summary ? (
-          <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{e.summary}</p>
+        {(summary || e?.summary) ? (
+          <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{summary || e?.summary}</p>
         ) : (
           <p className="mt-0.5 text-sm text-muted-foreground italic">Not analyzed yet. Summary and signals appear within a few minutes.</p>
         )}
       </div>
       <p
         className={cn(
-          "font-mono text-[0.6875rem] tracking-[0.08em] whitespace-nowrap text-muted-foreground uppercase",
+          "font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase md:whitespace-nowrap",
           !stacked && "md:pt-1 md:text-right",
         )}
       >

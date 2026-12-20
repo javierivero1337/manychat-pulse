@@ -151,4 +151,14 @@ export const migrations: { version: number; name: string; sql: (embedDims: numbe
       );
     `,
   },
+  {
+    version: 5,
+    name: "manychat_embedding_space",
+    sql: () => `
+      CREATE TABLE manychat_embedding_space (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        model TEXT NOT NULL
+      );
+    `,
+  },
 ];

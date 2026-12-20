@@ -1,3 +1,4 @@
+import type { ManychatView } from "@api/manychat";
 import type { ListFilter } from "@api/filters";
 import { apiQuery } from "./filters";
 import type { ClusterView, DocsGapsView, EscalationsView, FeatureRequestsView, IncidentsView, NowView, RegressionsView, SourceState, ThreadDetailView, TrendsView, TriageView } from "@api/types";
@@ -23,7 +24,7 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   return (await res.json()) as T;
 }
 
-export const getNow = (signal?: AbortSignal) => getJson<NowView>("/api/now", signal);
+export const getNow = (signal?: AbortSignal) => getJson<NowView & { manychat?: ManychatView }>("/api/now", signal);
 export const getThread = (id: number, signal?: AbortSignal) => getJson<ThreadDetailView>(`/api/threads/${id}`, signal);
 export const getIncidents = (signal?: AbortSignal, f?: ListFilter) => getJson<IncidentsView>(`/api/incidents${apiQuery(f)}`, signal);
 export const getEscalations = (signal?: AbortSignal, f?: ListFilter) => getJson<EscalationsView>(`/api/escalations${apiQuery(f)}`, signal);
@@ -70,7 +71,7 @@ export type PollState<T> = {
   refresh: () => void;
 };
 
-export type NowState = PollState<NowView>;
+export type NowState = PollState<NowView & { manychat?: ManychatView }>;
 
 /**
  * An endpoint polled every minute while the tab is visible. A failed poll keeps the last good data and reports the

@@ -47,3 +47,7 @@ export const NAV: NavItem[] = [
 ];
 
 export const DESIGN_NAV: NavItem = { path: "/design", label: "Design system", icon: Palette };
+
+export const MANYCHAT_NAV = NAV.filter(({ path }) =>
+  ["/", "/incidents", "/docs-gaps", "/feature-requests", "/trends"].includes(path),
+);

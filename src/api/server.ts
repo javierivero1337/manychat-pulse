@@ -1,13 +1,16 @@
+import { MANYCHAT_BASE } from "../sources/manychat.js";
+import { buildManychat } from "./manychat.js";
 import Fastify, { type FastifyInstance } from "fastify";
 import fastifyStatic from "@fastify/static";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { clusterCounts } from "../store/clusters.js";
 import { docChunkCount } from "../store/docChunks.js";
 import { docCount } from "../store/docs.js";
 import { backfilledCount } from "../store/backfill.js";
 import { FEATURE_CATEGORY_ID } from "../features/params.js";
 import { synthAttemptsSince, synthCounts } from "../store/synth.js";
-import { getSourceStates } from "../store/sourceState.js";
+import { getCircleState, getSourceStates } from "../store/sourceState.js";
 import { recentThreads, threadById, threadPosts } from "../store/threads.js";
 import type { Db } from "../store/types.js";
 import { buildEscalations } from "../escalations/view.js";
@@ -23,15 +26,27 @@ import type { HealthView, PostView, ThreadDetailView } from "./types.js";
 
 export function buildServer(
   db: Db,
-  opts: { webDist: string | null; forumBase: string; now?: () => Date },
+  opts: { webDist: string | null; forumBase: string; manychatAiEnabled?: boolean; now?: () => Date },
 ): FastifyInstance {
   const app = Fastify({ logger: false });
   const now = opts.now ?? (() => new Date());
   const count = (sql: string) => (db.prepare(sql).get() as { n: number }).n;
   const serveWeb = opts.webDist !== null && existsSync(opts.webDist);
+  const manychat = opts.forumBase === MANYCHAT_BASE;
+  const indexPath = opts.webDist ? join(opts.webDist, "index.html") : null;
+  const manychatIndex = manychat && indexPath && existsSync(indexPath)
+    ? readFileSync(indexPath, "utf8")
+      .replace("<head>", '<head><meta name="pulse-mode" content="manychat">')
+      .replace("<title>Cursor Forum Pulse · unofficial</title>", "<title>Manychat Pulse</title>")
+    : null;
 
   if (serveWeb) {
-    app.register(fastifyStatic, { root: opts.webDist! });
+    app.register(fastifyStatic, { root: opts.webDist!, ...(manychatIndex ? { index: false } : {}) });
+  }
+
+  if (manychatIndex) {
+    app.get("/", async (_req, reply) => reply.type("text/html").header("cache-control", "no-store").send(manychatIndex));
+    app.get("/index.html", async (_req, reply) => reply.type("text/html").header("cache-control", "no-store").send(manychatIndex));
   }
 
   app.addHook("onSend", async (req, reply, payload) => {
@@ -41,7 +56,7 @@ export function buildServer(
 
   app.get("/api/health", async (): Promise<HealthView> => ({
     ok: true,
-    sources: getSourceStates(db),
+    sources: opts.forumBase === MANYCHAT_BASE ? [...getSourceStates(db), getCircleState(db)] : getSourceStates(db),
     counts: {
       threads: count("SELECT count(*) AS n FROM threads"),
       enriched: count("SELECT count(*) AS n FROM enrichments WHERE status = 'ok'"),
@@ -56,7 +71,11 @@ export function buildServer(
     },
   }));
 
-  app.get("/api/now", async () => buildNow(db, opts.forumBase, now()));
+  app.get("/api/now", async () => {
+    const at = now();
+    const view = buildNow(db, opts.forumBase, at);
+    return opts.forumBase === MANYCHAT_BASE ? { ...view, manychat: buildManychat(db, at, opts.manychatAiEnabled) } : view;
+  });
 
   app.get("/api/threads", async (req, reply) => {
     const q = req.query as { limit?: string; since?: string };
@@ -122,7 +141,10 @@ export function buildServer(
   });
 
   app.setNotFoundHandler(async (req, reply) => {
-    if (serveWeb && req.method === "GET" && !req.url.startsWith("/api")) return reply.code(200).sendFile("index.html");
+    if (serveWeb && req.method === "GET" && !req.url.startsWith("/api")) {
+      if (manychatIndex) return reply.type("text/html").header("cache-control", "no-store").send(manychatIndex);
+      return reply.code(200).sendFile("index.html");
+    }
     return reply.code(404).send({ error: "not found" });
   });
 

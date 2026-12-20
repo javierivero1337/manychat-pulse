@@ -1,3 +1,5 @@
+import { manychatAnalysisProvider } from "./manychat/provider.js";
+import { MANYCHAT_BASE } from "./sources/manychat.js";
 import path from "node:path";
 import { buildServer } from "./api/server.js";
 import { config } from "./config.js";
@@ -11,7 +13,10 @@ import { startWorker } from "./worker.js";
 const SHUTDOWN_MS = 10_000;
 
 const db = openDb(path.join(config.dataDir, "pulse.db"), config.embedDims);
-const app = buildServer(db, { webDist: path.resolve(process.cwd(), "web", "dist"), forumBase: config.forumBase });
+const app = buildServer(db, {
+  webDist: path.resolve(process.cwd(), "web", "dist"), forumBase: config.forumBase,
+  manychatAiEnabled: !!manychatAnalysisProvider(config),
+});
 
 const worker =
   config.worker === "on"
@@ -24,7 +29,7 @@ const worker =
       )
     : null;
 
-if (worker && !config.gatewayKey) log("warn", "GATEWAY_KEY is not set: sources will poll, enrichment will fail until it is");
+if (worker && !config.gatewayKey && config.forumBase !== MANYCHAT_BASE) log("warn", "GATEWAY_KEY is not set: sources will poll, enrichment will fail until it is");
 
 await app.listen({ port: config.port, host: "0.0.0.0" });
 log("info", "cursor-pulse listening", { port: config.port, worker: config.worker, dataDir: config.dataDir });
