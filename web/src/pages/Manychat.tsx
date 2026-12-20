@@ -480,11 +480,9 @@ export function Manychat({ data, refreshError, refresh }: { data: ManychatView; 
     return () => { cancelled = true; clearInterval(timer); };
   }, [refresh]);
   async function sync() {
-    const password = window.prompt("Enter your sync password to run AI analysis:");
-    if (password === null) return;
     setSyncError("");
     try {
-      const response = await fetch("/api/sync", { method: "POST", headers: { "x-sync-password": password } });
+      const response = await fetch("/api/sync", { method: "POST" });
       const result = await response.json() as { error?: string; status?: string };
       if (!response.ok) throw new Error(result.error ?? "Could not start analysis");
       setSyncStatus(result.status ?? "running");

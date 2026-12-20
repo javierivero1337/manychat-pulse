@@ -15,14 +15,12 @@ describe("manual Manychat analysis", () => {
     db.close();
   });
 
-  it("requires the password and prevents overlapping syncs", async () => {
+  it("starts without a password and prevents overlapping syncs", async () => {
     const db = openDb(":memory:");
     const start = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
-    const app = buildServer(db, { webDist: null, forumBase: "https://community.manychat.com", syncPassword: "secret", manualAnalysis: { start, status: () => "idle", stop: async () => {} } });
-    expect((await app.inject({ method: "POST", url: "/api/sync" })).statusCode).toBe(401);
-    expect(start).not.toHaveBeenCalled();
-    expect((await app.inject({ method: "POST", url: "/api/sync", headers: { "x-sync-password": "secret" } })).statusCode).toBe(202);
-    expect((await app.inject({ method: "POST", url: "/api/sync", headers: { "x-sync-password": "secret" } })).statusCode).toBe(409);
+    const app = buildServer(db, { webDist: null, forumBase: "https://community.manychat.com", manualAnalysis: { start, status: () => "idle", stop: async () => {} } });
+    expect((await app.inject({ method: "POST", url: "/api/sync" })).statusCode).toBe(202);
+    expect((await app.inject({ method: "POST", url: "/api/sync" })).statusCode).toBe(409);
     await app.close();
     db.close();
   });

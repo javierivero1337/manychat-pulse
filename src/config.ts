@@ -9,7 +9,6 @@ export type Config = {
   gatewayKey: string;
   cursorApiKey: string;
   cursorModel: string;
-  syncPassword: string;
   routeFast: string;
   routeBest: string;
   embedModel: string;
@@ -48,7 +47,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     gatewayUrl: read(env, "GATEWAY_URL", "https://gw.mavi.to"),
     gatewayKey: read(env, "GATEWAY_KEY", ""),
     cursorApiKey: read(env, "CURSOR_API_KEY", "").trim(),
-    syncPassword: read(env, "SYNC_PASSWORD", ""),
     cursorModel: read(env, "CURSOR_MODEL", "composer-2.5").trim() || "composer-2.5",
     routeFast: read(env, "ROUTE_FAST", "cursor-pulse-fast"),
     routeBest: read(env, "ROUTE_BEST", "cursor-pulse-best"),

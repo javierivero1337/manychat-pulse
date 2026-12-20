@@ -15,10 +15,10 @@ const SHUTDOWN_MS = 10_000;
 
 const db = openDb(path.join(config.dataDir, "pulse.db"), config.embedDims);
 const provider = manychatAnalysisProvider(config);
-const manualAnalysis = provider && config.syncPassword ? createManualAnalysis(db, provider, config) : null;
+const manualAnalysis = provider ? createManualAnalysis(db, provider, config) : null;
 const app = buildServer(db, {
   webDist: path.resolve(process.cwd(), "web", "dist"), forumBase: config.forumBase,
-  manychatAiEnabled: !!provider, syncPassword: config.syncPassword, manualAnalysis,
+  manychatAiEnabled: !!provider, manualAnalysis,
 });
 
 const worker =
