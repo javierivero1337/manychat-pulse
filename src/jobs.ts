@@ -1,5 +1,3 @@
-import { manychatAnalysisProvider } from "./manychat/provider.js";
-import { runManychatAnalysis } from "./manychat/analyze.js";
 import { pollManychatStatus } from "./sources/manychatStatus.js";
 import { pollCircle } from "./sources/circle.js";
 import { MANYCHAT_BASE, pollManychat, pollManychatUpdates } from "./sources/manychat.js";
@@ -31,19 +29,11 @@ export function sourceFetchers(config: Config, make: (rpm: number) => Fetcher): 
 export function buildJobs(db: Db, deps: { config: Config; fetchers: Fetchers; llm: Llm }): Job[] {
   const { config, fetchers, llm } = deps;
   if (config.forumBase === MANYCHAT_BASE) {
-    const provider = manychatAnalysisProvider(config);
     return [
       { name: "forum", everyMs: 120_000, run: () => pollManychat(db, fetchers.forum) },
       { name: "circle", everyMs: 120_000, run: () => pollCircle(db, fetchers.circle ?? fetchers.forum) },
       { name: "status", everyMs: 120_000, run: () => pollManychatStatus(db, fetchers.status) },
       { name: "updates", everyMs: 3_600_000, run: () => pollManychatUpdates(db, fetchers.docs) },
-      ...(provider ? [{
-        name: "synth" as const, everyMs: 300_000,
-        run: () => runManychatAnalysis(db, provider.llm, {
-          at: new Date().toISOString(), dims: config.embedDims, limit: ENRICH_LIMIT, maxPerHour: config.synthMaxPerHour,
-          embeddingSpace: provider.embeddingSpace,
-        }),
-      }] : []),
     ];
   }
   return [

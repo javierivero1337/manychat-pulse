@@ -1,3 +1,5 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import type { ManualAnalysis } from "../manychat/manualAnalysis.js";
 import { MANYCHAT_BASE } from "../sources/manychat.js";
 import { buildManychat } from "./manychat.js";
 import Fastify, { type FastifyInstance } from "fastify";
@@ -26,7 +28,7 @@ import type { HealthView, PostView, ThreadDetailView } from "./types.js";
 
 export function buildServer(
   db: Db,
-  opts: { webDist: string | null; forumBase: string; manychatAiEnabled?: boolean; now?: () => Date },
+  opts: { webDist: string | null; forumBase: string; manychatAiEnabled?: boolean; syncPassword?: string; manualAnalysis?: ManualAnalysis | null; now?: () => Date },
 ): FastifyInstance {
   const app = Fastify({ logger: false });
   const now = opts.now ?? (() => new Date());
@@ -50,9 +52,35 @@ export function buildServer(
   }
 
   app.addHook("onSend", async (req, reply, payload) => {
-    if (req.url.startsWith("/api")) reply.header("cache-control", "public, max-age=30");
+    if (req.url.startsWith("/api") && !req.url.startsWith("/api/sync")) reply.header("cache-control", "public, max-age=30");
     return payload;
   });
+
+  if (manychat) {
+    const attempts = new Map<string, { count: number; until: number }>();
+    app.get("/api/sync", async (_req, reply) => {
+      reply.header("cache-control", "no-store");
+      return { status: opts.manualAnalysis?.status() ?? "unavailable" };
+    });
+    app.post("/api/sync", async (req, reply) => {
+      reply.header("cache-control", "no-store");
+      if (!opts.syncPassword || !opts.manualAnalysis) return reply.code(503).send({ error: "Sync is not configured" });
+      const nowMs = Date.now();
+      const attempt = attempts.get(req.ip);
+      if (attempt && attempt.until > nowMs && attempt.count >= 10) return reply.code(429).send({ error: "Too many attempts; try again in a minute" });
+      const supplied = typeof req.headers["x-sync-password"] === "string" ? req.headers["x-sync-password"] : "";
+      const digest = (value: string) => createHash("sha256").update(value).digest();
+      if (!timingSafeEqual(digest(supplied), digest(opts.syncPassword))) {
+        const current = attempt && attempt.until > nowMs ? attempt : { count: 0, until: nowMs + 60_000 };
+        current.count++;
+        attempts.set(req.ip, current);
+        return reply.code(401).send({ error: "Incorrect sync password" });
+      }
+      attempts.delete(req.ip);
+      if (!opts.manualAnalysis.start()) return reply.code(409).send({ error: "Analysis is already running" });
+      return reply.code(202).send({ status: "running" });
+    });
+  }
 
   app.get("/api/health", async (): Promise<HealthView> => ({
     ok: true,

@@ -28,7 +28,7 @@ function App() {
   if (isManychatDocument || manychat) {
     return (
       <ManychatShell live={!!manychat && !state.error && isManychatLive(manychat)}>
-        {manychat ? <Manychat data={manychat} refreshError={state.error?.message ?? null} />
+        {manychat ? <Manychat data={manychat} refreshError={state.error?.message ?? null} refresh={state.refresh} />
           : state.loading ? <div aria-label="Loading Manychat Pulse" aria-busy="true" className="space-y-6">
             <Skeleton className="h-10 max-w-xl" />
             <Skeleton className="h-32" />

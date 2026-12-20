@@ -1,3 +1,4 @@
+import { createManualAnalysis } from "./manychat/manualAnalysis.js";
 import { manychatAnalysisProvider } from "./manychat/provider.js";
 import { MANYCHAT_BASE } from "./sources/manychat.js";
 import path from "node:path";
@@ -13,9 +14,11 @@ import { startWorker } from "./worker.js";
 const SHUTDOWN_MS = 10_000;
 
 const db = openDb(path.join(config.dataDir, "pulse.db"), config.embedDims);
+const provider = manychatAnalysisProvider(config);
+const manualAnalysis = provider && config.syncPassword ? createManualAnalysis(db, provider, config) : null;
 const app = buildServer(db, {
   webDist: path.resolve(process.cwd(), "web", "dist"), forumBase: config.forumBase,
-  manychatAiEnabled: !!manychatAnalysisProvider(config),
+  manychatAiEnabled: !!provider, syncPassword: config.syncPassword, manualAnalysis,
 });
 
 const worker =
@@ -45,6 +48,7 @@ async function shutdown(signal: string) {
   }, SHUTDOWN_MS);
   force.unref();
   await worker?.stop();
+  await manualAnalysis?.stop();
   await app.close();
   db.close();
   process.exit(0);

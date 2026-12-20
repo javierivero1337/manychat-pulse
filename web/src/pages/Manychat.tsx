@@ -460,7 +460,36 @@ export function isManychatLive(data: ManychatView, now = new Date()): boolean {
   return [data.forum, data.circle.state, data.status].every((source) => sourceFresh(source, now));
 }
 
-export function Manychat({ data, refreshError }: { data: ManychatView; refreshError: string | null }) {
+export function Manychat({ data, refreshError, refresh }: { data: ManychatView; refreshError: string | null; refresh: () => void }) {
+  const [syncStatus, setSyncStatus] = useState("idle");
+  const [syncError, setSyncError] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const response = await fetch("/api/sync", { cache: "no-store" });
+        const result = await response.json() as { status: string };
+        if (!cancelled) setSyncStatus((previous) => {
+          if (previous === "running" && (result.status === "complete" || result.status === "partial")) refresh();
+          return result.status;
+        });
+      } catch { /* Keep the last status until the next check. */ }
+    };
+    void check();
+    const timer = setInterval(() => void check(), 5000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [refresh]);
+  async function sync() {
+    const password = window.prompt("Enter your sync password to run AI analysis:");
+    if (password === null) return;
+    setSyncError("");
+    try {
+      const response = await fetch("/api/sync", { method: "POST", headers: { "x-sync-password": password } });
+      const result = await response.json() as { error?: string; status?: string };
+      if (!response.ok) throw new Error(result.error ?? "Could not start analysis");
+      setSyncStatus(result.status ?? "running");
+    } catch (error) { setSyncError(error instanceof Error ? error.message : "Could not start analysis"); }
+  }
   const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
   const opener = useRef<HTMLElement | null>(null);
@@ -494,6 +523,11 @@ export function Manychat({ data, refreshError }: { data: ManychatView; refreshEr
   return (
     <>
       <div className="flex flex-col gap-10">
+        <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
+          <span role="status" className="text-muted-foreground">{syncStatus === "running" ? "AI analysis running…" : syncStatus === "complete" ? "AI analysis complete" : syncStatus === "partial" ? "Sync finished with some analysis pending" : syncStatus === "failed" ? "AI analysis failed; try syncing again" : "AI analysis runs when you sync"}</span>
+          <button type="button" onClick={() => void sync()} disabled={syncStatus === "running" || syncStatus === "unavailable"} className="rounded-md border px-3 py-2 font-medium hover:bg-muted disabled:opacity-50">{syncStatus === "running" ? "Syncing…" : "Sync"}</button>
+          {syncError && <span role="alert" className="text-heat-warm-fg">{syncError}</span>}
+        </div>
         {refreshError && <p role="status" className="text-sm text-heat-warm-fg">Could not refresh. Showing the last available data.</p>}
         {content}
       </div>
